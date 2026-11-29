@@ -17,6 +17,9 @@ KIND_KEY = 0  # mentions found through the image key index (not an entry kind)
 MAX_WINDOW = 4
 MAX_MENTIONS = 4  # UT_LEX_MENTIONS
 MAX_CANDS = 4
+MAX_HITS = 32  # UT_LEX_HITS: entry hits kept per lookup (first found, then sorted)
+MAX_TYPO_WORD = 40  # longer words are never matched by distance
+MAX_FOLD, MAX_FOLD_LEN, MAX_SUFFIX, MAX_SUFFIX_LEN = 4, 4, 12, 5  # C caches the language data
 ENTRY = "<HBBHBB"
 STRIP_TRAIL = b"?.!,;:\"'"
 STRIP_LEAD = b"\"'"
@@ -89,6 +92,16 @@ def pack_lang(qd: QuestionData, strings) -> bytes:
     """Language section (contracts/lexicon.md §5): fold pairs, suffixes, stop words, numbers,
     topic inflections; strings in the image's string area; padded to 4 bytes."""
     lang = qd.lang
+    if len(lang.fold) > MAX_FOLD or any(
+        len(a) > MAX_FOLD_LEN or len(r) > MAX_FOLD_LEN for a, r in lang.fold_bytes
+    ):
+        raise ValueError(f"language data: at most {MAX_FOLD} fold pairs of ≤ {MAX_FOLD_LEN} bytes")
+    if len(lang.suffixes) > MAX_SUFFIX or any(
+        len(x.encode()) > MAX_SUFFIX_LEN for x in lang.suffixes
+    ):
+        raise ValueError(
+            f"language data: at most {MAX_SUFFIX} suffixes of ≤ {MAX_SUFFIX_LEN} bytes"
+        )
     b = bytearray()
     b.append(len(lang.fold))
     for a, r in lang.fold_bytes:
@@ -140,6 +153,10 @@ class Marked:
     tokens: list  # bytes (a word) or int (relative marker index)
     mentions: list[Mention]
 
+    def encoded(self) -> bytes:
+        """Marked line as bytes, markers as 0x10 + m (the form lexicon.c writes)."""
+        return b" ".join(t if isinstance(t, bytes) else bytes((0x10 + t,)) for t in self.tokens)
+
     def text(self, n_classes: int) -> str:
         return " ".join(
             t.decode("utf-8", "replace") if isinstance(t, bytes) else marker_name(t, n_classes)
@@ -176,8 +193,19 @@ def osa(a: bytes, b: bytes, limit: int) -> int:
 
 
 def typo_limit(n: int) -> int:
-    """FR-005: ≤ 1 edit for words of 4–7 bytes, ≤ 2 for ≥ 8, none below 4."""
-    return 0 if n < 4 else (1 if n <= 7 else 2)
+    """FR-005: ≤ 1 edit for words of 4–7 bytes, ≤ 2 for ≥ 8, none below 4 (or above 40)."""
+    return 0 if n < 4 or n > MAX_TYPO_WORD else (1 if n <= 7 else 2)
+
+
+def _cap(found: list[int]) -> list[int]:
+    """Unique hits in the order found, at most MAX_HITS, then sorted (as lexicon.c)."""
+    out: list[int] = []
+    for h in found:
+        if h not in out:
+            if len(out) == MAX_HITS:
+                break
+            out.append(h)
+    return sorted(out)
 
 
 class Lexicon:
@@ -233,7 +261,7 @@ class Lexicon:
 
     def _exact(self, form: bytes) -> list[int]:
         i, out = self._lower(form), []
-        while i < len(self.forms) and self.forms[i] == form:
+        while i < len(self.forms) and self.forms[i] == form and len(out) < MAX_HITS:
             out.append(i)
             i += 1
         return out
@@ -258,7 +286,7 @@ class Lexicon:
                 if self.forms[i][len(base) :] in self.suffixes:
                     found.append(i)
                 i += 1
-        return 1, sorted(set(found))
+        return 1, _cap(found)
 
     def _typo(self, w: bytes) -> tuple[int, list[int]]:
         k = typo_limit(len(w))
@@ -278,7 +306,7 @@ class Lexicon:
                 d = min(d, osa(ws, form, k))
             if d < best:
                 best, hits = d, [i]
-            elif d == best and d <= k:
+            elif d == best and d <= k and len(hits) < MAX_HITS:
                 hits.append(i)
         return (2 + best, hits) if best <= k else (0, [])
 
@@ -393,3 +421,61 @@ class Lexicon:
             rel = self.img.rels[view.relation]
             return rel.type == 4 and c.cls == rel.target
         return c.kind != K_VALUE and bool(view.mask >> c.cls & 1)
+
+
+# ---------------------------------------------------------------- golden lexicon cases (T012)
+
+
+def case_row(lx: Lexicon, question: str) -> str:
+    """question, marked line (hex), mentions, resolutions of every mention for every view (hex
+    key, `!` ambiguous): the C test (runtime/tests/test_lexicon.c) must reproduce all four."""
+    m = lx.mark(question)
+    mentions = ";".join(
+        f"{x.start}:{x.len}:{x.marker}:{x.rank}:"
+        + "+".join(f"{c.kind}.{c.cls}.{c.target}.{c.rel}" for c in x.cands)
+        for x in m.mentions
+    )
+    res = []
+    for x in m.mentions:
+        keys = []
+        for v in lx.img.views:
+            k = lx.resolve(v, x.marker, m.mentions)
+            keys.append("!" if k is AMBIGUOUS else (k or b"").hex())
+        res.append(",".join(keys))
+    return "\t".join([question, m.encoded().hex(), mentions, ";".join(res)])
+
+
+def write_cases(lx: Lexicon, questions: list[str], path) -> int:
+    from pathlib import Path
+
+    rows = ["question\tmarked\tmentions\tresolves"]
+    seen = set()
+    for q in questions:
+        q = q.replace("\t", " ").strip()
+        if q and q not in seen:
+            seen.add(q)
+            rows.append(case_row(lx, q))
+    Path(path).write_text("\n".join(rows) + "\n", encoding="utf-8")
+    return len(rows) - 1
+
+
+def sample_questions(qd: QuestionData, topic, per_view: int = 12) -> list[str]:
+    """Deterministic questions from the topic's forms: every form once with a rotating surface,
+    plus lower-case and typo variants (for lexicon cases, not for training)."""
+    from .forms import fill, slot_values
+
+    out = []
+    for vname, forms in qd.forms.items():
+        surf = slot_values(topic, topic.views[vname])
+        for i, f in enumerate(forms[:per_view]):
+            vals = surf[f.slot]
+            if not vals:
+                continue
+            s = vals[(7 * i) % len(vals)]
+            q = fill(f.text, s)
+            out.append(q)
+            if i % 3 == 0:
+                out.append(q.lower())
+            if i % 3 == 1 and len(s) >= 5 and f.slot == "name":
+                out.append(fill(f.text, s[:2] + s[3] + s[2] + s[4:]))  # swap of neighbours
+    return out

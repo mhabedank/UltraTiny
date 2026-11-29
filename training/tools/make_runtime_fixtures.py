@@ -79,12 +79,42 @@ def train_tiny(ab: Alphabet) -> tuple[TinyLM, ModelConfig]:
     return model, cfg
 
 
+# Lexicon edge cases for the mini topic (specs/009 contracts/lexicon.md), on top of the questions
+# generated from its forms.
+MINI_LEX = [
+    "Was ist der Rang von Aastadt?", "Rang des Aastadts", "rang von aastadtt", "Rang von Bestdat",
+    "Rang von Bestaxx", "Rang von Bestadxx", "Rang von Aas", "Kürzel von Be?", "Kürzel von be?",
+    "Wer hat die Farbe Blaue?", "Wer hat Himmelblau?", "Rang von Alte Hauptstadt",
+    "Rang von Langstadt Nummer 05", "Wer hat Platz drei?", "Gruß in Südland?", "gruss in suedland",
+    "Aastadt Bestadt Cestadt Desstadt Zettstadt", "Rang von Nordland", "Welcher Rang", "",
+    "„Aastadt“? (Rang)", "Lage von Nordland, Südland und Langland?", "Rang der Staedter",
+    "  Rang   von\tCestadt!!  ", "Platz 1?", "Was hat Platz 12345678?",
+]  # fmt: skip
+
+
+def lex_cases(image: bytes, topic_root, extra: list[str]) -> bytes:
+    import tempfile
+    from pathlib import Path
+
+    from ultratiny.questions.forms import load_questions
+    from ultratiny.questions.lexicon import Lexicon, sample_questions, write_cases
+
+    topic = load_topic(topic_root)
+    qd = load_questions(topic, test_questions=set())
+    qs = sample_questions(qd, topic) + extra
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "c.tsv"
+        write_cases(Lexicon(Image(image)), qs, p)
+        return p.read_bytes()
+
+
 def build(train: bool = True) -> dict[str, bytes]:
     data, _ = build_image(load_topic(MINI))
     cases = make_cases(Image(data))
     lines = ["view\tkey\toutcome\tanswer"]
     lines += [f"{v}\t{k.decode()}\t{o}\t{ans.decode()}" for v, k, o, ans in cases]
     files = {"kb_mini.utki": data, "kb_mini_cases.tsv": ("\n".join(lines) + "\n").encode()}
+    files["kb_mini_lexcases.tsv"] = lex_cases(data, MINI, MINI_LEX)
     if not train:
         return files
     ab = Alphabet(fn=True)

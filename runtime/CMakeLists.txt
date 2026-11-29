@@ -9,7 +9,8 @@ set(UT_SRCS
     src/forward.c
     src/alphabet.c
     src/console.c
-    src/knowledge.c)
+    src/knowledge.c
+    src/lexicon.c)
 
 # Deterministic float math: no FMA contraction, no fast-math, float literals.
 set(UT_FLAGS -ffp-contract=off -fno-fast-math -fsingle-precision-constant)
@@ -71,6 +72,18 @@ foreach(cases ${KB_CASES})
     add_test(NAME kb_cases_${topic}
              COMMAND utiny-host --facts ${MODELS}/${topic}.utki --kb-cases ${cases})
 endforeach()
+# Question lexicon (specs/009): C vs. Python on the mini fixture and every committed
+# models/<topic>_lexcases.tsv (normal and alignment-checked builds).
+add_executable(test_lexicon tests/test_lexicon.c)
+target_link_libraries(test_lexicon PRIVATE utiny)
+add_test(NAME lexicon_mini
+         COMMAND test_lexicon ${FIXTURES}/kb_mini.utki ${FIXTURES}/kb_mini_lexcases.tsv)
+file(GLOB LEX_CASES ${MODELS}/*_lexcases.tsv)
+foreach(cases ${LEX_CASES})
+    get_filename_component(topic ${cases} NAME)
+    string(REPLACE "_lexcases.tsv" "" topic ${topic})
+    add_test(NAME lexicon_${topic} COMMAND test_lexicon ${MODELS}/${topic}.utki ${cases})
+endforeach()
 add_test(NAME parity_tiny_v2
          COMMAND utiny-host --model ${FIXTURES}/tiny_v2.utny --facts ${MODELS}/chemie.utki
                  --golden ${FIXTURES}/tiny_v2_golden.json)
@@ -102,6 +115,16 @@ if(UT_IMAGE_ACCESS_CHECK)
         string(REPLACE "_cases.tsv" "" topic ${topic})
         add_test(NAME knowledge_${topic}_checked
                  COMMAND test_knowledge_checked ${MODELS}/${topic}.utki ${cases})
+    endforeach()
+    add_executable(test_lexicon_checked tests/test_lexicon.c)
+    target_link_libraries(test_lexicon_checked PRIVATE utiny_checked)
+    add_test(NAME lexicon_mini_checked
+             COMMAND test_lexicon_checked ${FIXTURES}/kb_mini.utki ${FIXTURES}/kb_mini_lexcases.tsv)
+    foreach(cases ${LEX_CASES})
+        get_filename_component(topic ${cases} NAME)
+        string(REPLACE "_lexcases.tsv" "" topic ${topic})
+        add_test(NAME lexicon_${topic}_checked
+                 COMMAND test_lexicon_checked ${MODELS}/${topic}.utki ${cases})
     endforeach()
     add_test(NAME parity_tiny_v2_checked
              COMMAND utiny-host-checked --model ${FIXTURES}/tiny_v2.utny

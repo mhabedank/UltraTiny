@@ -101,7 +101,7 @@ void ut_console_init(ut_console *k, ut_ctx *c, const ut_model *m, size_t arena_b
 static void kb_line(ut_console *k) {
     const ut_kb *kb = k->io.kb;
     if (kb && kb->status == UT_KB_OK)
-        outf(k, "Wissen: OK v%d, Thema %s (Schema %u), %u Fakten, data %08lx%s", UT_KB_VERSION,
+        outf(k, "Wissen: OK v%d, Thema %s (Schema %u), %u Fakten, data %08lx%s", (int)kb->version,
              kb->topic, (unsigned)kb->schema_version, (unsigned)kb->n_answerable,
              (unsigned long)kb->sha4, k->model_topic[0] ? "" : ", Thema nicht gepr\xC3\xBC" "ft");
     else if (kb && kb->status == UT_KB_WRONG_TOPIC)

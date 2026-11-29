@@ -36,63 +36,63 @@ r	3	fact	Platz 3 hat Cestadt.
 r	4	fact	Platz 4 hat Desstadt.
 r	9	fact	Platz 9 hat Zettstadt.
 r	Xyz	unknown	Platz – Unbekannt.
-einwohner	Aa	fact	Einwohner von Aastadt: 12,5 Tsd.
-einwohner	Be	fact	Einwohner von Bestadt: 7,0 Tsd.
-einwohner	Ce	na	Einwohner von Cestadt (Ce) zählt niemand.
-einwohner	Xyz	unknown	Einwohner von – Unbekannt.
-land	Aa	fact	Lage: Aastadt liegt in Nordland.
-land	Be	fact	Lage: Bestadt liegt in Nordland.
-land	Ce	fact	Lage: Cestadt liegt in Nordland.
-land	Zz	fact	Lage: Zettstadt liegt in Südland.
-land	L01	fact	Lage: Langstadt Nummer 01 liegt in Langland.
-land	L02	fact	Lage: Langstadt Nummer 02 liegt in Langland.
-land	L03	fact	Lage: Langstadt Nummer 03 liegt in Langland.
-land	L04	fact	Lage: Langstadt Nummer 04 liegt in Langland.
-land	L05	fact	Lage: Langstadt Nummer 05 liegt in Langland.
-land	L06	fact	Lage: Langstadt Nummer 06 liegt in Langland.
-land	L07	fact	Lage: Langstadt Nummer 07 liegt in Langland.
-land	L08	fact	Lage: Langstadt Nummer 08 liegt in Langland.
-land	L09	fact	Lage: Langstadt Nummer 09 liegt in Langland.
-land	L10	fact	Lage: Langstadt Nummer 10 liegt in Langland.
-land	L11	fact	Lage: Langstadt Nummer 11 liegt in Langland.
-land	L12	fact	Lage: Langstadt Nummer 12 liegt in Langland.
-land	De	na	Lage: Desstadt: keine Angabe.
-land	Xyz	unknown	Lage: – Unbekannt.
-land<	LL	fact	In LL liegen Langstadt Nummer 01, Langstadt Nummer 02, Langstadt Nummer 03 und 9 weitere.
-land<	NL	fact	In NL liegen Aastadt, Bestadt und Cestadt.
-land<	SL	fact	In SL liegen Zettstadt.
-land<	Xyz	unknown	In – Unbekannt.
-farben	NL	fact	Farben von Nordland: Blau und Rot.
-farben	SL	fact	Farben von Südland: Blau.
-farben	LL	na	Farben von Langland: keine Angabe.
-farben	Xyz	unknown	Farben von – Unbekannt.
-farben<	Blau	fact	Die Farbe Blau haben Nordland und Südland.
-farben<	Rot	fact	Die Farbe Rot haben Nordland.
-farben<	Xyz	unknown	Die Farbe – Unbekannt.
-sprache	NL	fact	In Nordland spricht man Alt.
-sprache	SL	fact	In Südland spricht man Neu.
-sprache	LL	na	In Langland: keine Angabe.
-sprache	Xyz	unknown	In – Unbekannt.
-gruss	NL	fact	Gruß in Nordland: Salve.
-gruss	SL	fact	Gruß in Südland: Hallo.
-gruss	LL	na	Gruß in Langland: keine Angabe.
-gruss	Xyz	unknown	Gruß in – Unbekannt.
-erdteil	Aa	fact	Erdteil: Aastadt liegt auf Ostia.
-erdteil	Be	fact	Erdteil: Bestadt liegt auf Ostia.
-erdteil	Ce	fact	Erdteil: Cestadt liegt auf Ostia.
-erdteil	Zz	fact	Erdteil: Zettstadt liegt auf Westia.
-erdteil	De	na	Erdteil: Desstadt: keine Angabe.
-erdteil	Xyz	unknown	Erdteil: – Unbekannt.
-groesse	Aa	fact	Größe: Aastadt ist groß.
-groesse	Be	fact	Größe: Bestadt ist groß.
-groesse	Ce	fact	Größe: Cestadt ist groß.
-groesse	Zz	fact	Größe: Zettstadt ist klein.
-groesse	De	na	Größe: Desstadt: keine Angabe.
-groesse	Xyz	unknown	Größe: – Unbekannt.
-kontinent	NL	fact	Kontinent: Nordland gehört zu Ostia.
-kontinent	SL	fact	Kontinent: Südland gehört zu Westia.
-kontinent	LL	na	Kontinent: Langland: keine Angabe.
-kontinent	Xyz	unknown	Kontinent: – Unbekannt.
+a	Aa	fact	Einwohner von Aastadt: 12,5 Tsd.
+a	Be	fact	Einwohner von Bestadt: 7,0 Tsd.
+a	Ce	na	Einwohner von Cestadt (Ce) zählt niemand.
+a	Xyz	unknown	Einwohner von – Unbekannt.
+b	Aa	fact	Lage: Aastadt liegt in Nordland.
+b	Be	fact	Lage: Bestadt liegt in Nordland.
+b	Ce	fact	Lage: Cestadt liegt in Nordland.
+b	Zz	fact	Lage: Zettstadt liegt in Südland.
+b	L01	fact	Lage: Langstadt Nummer 01 liegt in Langland.
+b	L02	fact	Lage: Langstadt Nummer 02 liegt in Langland.
+b	L03	fact	Lage: Langstadt Nummer 03 liegt in Langland.
+b	L04	fact	Lage: Langstadt Nummer 04 liegt in Langland.
+b	L05	fact	Lage: Langstadt Nummer 05 liegt in Langland.
+b	L06	fact	Lage: Langstadt Nummer 06 liegt in Langland.
+b	L07	fact	Lage: Langstadt Nummer 07 liegt in Langland.
+b	L08	fact	Lage: Langstadt Nummer 08 liegt in Langland.
+b	L09	fact	Lage: Langstadt Nummer 09 liegt in Langland.
+b	L10	fact	Lage: Langstadt Nummer 10 liegt in Langland.
+b	L11	fact	Lage: Langstadt Nummer 11 liegt in Langland.
+b	L12	fact	Lage: Langstadt Nummer 12 liegt in Langland.
+b	De	na	Lage: Desstadt: keine Angabe.
+b	Xyz	unknown	Lage: – Unbekannt.
+c	LL	fact	In LL liegen Langstadt Nummer 01, Langstadt Nummer 02, Langstadt Nummer 03 und 9 weitere.
+c	NL	fact	In NL liegen Aastadt, Bestadt und Cestadt.
+c	SL	fact	In SL liegen Zettstadt.
+c	Xyz	unknown	In – Unbekannt.
+d	NL	fact	Farben von Nordland: Blau und Rot.
+d	SL	fact	Farben von Südland: Blau.
+d	LL	na	Farben von Langland: keine Angabe.
+d	Xyz	unknown	Farben von – Unbekannt.
+e	Blau	fact	Die Farbe Blau haben Nordland und Südland.
+e	Rot	fact	Die Farbe Rot haben Nordland.
+e	Xyz	unknown	Die Farbe – Unbekannt.
+f	NL	fact	In Nordland spricht man Alt.
+f	SL	fact	In Südland spricht man Neu.
+f	LL	na	In Langland: keine Angabe.
+f	Xyz	unknown	In – Unbekannt.
+g	NL	fact	Gruß in Nordland: Salve.
+g	SL	fact	Gruß in Südland: Hallo.
+g	LL	na	Gruß in Langland: keine Angabe.
+g	Xyz	unknown	Gruß in – Unbekannt.
+h	Aa	fact	Erdteil: Aastadt liegt auf Ostia.
+h	Be	fact	Erdteil: Bestadt liegt auf Ostia.
+h	Ce	fact	Erdteil: Cestadt liegt auf Ostia.
+h	Zz	fact	Erdteil: Zettstadt liegt auf Westia.
+h	De	na	Erdteil: Desstadt: keine Angabe.
+h	Xyz	unknown	Erdteil: – Unbekannt.
+i	Aa	fact	Größe: Aastadt ist groß.
+i	Be	fact	Größe: Bestadt ist groß.
+i	Ce	fact	Größe: Cestadt ist groß.
+i	Zz	fact	Größe: Zettstadt ist klein.
+i	De	na	Größe: Desstadt: keine Angabe.
+i	Xyz	unknown	Größe: – Unbekannt.
+j	NL	fact	Kontinent: Nordland gehört zu Ostia.
+j	SL	fact	Kontinent: Südland gehört zu Westia.
+j	LL	na	Kontinent: Langland: keine Angabe.
+j	Xyz	unknown	Kontinent: – Unbekannt.
 K	Aa	fact	Das Kürzel von Aastadt ist Aa.
 K	Be	fact	Das Kürzel von Bestadt ist Be.
 K	Ce	fact	Das Kürzel von Cestadt ist Ce.
