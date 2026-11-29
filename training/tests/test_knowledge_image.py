@@ -30,7 +30,8 @@ def img(image) -> Image:
 
 
 def test_header(image, img):
-    assert image[:4] == b"UTKI" and struct.unpack_from("<H", image, 4)[0] == 1
+    # the fixture has a question side, so it is UTKI v2 (specs/009 contracts/lexicon.md §5)
+    assert image[:4] == b"UTKI" and struct.unpack_from("<H", image, 4)[0] == 2
     assert img.topic == "mini" and img.schema_version == 3
     assert img.n_answerable == img.count_answerable()
     assert len(image) % 4 == 0
@@ -124,3 +125,36 @@ def test_build_report_sizes_add_up(image):
     assert sum(report["sections"].values()) == len(image)
     assert report["sha256"] == hashlib.sha256(image).hexdigest()
     assert all(d["origin"].startswith("rule ") for d in report["derived"])
+
+
+# ---------------------------------------------------------------- UTKI v2 (specs/009)
+
+
+def test_v1_without_question_side():
+    topic = load_topic(MINI)
+    topic.questions_file = None
+    data = build(topic)[0]
+    im = Image(data)
+    assert im.ok and im.version == 1 and im.off_lexicon == 0xFFFF
+    assert [v.letter for v in im.views if v.letter] == ["R", "r", "K", "P"]
+
+
+def test_v2_letters_and_codes_crc(img):
+    from ultratiny.knowledge.compile import codes_crc
+
+    letters = [v.letter for v in img.views]
+    assert all(letters) and len(set(letters)) == len(letters)
+    # topic letters stay, the rest are the first unused letters in schema order
+    assert letters[:3] == ["R", "r", "a"] and img.view("kurz").letter == "K"
+    assert img.codes_crc == codes_crc([(v.name, v.letter) for v in img.views])
+
+
+def test_more_than_52_views_is_an_error():
+    from ultratiny.knowledge.compile import assign_letters
+    from ultratiny.knowledge.topic import TopicError, View
+
+    topic = load_topic(MINI)
+    for i in range(60):
+        topic.views[f"x{i}"] = View(f"x{i}", "self", "X {name}.")
+    with pytest.raises(TopicError, match="52 views"):
+        assign_letters(topic)

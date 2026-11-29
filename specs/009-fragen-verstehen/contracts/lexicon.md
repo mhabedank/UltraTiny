@@ -39,11 +39,12 @@ Positions are walked left to right over words. At each position:
 2. **Windows**: for n = 4, 3, 2, 1 words starting here, the window string `w` (words joined by one
    space) is looked up:
    - exact: an entry with form `w`;
-   - inflected: per word, equal after removing one suffix from either side (shorter side ≥ 3
-     characters), or listed in the topic's `inflections`;
-   - typo (only for n = 1, a word of ≥ 4 characters that is not a stop word, and only if 1 and 2
-     found nothing at this position): OSA distance between `w` and the entry form after
-     inflection ≤ 1 (4–7 characters) or ≤ 2 (≥ 8 characters).
+   - inflected: the first n − 1 words exact, the last word equal after removing one suffix from
+     either side (the shorter side keeps ≥ 3 bytes), or mapped by the topic's `inflections`;
+   - typo (only for n = 1, a word of ≥ 4 bytes that is not a stop word or a number, and only if
+     1 and 2 found nothing at this position): the smaller OSA distance of `w` and of `w` without
+     its longest matching suffix to a one-word entry form, ≤ 1 (4–7 bytes of `w`) or ≤ 2
+     (≥ 8 bytes); only the entries with the smallest distance are candidates.
 3. **Pick**: the candidate with the longest normalised span; ties, earlier wins: exact, inflected, typo
    (fewer edits first), then key, name, value. Up to 4 candidates with the same best rank are kept
    (same span, different targets).

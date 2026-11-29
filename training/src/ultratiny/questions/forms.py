@@ -31,6 +31,29 @@ SLOTS_BY_KIND = {"forward": {"name", "key"}, "self": {"name", "key"},
 # ---------------------------------------------------------------- language data
 
 
+def norm_bytes(b: bytes, fold: list[tuple[bytes, bytes]]) -> bytes:
+    """contracts/lexicon.md §1 on bytes, exactly as the C lexicon: lower case for A–Z and the
+    UTF-8 letters Ä Ö Ü only; fold pairs in order; every byte that is not a–z, 0–9 or ≥ 0x80
+    becomes a space; runs of spaces collapse; trimmed."""
+    out = bytearray()
+    i, n = 0, len(b)
+    while i < n:
+        c = b[i]
+        if 65 <= c <= 90:
+            out.append(c + 32)
+        elif c == 0xC3 and i + 1 < n and b[i + 1] in (0x84, 0x96, 0x9C):
+            out += bytes((0xC3, b[i + 1] + 0x20))
+            i += 1
+        else:
+            out.append(c)
+        i += 1
+    t = bytes(out)
+    for a, r in fold:
+        t = t.replace(a, r)
+    t = bytes(c if (97 <= c <= 122 or 48 <= c <= 57 or c >= 0x80) else 32 for c in t)
+    return b" ".join(x for x in t.split(b" ") if x)
+
+
 @dataclass
 class Lang:
     """data-model.md "Language data" (fold, suffixes, stopwords, numbers)."""
@@ -43,12 +66,12 @@ class Lang:
     path: Path
 
     def norm(self, s: str) -> str:
-        """contracts/lexicon.md §1: lower case, fold, non-alphanumerics to spaces, collapse."""
-        t = s.lower()  # ASCII and ÄÖÜ → äöü (str.lower also covers other letters)
-        for a, b in self.fold:
-            t = t.replace(a, b)
-        t = "".join(c if ("a" <= c <= "z" or "0" <= c <= "9" or ord(c) >= 0x80) else " " for c in t)
-        return " ".join(t.split())
+        """contracts/lexicon.md §1 (byte-exact with runtime/src/lexicon.c)."""
+        return norm_bytes(s.encode("utf-8"), self.fold_bytes).decode("utf-8", "replace")
+
+    @property
+    def fold_bytes(self) -> list[tuple[bytes, bytes]]:
+        return [(a.encode(), b.encode()) for a, b in self.fold]
 
 
 def load_lang(code: str, lang_dir: Path = LANG_DIR) -> Lang:
