@@ -360,8 +360,9 @@ and the predecessor run is added as soon as it exists.
   (Constitution); T1 not worse than the predecessor beyond its noise threshold (5 %); lexicon
   lookup at most **20 ms** per question.
 - **SC-008**: Budgets hold with at least 10 % headroom: RAM arena ≤ 35 KB including the question
-  component, at most 1 KB extra static RAM; model, question component and firmware inside the 1 MB
-  mapped window; knowledge image plus lexicon ≤ 58,982 B in the 64 KB knowledge area.
+  component, at most 1 KB extra static RAM; model and firmware inside the 1 MB mapped window;
+  knowledge image plus lexicon ≤ 58,982 B in the 64 KB knowledge area; a separate question
+  classifier (design B) ≤ 58,982 B in its own 64 KB flash area (changed with the plan, research R9).
 - **SC-009**: The board's answers, including "unknown" decisions, are identical to the PC reference
   for 100 % of the golden cases.
 - **SC-010**: The comparison report (US5) shows both designs with three seeds each on F1–F5, F8,
