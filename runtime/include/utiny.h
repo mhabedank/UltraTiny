@@ -15,9 +15,9 @@
 extern "C" {
 #endif
 
-#define UT_FORMAT_VERSION 2 /* newest version read; v1 models load too */
+#define UT_FORMAT_VERSION 3 /* newest version read; v1/v2 models load too (v3: markers, specs/009) */
 #define UT_HEADER_SIZE 64
-#define UT_MAX_VOCAB 96
+#define UT_MAX_VOCAB 112 /* specs/009: up to 17 marker specials */
 #define UT_MAX_LAYERS 16
 
 /* Special tokens (data-model.md Alphabet). */
@@ -27,6 +27,8 @@ extern "C" {
 #define UT_TOK_EOS 3
 #define UT_TOK_UNK 4
 #define UT_TOK_FN 5 /* v2 only: function output follows (specs/006) */
+#define UT_TOK_MARKER0 6 /* v3: slot markers <n0> <k0> <n1> <k1> … <v> (specs/009) */
+#define UT_MAX_MARKERS 17
 
 typedef enum {
     UT_OK = 0,
@@ -62,6 +64,7 @@ typedef struct ut_model {
     int vocab_size, d_model, n_layers, n_heads, n_kv_heads, head_dim, d_ff, ctx_len;
     int n_special; /* 5 (v1) or 6 (v2, with <fn>) */
     int has_fn;    /* 1 for v2 models */
+    int n_markers; /* v3: 2 x classes + 1 slot markers from id UT_TOK_MARKER0, else 0 */
     float norm_eps;
     uint32_t n_params;
     size_t size;

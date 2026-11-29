@@ -34,6 +34,15 @@ wrong fact (F2 17.8 % for the baseline). With markers the network never sees obj
 view learned for one object works for every object of the class (unseen view × object
 combinations become trivial), and typos in names never reach the network.
 
+**Input of design A (changed during implementation, 2026-11-29)**: the board feeds every typed
+character into the model while the student types; that is why the first answer character comes
+after about 0.18 s. Replacing mentions in place would force the console to re-feed the line from
+the first mention at Enter (≈ 0.2 s per token on the board, so a name early in a long question
+breaks the 2 s budget). Design A therefore keeps the typed line as fed and appends one marker per
+mention at Enter (≤ 4 tokens, ≈ 0.2 s each); the model copies a marker as before. The network sees
+the typed names again, but it never has to spell a key. Design B (classifier) reads the in-place
+marked line, because it runs only at Enter.
+
 **Alternatives considered**:
 - *Canonical rewrite* (replace "Magnesuim" by "Magnesium" and let the model map names to keys as in
   006): keeps the memorisation problem and the spelling risk.

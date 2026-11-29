@@ -84,7 +84,7 @@ One file per language (`training/data/lang/de.toml`), shared by all topics; copi
 | Field | Rule |
 |-------|------|
 | `typed` | form filled with a surface form, then noise (lower case, no punctuation, typo at rate `typo_rate`, inflection) |
-| `marked` | `typed` through the Python lexicon |
+| `marked` | design A: the typed characters plus one marker per lexicon mention (contracts/model-io.md §2); design B: the in-place marked line |
 | `target` | `<fn>` + letter + marker/digits, or text (unknown, refusal, greeting, explanation) |
 | `split` | `train`, `val`, `heldout_family`, `heldout_combo` |
 

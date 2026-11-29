@@ -1,0 +1,45 @@
+# Question understanding for the chemistry topic (specs/009-fragen-verstehen, research R12).
+# Inputs are lines marked by the topic lexicon (slot markers, UTNY v3); targets are <fn> + view
+# letter + marker, or text. Dims as chemie-hybrid (spec 006) so the comparison is fair.
+#   cd training && NAME=chemie-009 ../tools/spark/train.sh configs/chemie-009.toml 1234 2345 3456
+#   CPU: uv run ut pipeline --config configs/chemie-009.toml --out runs/chemie-009 --device cpu
+name = "chemie-009"
+
+[model]
+d_model = 128
+n_layers = 4
+n_heads = 4
+n_kv_heads = 1
+d_ff = 384
+ctx_len = 104
+
+[data]
+questions = true
+knowledge_topic = "../topics/chemie"
+explanations = ["data/facts/chemie_kurz.tsv"]
+free_facts = ["data/facts/chemie_persona_nodemcu.tsv", "data/facts/abweisen.tsv"]
+augment_refusals = ["data/augment/abweisen.tsv"]
+kurzarbeit = "data/eval/kurzarbeit.tsv"
+kurzarbeit_sha256 = "cd2a36bfba2b0a267831dba497ad1f0197675a9d3ff39d6c86e87711bcf60aaa"
+noisy_copies = 2
+max_answer_len = 60
+forms_per_combo = 4
+combo_holdout = 0.10
+explain_holdout = 0.10
+typo_rate = 0.15
+inflect_rate = 0.15
+val_share = 0.05
+mix_facts = 0.55
+mix_explain = 0.30
+
+[train]
+steps = 30000
+batch_size = 128
+lr = 2e-3
+min_lr = 1e-4
+warmup_steps = 300
+dropout = 0.1
+qat_steps = 3000
+
+[eval]
+golden_cases = 32

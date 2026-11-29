@@ -100,6 +100,28 @@ def cmd_lexcases(a) -> int:
     return 0
 
 
+def cmd_datagen(a) -> int:
+    import json
+
+    from ..config import load_config
+    from .datagen import generate
+
+    s = generate(load_config(a.config), Path(a.out), a.seed)
+    print(json.dumps({k: v for k, v in s.items() if k != "per_view"}, indent=1, ensure_ascii=False))
+    return 0
+
+
+def cmd_cases(a) -> int:
+    from .pipeline import write_cases
+
+    qs: list[str] = []
+    for s in a.set or []:
+        qs += [r["question"] for r in read_tsv(Path(s))]
+    n = write_cases(Path(a.model), Path(a.image).read_bytes(), qs, Path(a.out))
+    print(f"questions: wrote {n} question cases to {a.out}")
+    return 0
+
+
 def add_parser(sub) -> None:
     p = sub.add_parser("questions", help="question understanding (specs/009)")
     qs = p.add_subparsers(dest="qcmd", required=True)
@@ -117,3 +139,14 @@ def add_parser(sub) -> None:
     lc.add_argument("--set", action="append", help="extra question sets (TSV with `question`)")
     lc.add_argument("--out", required=True)
     lc.set_defaults(func=cmd_lexcases)
+    dg = qs.add_parser("datagen", help="training data from the topic's question forms")
+    dg.add_argument("--config", required=True)
+    dg.add_argument("--out", required=True)
+    dg.add_argument("--seed", type=int, default=1234)
+    dg.set_defaults(func=cmd_datagen)
+    cs = qs.add_parser("cases", help="golden question cases for utiny-host --q-cases")
+    cs.add_argument("--model", required=True)
+    cs.add_argument("--image", required=True)
+    cs.add_argument("--set", action="append", help="question sets (TSV with `question`)")
+    cs.add_argument("--out", required=True)
+    cs.set_defaults(func=cmd_cases)

@@ -80,6 +80,8 @@ int ut_kb_prefix(ut_kb *kb, const ut_kb_view *v, ut_kb_write_fn w, void *u);
 ut_kb_outcome ut_kb_finish(ut_kb *kb, const ut_kb_view *v, int prefix_len_written,
                            const char *key, size_t key_len, ut_kb_write_fn w, void *u);
 
+/* The topic's "unknown" text (specs/009: printed for an unsure function answer). */
+void ut_kb_unknown(ut_kb *kb, ut_kb_write_fn w, void *u);
 /* `/wissen <view-or-letter> <key>`: the full answer (prefix + rest). */
 ut_kb_outcome ut_kb_query(ut_kb *kb, const char *arg, size_t n, ut_kb_write_fn w, void *u);
 /* `/wissen`: topic line and the list of views. */

@@ -14,7 +14,7 @@ as before.
 - Loader: `ut_model` gains `int n_markers` (0 for v1/v2) and `int marker_base` (= 6). A v3 file
   whose special count is not `7 + 2k` with `k ≤ 8` is `UT_ERR_DIMS`.
 - Python: `Alphabet(markers=n_classes)`; `encode` maps marker placeholders of training files
-  (`\x10 + j`, control characters never typed) to marker ids; `decode` maps them back.
+  (`\x0E + j`, ≤ `\x1E`, control characters never typed) to marker ids; `decode` maps them back.
 
 ### Model meta (key–value strings, as `topic` in 008)
 
@@ -28,8 +28,13 @@ as before.
 
 ## 2. Output grammar (v3)
 
+Path A input (changed during implementation, see research R1 "Input of design A"): the typed line
+as the console feeds it while typing (alphabet characters only), followed by one marker token per
+lexicon mention, in order. Only the markers are fed at Enter, so the first character still comes
+within the 2 s budget.
+
 ```text
-<bos> marked-line <sep> answer
+<bos> typed-line marker* <sep> answer
 answer := text-char* <eos>
         | <fn> code (marker | key-char{1,12}) <eos>
 code   := one ASCII letter (a view's letter in the image)
@@ -37,14 +42,14 @@ code   := one ASCII letter (a view's letter in the image)
 
 Examples (chemistry; class 0 = element, 1 = compound):
 
-| Typed | Marked line | Output | Printed |
+| Typed | Model input | Output | Printed |
 |-------|-------------|--------|---------|
-| Welche Ordnungszahl hat Magnesuim? | `welche ordnungszahl hat <n0>` | `<fn>O<n0>` | Die Ordnungszahl von Magnesium ist 12. |
-| Was ist N? | `was ist <k0>` | `<fn>s<k0>` | Das Symbol N steht für Stickstoff. |
-| Welches Element hat die Ordnungszahl 29? | `welches element hat die ordnungszahl 29` | `<fn>o29` | Die Ordnungszahl 29 hat Kupfer. |
-| Welche Elemente sind Halogene? | `welche elemente sind <v>` | `<fn>x<v>` | Zu den Halogenen gehören: Fluor, Chlor, Brom, Iod und Astat. |
-| Welche Ordnungszahl hat Zypherium? | `welche ordnungszahl hat zypherium` | `Das weiß ich leider nicht.` | (model text) |
-| Hi | `hi` | greeting | (model text) |
+| Welche Ordnungszahl hat Magnesuim? | `Welche Ordnungszahl hat Magnesuim?<n0>` | `<fn>O<n0>` | Die Ordnungszahl von Magnesium ist 12. |
+| Was ist N? | `Was ist N?<k0>` | `<fn>s<k0>` | Das Symbol N steht für Stickstoff. |
+| Welches Element hat die Ordnungszahl 29? | `Welches Element hat die Ordnungszahl 29?` | `<fn>o29` | Die Ordnungszahl 29 hat Kupfer. |
+| Welche Elemente sind Halogene? | `Welche Elemente sind Halogene?<v>` | `<fn>x<v>` | Zu den Halogenen gehören: Fluor, Chlor, Brom, Iod und Astat. |
+| Welche Ordnungszahl hat Zypherium? | `Welche Ordnungszahl hat Zypherium?` | `Das weiß ich leider nicht.` | (model text) |
+| Hi | `Hi` | greeting | (model text) |
 
 (`x` stands for whatever letter the compiler assigned to `familie<`.)
 
@@ -63,9 +68,10 @@ On Enter the console decides the path once (R10):
 
 ### Path A
 
-1. `ut_lex_mark` → token ids of the marked line; fed as `<bos> ids <sep>`. The lexicon reads the
-   whole typed line; the marked ids are cut to `ctx_len − UT_ANSWER_RESERVE − 2` tokens (the first
-   ones are kept), as the 006 console cuts the raw line.
+1. The typed characters are already in the context (fed while typing, as in 006). At Enter,
+   `ut_lex_mark` runs on the whole line and one marker token per mention is fed, then `<sep>`. The
+   typed line is limited to `ctx_len − UT_ANSWER_RESERVE − 2` characters as before; at most
+   `UT_LEX_MENTIONS` (4) markers follow, inside the answer reserve.
 2. Generation as in 006. At the first answer token: if `<fn>` is the argmax, remember
    `m1 = top1 − top2`. At the code token: `m2 = top1 − top2`; `margin = min(m1, m2)`.
 3. If `margin < threshold` (meta `margin`): print the topic's unknown text, keep generating

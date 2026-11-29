@@ -50,4 +50,23 @@ stays; ordinal number words; synonyms for the "-Ionen" tests and the lye values.
 |-------|--------|
 | `test_lexicon` on `kb_mini.utki` | 242 cases, 0 different (normal and alignment-checked build) |
 | `test_lexicon` on `chemie.utki` | 1,332 cases (forms, robust, reverse, unseen, short test), 0 different (both builds) |
-| CTest | 23 of 23 |
+| `utiny-host --q-cases` (path A, smoke model, 722 questions) | 0 different (printed answer and margin bits) |
+| `utiny-host --q-cases` (tiny v3 fixture, 27 questions: marker, number, value, unsure, unknown, wrong class) | 0 different, normal and checked builds |
+| Lexicon time on the host (`--q-cases`) | median 11–13 µs, max 264 µs per question |
+| CTest | 25 of 25 |
+
+## Pipeline smoke run (T019)
+
+`uv run ut pipeline --config configs/q-smoke.toml --out runs/q-smoke --device cpu --eval-limit 60`
+(1 × 32, 300 steps): datagen → train → UTNY v3 export (meta topic, codes, classes, margin) →
+evaluation with the Python console reference → threshold on `val` → re-export → question cases →
+budget, 40 s on 4 CPU cores. The model is too small to answer (by design); the run checks the chain.
+Generator on chemistry (`chemie-009.toml`, seed 1234): 63,061 training lines, every view, held-back
+families 1,277, combos 408, validation 1,933; 148 lines dropped as benchmark questions.
+
+## Design change during implementation (research R1)
+
+Path A appends the lexicon's markers to the typed line instead of replacing mentions in place: the
+console feeds typed characters while typing, and an in-place rewrite would re-feed the line at
+Enter (≈ 0.2 s per token on the board), which breaks the 2 s first-character budget for questions
+with an early name. Design B keeps the in-place marked line (it runs only at Enter).

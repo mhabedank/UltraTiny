@@ -8,6 +8,7 @@
 
 #include "utiny.h"
 #include "utiny_knowledge.h"
+#include "utiny_lexicon.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -113,6 +114,14 @@ typedef struct ut_console {
     ut_kb_view fn_view;
     char fn_key[4 * UT_KB_KEY_MAX];
     char model_topic[16]; /* model meta "topic" ("" = none, not checked; research R11) */
+    /* question understanding (specs/009 contracts/model-io.md §3) */
+    ut_lex lex;
+    ut_lex_result lexr; /* mentions of the current/last question */
+    int path;           /* 0 none (v1/v2), 1 = A, 2 = missing (v3 without lexicon or codes) */
+    float threshold;    /* model meta "margin" */
+    float margin;       /* of the current/last <fn> answer */
+    int fn_unsure, fn_key_tokens, fn_marker;
+    uint32_t lex_us;    /* lexicon time of the last question */
 } ut_console;
 
 /* ctx may be NULL when model_status != UT_OK (HALT_ERROR). */

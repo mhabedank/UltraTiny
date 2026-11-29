@@ -9,6 +9,7 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass, field
 
+from ..alphabet import MARKER_CHAR0
 from ..knowledge.image import K_REVERSE, NONE16, Image, ViewEntry
 from .forms import QuestionData, norm_bytes
 
@@ -175,8 +176,10 @@ class Marked:
     mentions: list[Mention]
 
     def encoded(self) -> bytes:
-        """Marked line as bytes, markers as 0x10 + m (the form lexicon.c writes)."""
-        return b" ".join(t if isinstance(t, bytes) else bytes((0x10 + t,)) for t in self.tokens)
+        """Marked line as bytes, markers as MARKER_CHAR0 + m (the form lexicon.c writes)."""
+        return b" ".join(
+            t if isinstance(t, bytes) else bytes((MARKER_CHAR0 + t,)) for t in self.tokens
+        )
 
     def text(self, n_classes: int) -> str:
         return " ".join(

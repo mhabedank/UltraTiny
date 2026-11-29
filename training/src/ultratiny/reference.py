@@ -176,9 +176,20 @@ class Reference:
         record_logits: bool = False,
     ) -> dict:
         """Greedy (default) or sampled answer for one prompt, from a fresh context."""
+        return self.generate_ids(self.m.alphabet.prompt_ids(prompt), max_len, temperature, seed,
+                                 record_logits)  # fmt: skip
+
+    def generate_ids(
+        self,
+        prompt_ids: list[int],
+        max_len: int = 200,
+        temperature: float | None = None,
+        seed: int = 1,
+        record_logits: bool = False,
+    ) -> dict:
+        """As generate(), from given prompt token ids (<bos> … <sep>), e.g. with slot markers."""
         self.reset()
         ab = self.m.alphabet
-        prompt_ids = ab.prompt_ids(prompt)
         if len(prompt_ids) >= self.cfg.ctx_len:
             raise ValueError("prompt too long")
         for tok in prompt_ids:

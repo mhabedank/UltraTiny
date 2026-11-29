@@ -685,3 +685,11 @@ int ut_kb_view_at(ut_kb *kb, uint32_t i, ut_kb_view *v) {
     read_view(i, e, v);
     return 1;
 }
+
+void ut_kb_unknown(ut_kb *kb, ut_kb_write_fn w, void *u) {
+    if (kb == NULL || kb->status != UT_KB_OK) {
+        w(u, UT_KB_TXT_MISSING, strlen(UT_KB_TXT_MISSING));
+        return;
+    }
+    emit_str(kb, kb->txt_unknown, w, u);
+}

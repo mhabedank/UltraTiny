@@ -28,7 +28,7 @@ extern "C" {
 #define UT_LEX_FOLD_LEN 4
 #define UT_LEX_SUFFIX 12
 #define UT_LEX_SUFFIX_LEN 5
-#define UT_LEX_MARK0 0x10 /* marker m is written as byte 0x10 + m in the marked line */
+#define UT_LEX_MARK0 0x0E /* marker m is byte 0x0E + m in the marked line (≤ 0x1E, never a space) */
 
 enum { UT_LEX_KEY = 0, UT_LEX_NAME = 1, UT_LEX_VALUE = 2 };
 

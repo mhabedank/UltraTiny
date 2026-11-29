@@ -120,9 +120,20 @@ ut_status ut_model_open(ut_model *m, const void *data, size_t size) {
         a_off + 4u + 4u * (uint32_t)m->vocab_size > size)
         return UT_ERR_DIMS;
     m->alphabet = (const uint32_t *)(const void *)(img + a_off + 4);
-    /* v1: specials 0..4; v2: specials 0..5 (5 = <fn>). Entry k must be 0xFFFF0000 + k. */
+    /* v1: specials 0..4; v2: specials 0..5 (5 = <fn>); v3: plus 2k+1 slot markers (specs/009).
+     * Entry k must be 0xFFFF0000 + k. */
     m->n_special = version >= 2 ? UT_TOK_FN + 1 : UT_TOK_UNK + 1;
     m->has_fn = version >= 2;
+    m->n_markers = 0;
+    if (version >= 3) {
+        int k = m->n_special;
+        while (k < m->vocab_size && k < UT_TOK_MARKER0 + UT_MAX_MARKERS &&
+               ut_ld32(m->alphabet + k) == 0xFFFF0000u + (uint32_t)k)
+            k++;
+        m->n_markers = k - m->n_special;
+        if (m->n_markers < 3 || m->n_markers % 2 != 1) return UT_ERR_DIMS;
+        m->n_special = k;
+    }
     if (m->vocab_size <= m->n_special) return UT_ERR_DIMS;
     for (int k = 0; k < m->n_special; k++)
         if (ut_ld32(m->alphabet + k) != 0xFFFF0000u + (uint32_t)k) return UT_ERR_DIMS;

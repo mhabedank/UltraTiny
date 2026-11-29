@@ -5,6 +5,8 @@
   Python reference (every view kind, lists, not-applicable, unknown keys)
 - runtime/tests/fixtures/tiny_v2.utny + tiny_v2_golden.json: a random tiny UTNY v2 model (with
   <fn>) and golden cases incl. the printed text with the chemistry image (models/chemie.utki)
+- runtime/tests/fixtures/q_tiny.utny + q_tiny_qcases.tsv: a tiny UTNY v3 model with slot markers
+  and its question cases (path A, specs/009 T019)
 
     cd training && uv run python tools/make_runtime_fixtures.py [--check]
 
@@ -108,6 +110,85 @@ def lex_cases(image: bytes, topic_root, extra: list[str]) -> bytes:
         return p.read_bytes()
 
 
+# Question pairs for the tiny v3 fixture (specs/009 T019): (question, view, key) or (question,
+# None, text). The model input is the typed line plus the lexicon's markers (model-io.md §2).
+Q_PAIRS = [
+    ("Welche Ordnungszahl hat Kupfer?", "ordnungszahl", "Cu"),
+    ("Was ist N?", "symbol_bedeutung", "N"),
+    ("Welches Element hat die Ordnungszahl 29?", "ordnungszahl<", "29"),
+    ("Welche Elemente sind Halogene?", "familie<", "Halogenen"),
+    ("Wie viele Elektronen hat Natrium?", "elektronen", "Na"),
+    ("Formel von Kochsalz?", "formel", "NaCl"),
+    ("Was ist CO?", "formel_bedeutung", "CO"),
+    ("Ion von Neon?", "ion", "Ne"),
+    ("In welcher Periode steht Eisen?", "periode", "Fe"),
+    ("Welche Elemente stehen in Gruppe 1?", "gruppe_nr<", "1"),
+    ("Hi", None, "Hallo!"),
+    ("Wetter?", None, "Das weiß ich leider nicht."),
+]
+Q_PROMPTS = [q for q, _, _ in Q_PAIRS] + [
+    "Welche Ordnungszahl hat Magnesuim?", "welche ordnungszahl hat kupfer", "Ordnungszahl Zink?",
+    "Was ist Na?", "Welches Element hat die Ordnungszahl 30?", "Welche Elemente sind Edelgase?",
+    "Wie viele Elektronen hat das Atom des Natriums?", "Formel von Natron?", "Was ist Co?",
+    "Ion von Argon?", "In welcher Periode steht Zypherium?", "Welche Elemente stehen in Gruppe 19?",
+    "Hallo", "Was ist Berlin?", "Natrium Kalium Lithium Rubidium Caesium",
+]  # fmt: skip
+
+
+def train_q_tiny(chem: bytes) -> tuple[bytes, bytes]:
+    """Tiny UTNY v3 model overfitted on Q_PAIRS with the chemistry image, plus its question cases
+    from the Python console reference (questions/answer.py)."""
+    import tempfile
+    from pathlib import Path
+
+    from ultratiny.alphabet import MARKER_CHAR0
+    from ultratiny.questions.datagen import model_input
+    from ultratiny.questions.lexicon import Lexicon
+    from ultratiny.questions.pipeline import write_cases
+    from ultratiny.train import encode_pairs, make_batch
+
+    img = Image(chem)
+    lx = Lexicon(img)
+    ab = Alphabet(fn=True, markers=2 * img.n_classes + 1)
+    pairs = []
+    for q, view, key in Q_PAIRS:
+        m = lx.mark(q)
+        if view is None:
+            target = key
+        else:
+            v = img.view(view)
+            mk = [
+                x.marker for x in m.mentions if lx.resolve(v, x.marker, m.mentions) == key.encode()
+            ]
+            target = "\x01" + v.letter + (chr(MARKER_CHAR0 + mk[0]) if mk else key)
+        pairs.append((model_input(q, m, ab), target))
+    torch.manual_seed(9)
+    torch.set_num_threads(1)
+    cfg = ModelConfig(vocab_size=ab.vocab_size, d_model=64, n_layers=2, n_heads=4, d_ff=128,
+                      ctx_len=104)  # fmt: skip
+    model = TinyLM(cfg)
+    ex = encode_pairs(pairs, ab)
+    opt = torch.optim.Adam(model.parameters(), lr=3e-3)
+    idx = np.arange(len(ex))
+    for _ in range(800):
+        x, y = make_batch(ex, idx, torch.device("cpu"))
+        logits = model(x)
+        loss = torch.nn.functional.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1))
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    model.eval()
+    state = {k: v.detach().numpy() for k, v in model.state_dict().items()}
+    with tempfile.TemporaryDirectory() as d:
+        mp = Path(d) / "q.utny"
+        meta = {"name": "q-tiny", "topic": img.topic, "codes": f"{img.codes_crc:08x}",
+                "classes": str(img.n_classes), "margin": "2"}  # fmt: skip
+        write_model(mp, cfg, state, ab, meta)
+        cp = Path(d) / "c.tsv"
+        write_cases(mp, chem, Q_PROMPTS, cp)
+        return mp.read_bytes(), cp.read_bytes()
+
+
 def build(train: bool = True) -> dict[str, bytes]:
     data, _ = build_image(load_topic(MINI))
     cases = make_cases(Image(data))
@@ -128,6 +209,7 @@ def build(train: bool = True) -> dict[str, bytes]:
     golden = make_golden(tmp, prompts, max_len=40, facts_bytes=chem)
     files["tiny_v2.utny"] = tmp.read_bytes()
     tmp.unlink()
+    files["q_tiny.utny"], files["q_tiny_qcases.tsv"] = train_q_tiny(chem)
     files["tiny_v2_golden.json"] = (json.dumps(golden, ensure_ascii=False,
                                                separators=(",", ":")) + "\n").encode()  # fmt: skip
     n_fn = sum(c["tokens"][:1] == [FN] for c in golden["cases"])
@@ -146,7 +228,7 @@ def main() -> int:
     bad = []
     for name, data in files.items():
         path = FIXTURES / name
-        if a.check and name.startswith("tiny_v2"):
+        if a.check and name.startswith(("tiny_v2", "q_tiny")):
             continue
         if a.check:
             if not path.exists() or path.read_bytes() != data:

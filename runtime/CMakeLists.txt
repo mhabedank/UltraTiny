@@ -84,6 +84,21 @@ foreach(cases ${LEX_CASES})
     string(REPLACE "_lexcases.tsv" "" topic ${topic})
     add_test(NAME lexicon_${topic} COMMAND test_lexicon ${MODELS}/${topic}.utki ${cases})
 endforeach()
+# Question paths (specs/009): console vs. Python reference (printed answer, margin bits) for the
+# tiny v3 fixture and every committed models/<model>_qcases.tsv (image models/<topic>.utki, topic
+# = model name up to the first "-").
+add_test(NAME q_cases_tiny
+         COMMAND utiny-host --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
+                 --q-cases ${FIXTURES}/q_tiny_qcases.tsv)
+file(GLOB Q_CASES ${MODELS}/*_qcases.tsv)
+foreach(cases ${Q_CASES})
+    get_filename_component(name ${cases} NAME)
+    string(REPLACE "_qcases.tsv" "" name ${name})
+    string(REGEX REPLACE "-.*" "" qtopic ${name})
+    add_test(NAME q_cases_${name}
+             COMMAND utiny-host --model ${MODELS}/${name}.utny --facts ${MODELS}/${qtopic}.utki
+                     --q-cases ${cases})
+endforeach()
 add_test(NAME parity_tiny_v2
          COMMAND utiny-host --model ${FIXTURES}/tiny_v2.utny --facts ${MODELS}/chemie.utki
                  --golden ${FIXTURES}/tiny_v2_golden.json)
@@ -126,6 +141,9 @@ if(UT_IMAGE_ACCESS_CHECK)
         add_test(NAME lexicon_${topic}_checked
                  COMMAND test_lexicon_checked ${MODELS}/${topic}.utki ${cases})
     endforeach()
+    add_test(NAME q_cases_tiny_checked
+             COMMAND utiny-host-checked --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
+                     --q-cases ${FIXTURES}/q_tiny_qcases.tsv)
     add_test(NAME parity_tiny_v2_checked
              COMMAND utiny-host-checked --model ${FIXTURES}/tiny_v2.utny
                      --facts ${MODELS}/chemie.utki --golden ${FIXTURES}/tiny_v2_golden.json)

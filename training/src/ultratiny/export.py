@@ -1,7 +1,8 @@
 """UTNY model file writer/reader (contracts/model-format.md).
 
 Version 1: five special tokens. Version 2 (specs/006-hybrid-chemielehrer, research R12): the
-alphabet table has a sixth special `<fn>` (id 5); the rest of the layout is unchanged.
+alphabet table has a sixth special `<fn>` (id 5); the rest of the layout is unchanged. Version 3
+(specs/009 contracts/model-io.md): 2 x classes + 1 slot-marker specials follow `<fn>`.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from .config import ModelConfig
 from .quant import quantize_rows
 
 MAGIC = b"UTNY"
-FORMAT_VERSION = 2  # newest version written; v1 is still read and written for v1 alphabets
+FORMAT_VERSION = 3  # newest written (v3: slot markers, specs/009); v1/v2 for their alphabets
 HEADER_SIZE = 64
 FLAG_TIED = 1
 # magic, 10 x u16, f32, 6 x u32, 8 reserved bytes  (header_crc32 appended separately)
@@ -49,6 +50,11 @@ def tensor_order(cfg: ModelConfig) -> list[tuple[str, str]]:
         ]
     order.append(("final_norm.weight", "F"))
     return order
+
+
+def model_version(alphabet: Alphabet) -> int:
+    """UTNY version for an alphabet: 1 plain, 2 with <fn>, 3 with slot markers (specs/009)."""
+    return 3 if alphabet.markers else (2 if alphabet.fn else 1)
 
 
 def write_model(
@@ -87,7 +93,7 @@ def write_model(
     header = struct.pack(
         _HEADER_FMT,
         MAGIC,
-        2 if alphabet.fn else 1,
+        model_version(alphabet),
         HEADER_SIZE,
         cfg.vocab_size,
         cfg.d_model,
@@ -133,7 +139,7 @@ def read_model(path: Path | bytes) -> ModelFile:
      a_off, m_off, t_off, p_size, p_crc, n_params, _res) = f  # fmt: skip
     if magic != MAGIC:
         raise ValueError("bad magic")
-    if version not in (1, 2):
+    if version not in (1, 2, 3):
         raise ValueError(f"unsupported format version {version}")
     (h_crc,) = struct.unpack("<I", data[60:64])
     if zlib.crc32(data[:60]) & 0xFFFFFFFF != h_crc:
@@ -150,7 +156,7 @@ def read_model(path: Path | bytes) -> ModelFile:
     (count,) = struct.unpack_from("<I", data, a_off)
     cps = list(struct.unpack_from(f"<{count}I", data, a_off + 4))
     alphabet = Alphabet.from_code_points(cps)
-    if alphabet.fn != (version == 2):
+    if model_version(alphabet) != version:
         raise ValueError("alphabet does not match format version")
     meta_end = data.index(b"\0", m_off)
     meta = json.loads(data[m_off:meta_end].decode("utf-8"))

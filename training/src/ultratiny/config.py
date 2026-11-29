@@ -27,8 +27,8 @@ class ModelConfig:
             raise ValueError("d_model must be divisible by n_heads")
         if self.n_kv_heads != 1:
             raise ValueError("format v1 supports only multi-query attention (n_kv_heads = 1)")
-        if not 0 < self.vocab_size <= 96:
-            raise ValueError("vocab_size must be in 1..96")
+        if not 0 < self.vocab_size <= 112:  # UT_MAX_VOCAB (specs/009: up to 17 markers)
+            raise ValueError("vocab_size must be in 1..112")
         if self.head_dim % 4 != 0:
             raise ValueError("head_dim must be a multiple of 4 (alignment)")
         if self.ctx_len > 4096:
@@ -66,6 +66,11 @@ class DataConfig:
     forms_per_combo: int = 4
     combo_holdout: float = 0.10
     explain_holdout: float = 0.10
+    # Question understanding (specs/009): forms from the topic, inputs marked by the lexicon.
+    questions: bool = False
+    typo_rate: float = 0.15  # share of name surfaces with one or two typos
+    inflect_rate: float = 0.15  # share of name surfaces with an inflection ending
+    val_share: float = 0.05  # validation split for the confidence threshold (research R7)
     # Share of training lines per kind (research R7); the rest is greetings/refusals/unknown.
     mix_facts: float = 0.55
     mix_explain: float = 0.30
