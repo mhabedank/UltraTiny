@@ -96,24 +96,17 @@ static uint32_t lower_bound(ut_lex *lx, const char *t, size_t tn, int *err) {
 
 typedef struct {
     uint16_t h[UT_LEX_HITS];
+    uint8_t rank[UT_LEX_HITS];
     int n;
+    int rank_now; /* rank given to hits added next */
 } hits_t;
 
 static void add_hit(hits_t *hs, uint32_t i) {
     for (int k = 0; k < hs->n; k++)
         if (hs->h[k] == i) return;
-    if (hs->n < UT_LEX_HITS) hs->h[hs->n++] = (uint16_t)i;
-}
-
-static void sort_hits(hits_t *hs) {
-    for (int a = 1; a < hs->n; a++) {
-        uint16_t x = hs->h[a];
-        int b = a - 1;
-        while (b >= 0 && hs->h[b] > x) {
-            hs->h[b + 1] = hs->h[b];
-            b--;
-        }
-        hs->h[b + 1] = x;
+    if (hs->n < UT_LEX_HITS) {
+        hs->rank[hs->n] = (uint8_t)hs->rank_now;
+        hs->h[hs->n++] = (uint16_t)i;
     }
 }
 
@@ -209,9 +202,25 @@ int ut_lex_open(ut_lex *lx, ut_kb *kb) {
     if (rd8(lx, o++, &v) != 0) return 0;
     lx->n_infl = (uint8_t)v;
     lx->off_infl = (uint16_t)o;
+    o += 4 * v;
+    if (rd16(lx, o, &v) != 0) return 0;
+    lx->n_vocab = (uint16_t)v;
+    lx->off_vocab = (uint16_t)(o + 2);
     lx->n_classes = (uint8_t)kb->n_classes;
     lx->ok = 1;
     return 1;
+}
+
+/* Number word, also with an ending ("dritten" -> "dritt" -> 3); as lexicon.py number(). */
+static int number(ut_lex *lx, const char *w, size_t n, uint32_t *v) {
+    if (lang_find(lx, lx->off_numbers, lx->n_numbers, 4, w, n, v)) return 1;
+    for (int s = 0; s < lx->n_suffix; s++) {
+        size_t sl = lx->suffix_len[s];
+        if (n >= sl + 3 && memcmp(w + n - sl, lx->suffix[s], sl) == 0 &&
+            lang_find(lx, lx->off_numbers, lx->n_numbers, 4, w, n - sl, v))
+            return 1;
+    }
+    return 0;
 }
 
 /* ---- normalisation (contracts/lexicon.md §1) -------------------------------------------- */
@@ -253,7 +262,9 @@ int ut_lex_norm(const ut_lex *lx, const char *src, size_t n, char *dst, int cap)
     int o = 0, space = 0;
     for (size_t j = 0; j < la; j++) {
         unsigned char c = (unsigned char)a[j];
-        int keep = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c >= 0x80;
+        int keep = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c >= 0x80 ||
+                   (c == ',' && j > 0 && j + 1 < la && a[j - 1] >= '0' && a[j - 1] <= '9' &&
+                    a[j + 1] >= '0' && a[j + 1] <= '9'); /* decimal comma stays */
         if (!keep) {
             space = o > 0;
             continue;
@@ -272,12 +283,13 @@ int ut_lex_norm(const ut_lex *lx, const char *src, size_t n, char *dst, int cap)
 
 /* ---- lookups ---------------------------------------------------------------------------- */
 
-/* Window w[0..n): exact, else inflected on the last word (starting at last). Returns the rank
- * (0 exact, 1 inflected), hits in hs (sorted), -1 on a read error. */
+/* Window w[0..n): exact hits (rank 0), then inflected on the last word (rank 1, starting at
+ * `last`), unique in the order found. Returns 0, or -1 on a read error. */
 static int window(ut_lex *lx, const char *w, size_t n, size_t last, hits_t *hs) {
     hs->n = 0;
+    hs->rank_now = 0;
     if (exact(lx, w, n, hs) != 0) return -1;
-    if (hs->n) return 0;
+    hs->rank_now = 1;
     char t[CAP];
     size_t al = n - last;
     for (int s = 0; s < lx->n_suffix; s++) {
@@ -308,8 +320,7 @@ static int window(ut_lex *lx, const char *w, size_t n, size_t last, hits_t *hs) 
         }
         if (err) return -1;
     }
-    sort_hits(hs);
-    return 1;
+    return 0;
 }
 
 static int typo_limit(size_t n) {
@@ -345,16 +356,27 @@ static int osa(const char *a, int la, const char *b, int lb, int limit) {
     return p1[lb] < big ? p1[lb] : big;
 }
 
-/* One-word entries within the typo limit of w (or of w without its longest suffix). Returns
- * the rank (2 + edits) or 0 when nothing is close enough; -1 on a read error. */
+static int min_dist(const char *w, int wl, int wsl, const char *f, int fl, int k) {
+    int d = osa(w, wl, f, fl, k);
+    if (wsl >= 0) {
+        int d2 = osa(w, wsl, f, fl, k);
+        if (d2 < d) d = d2;
+    }
+    return d;
+}
+
+/* One-word entries within the typo limit of w (or of w without its longest suffix, if ≥ 4 bytes
+ * remain), rank 2 + edits. Nothing when w is a known question word or as close to one as to any
+ * entry (lexicon.py _typo). Returns 0, or -1 on a read error. */
 static int typo(ut_lex *lx, const char *w, int wl, hits_t *hs) {
     hs->n = 0;
     int k = typo_limit((size_t)wl);
-    if (!k) return 0;
+    if (!k || (lx->n_vocab && lang_find(lx, lx->off_vocab, lx->n_vocab, 2, w, (size_t)wl, NULL)))
+        return 0;
     int wsl = -1;
     for (int s = 0; s < lx->n_suffix; s++) {
         int sl = lx->suffix_len[s];
-        if (wl >= sl + 3 && memcmp(w + wl - sl, lx->suffix[s], (size_t)sl) == 0) {
+        if (wl >= sl + 4 && memcmp(w + wl - sl, lx->suffix[s], (size_t)sl) == 0) {
             wsl = wl - sl;
             break;
         }
@@ -376,11 +398,7 @@ static int typo(ut_lex *lx, const char *w, int wl, hits_t *hs) {
             if (!near) continue;
             int fl = ut_kb_str(lx->kb, e.form, f, sizeof f);
             if (fl < 0) return -1;
-            int d = osa(w, wl, f, fl, k);
-            if (wsl >= 0) {
-                int d2 = osa(w, wsl, f, fl, k);
-                if (d2 < d) d = d2;
-            }
+            int d = min_dist(w, wl, wsl, f, fl, k);
             if (d < best) {
                 best = d;
                 hs->n = 0;
@@ -390,32 +408,22 @@ static int typo(ut_lex *lx, const char *w, int wl, hits_t *hs) {
             }
         }
     }
-    return best <= k ? 2 + best : 0;
-}
-
-/* Best kind among the hits and up to UT_LEX_CANDS distinct candidates of that kind. */
-static int kind_cands(ut_lex *lx, const hits_t *hs, ut_lex_cand *c, int *nc) {
-    int best = 3;
-    entry_t e;
-    for (int i = 0; i < hs->n; i++) {
-        if (read_entry(lx, hs->h[i], &e) != 0) return -1;
-        if (e.kind < best) best = e.kind;
+    if (best > k) {
+        hs->n = 0;
+        return 0;
     }
-    *nc = 0;
-    for (int i = 0; i < hs->n && *nc < UT_LEX_CANDS; i++) {
-        if (read_entry(lx, hs->h[i], &e) != 0) return -1;
-        if (e.kind != best) continue;
-        int dup = 0;
-        for (int k = 0; k < *nc; k++)
-            if (c[k].kind == e.kind && c[k].target == e.target && c[k].rel == e.rel) dup = 1;
-        if (dup) continue;
-        c[*nc].kind = e.kind;
-        c[*nc].cls = e.cls;
-        c[*nc].target = e.target;
-        c[*nc].rel = e.rel;
-        (*nc)++;
+    for (uint32_t i = 0; i < lx->n_vocab; i++) {
+        uint32_t so;
+        if (rd16(lx, lx->off_vocab + 2u * i, &so) != 0) return -1;
+        int fl = ut_kb_str(lx->kb, so, f, sizeof f);
+        if (fl < 0) return -1;
+        if (min_dist(w, wl, wsl, f, fl, k) <= best) {
+            hs->n = 0;
+            return 0;
+        }
     }
-    return best;
+    for (int i = 0; i < hs->n; i++) hs->rank[i] = (uint8_t)(2 + best);
+    return 0;
 }
 
 /* ---- marking ---------------------------------------------------------------------------- */
@@ -426,14 +434,36 @@ typedef struct {
 } word_t;
 
 typedef struct {
-    int span_bytes, rank, kord, span_words, n;
-    ut_lex_cand c[UT_LEX_CANDS];
-} cand_t;
+    uint8_t rank, kord;
+    int idx; /* entry index, -1 for a key */
+    ut_lex_cand c;
+} item_t;
 
-static int better(const cand_t *a, const cand_t *b) { /* a strictly before b */
-    if (a->span_bytes != b->span_bytes) return a->span_bytes > b->span_bytes;
+#define MAX_ITEMS (UT_LEX_HITS + 1)
+
+static int kord(int kind) { return kind == UT_LEX_NAME ? 0 : (kind == UT_LEX_KEY ? 1 : 2); }
+
+static int item_before(const item_t *a, const item_t *b) {
     if (a->rank != b->rank) return a->rank < b->rank;
-    return a->kord < b->kord;
+    if (a->kord != b->kord) return a->kord < b->kord;
+    return a->idx < b->idx;
+}
+
+/* Appends the hits of hs as items; 0 or -1 on a read error. */
+static int add_items(ut_lex *lx, const hits_t *hs, item_t *it, int *ni) {
+    entry_t e;
+    for (int i = 0; i < hs->n && *ni < MAX_ITEMS; i++) {
+        if (read_entry(lx, hs->h[i], &e) != 0) return -1;
+        item_t *x = &it[(*ni)++];
+        x->rank = hs->rank[i];
+        x->kord = (uint8_t)kord(e.kind);
+        x->idx = hs->h[i];
+        x->c.kind = e.kind;
+        x->c.cls = e.cls;
+        x->c.target = e.target;
+        x->c.rel = e.rel;
+    }
+    return 0;
 }
 
 int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
@@ -452,8 +482,8 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
         size_t s = i;
         while (i < n && !is_space((unsigned char)line[i])) i++;
         size_t e = i;
-        while (e > s && strchr(STRIP_TRAIL, line[e - 1]) && line[e - 1]) e--;
-        while (s < e && strchr(STRIP_LEAD, line[s]) && line[s]) s++;
+        while (e > s && line[e - 1] && strchr(STRIP_TRAIL, line[e - 1])) e--;
+        while (s < e && line[s] && strchr(STRIP_LEAD, line[s])) s++;
         rs[nt] = (uint16_t)s;
         rl[nt] = (uint16_t)(e - s);
         char t[CAP];
@@ -466,8 +496,7 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
                 char digits[8];
                 const char *src = t + a;
                 size_t len = (size_t)(b - a);
-                if (lx->n_numbers &&
-                    lang_find(lx, lx->off_numbers, lx->n_numbers, 4, t + a, len, &num)) {
+                if (lx->n_numbers && number(lx, t + a, len, &num)) {
                     int dl = 0;
                     char rev[8];
                     do {
@@ -498,8 +527,9 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
         const char *w = wb + W[pos].off;
         int wl = W[pos].len, ti = W[pos].tok;
         if (r->n >= UT_LEX_MENTIONS) goto plain;
-        cand_t best, cur;
-        int have = 0;
+        /* up to two groups (key, window) or one (typo); the longest span wins, equal spans merge */
+        item_t it[2][MAX_ITEMS];
+        int ni[2] = {0, 0}, sb[2] = {0, 0}, sw[2] = {0, 0}, ng = 0;
         int first_sub = pos == 0 || W[pos - 1].tok != ti;
         if (first_sub && rl[ti] && !is_digits(line + rs[ti], rl[ti])) {
             uint32_t obj;
@@ -508,34 +538,35 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
                 int tl = ut_lex_norm(lx, line + rs[ti], rl[ti], t, sizeof t);
                 int weak = tl >= 0 && is_stop(lx, t, (size_t)tl);
                 if (!(weak && ti == 0)) {
-                    int span = 1, sb = W[pos].len;
+                    int span = 1, b = W[pos].len;
                     while (pos + span < nw && W[pos + span].tok == ti) {
-                        sb += 1 + W[pos + span].len;
+                        b += 1 + W[pos + span].len;
                         span++;
                     }
-                    memset(&best, 0, sizeof best);
-                    best.span_bytes = sb;
-                    best.kord = UT_LEX_KEY;
-                    best.span_words = span;
-                    best.n = 1;
-                    best.c[0].kind = UT_LEX_KEY;
-                    best.c[0].cls = (uint8_t)ut_kb_obj_class(lx->kb, obj);
-                    best.c[0].target = (uint16_t)obj;
-                    best.c[0].rel = 0xFF;
-                    have = 1;
+                    item_t *x = &it[ng][0];
+                    x->rank = 0;
+                    x->kord = (uint8_t)kord(UT_LEX_KEY);
+                    x->idx = -1;
+                    x->c.kind = UT_LEX_KEY;
+                    x->c.cls = (uint8_t)ut_kb_obj_class(lx->kb, obj);
+                    x->c.target = (uint16_t)obj;
+                    x->c.rel = 0xFF;
+                    ni[ng] = 1;
+                    sb[ng] = b;
+                    sw[ng] = span;
+                    ng++;
                 }
             }
         }
         if (!is_stop(lx, w, (size_t)wl) && !is_digits(w, (size_t)wl)) {
-            int found = 0;
             int maxm = nw - pos < 4 ? nw - pos : 4;
-            for (int m = maxm; m >= 1 && !found; m--) {
+            for (int m = maxm; m >= 1; m--) {
                 size_t wn = 0, last = 0;
-                int fits = 1;
+                int fit = 1;
                 for (int k = 0; k < m; k++) {
                     size_t l = W[pos + k].len;
                     if (wn + l + 1 > sizeof win) {
-                        fits = 0;
+                        fit = 0;
                         break;
                     }
                     if (k) win[wn++] = ' ';
@@ -543,53 +574,70 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
                     memcpy(win + wn, wb + W[pos + k].off, l);
                     wn += l;
                 }
-                if (!fits) continue;
+                if (!fit) continue;
                 hits_t hs;
-                int rank = window(lx, win, wn, last, &hs);
-                if (rank < 0) return -1;
+                if (window(lx, win, wn, last, &hs) != 0) return -1;
                 if (hs.n) {
-                    memset(&cur, 0, sizeof cur);
-                    cur.span_bytes = (int)wn;
-                    cur.rank = rank;
-                    cur.span_words = m;
-                    cur.kord = kind_cands(lx, &hs, cur.c, &cur.n);
-                    if (cur.kord < 0) return -1;
-                    if (!have || better(&cur, &best)) best = cur;
-                    have = 1;
-                    found = 1;
+                    if (add_items(lx, &hs, it[ng], &ni[ng]) != 0) return -1;
+                    sb[ng] = (int)wn;
+                    sw[ng] = m;
+                    ng++;
+                    break;
                 }
             }
-            if (!have) {
+            if (ng == 0) {
                 hits_t hs;
-                int rank = typo(lx, w, wl, &hs);
-                if (rank < 0) return -1;
-                if (hs.n && rank) {
-                    memset(&best, 0, sizeof best);
-                    best.span_bytes = wl;
-                    best.rank = rank;
-                    best.span_words = 1;
-                    best.kord = kind_cands(lx, &hs, best.c, &best.n);
-                    if (best.kord < 0) return -1;
-                    have = 1;
+                if (typo(lx, w, wl, &hs) != 0) return -1;
+                if (hs.n) {
+                    if (add_items(lx, &hs, it[0], &ni[0]) != 0) return -1;
+                    sb[0] = wl;
+                    sw[0] = 1;
+                    ng = 1;
                 }
             }
         }
-        if (!have) goto plain;
+        if (ng == 0) goto plain;
         {
+            int span_b = sb[0], span_w = sw[0];
+            if (ng == 2 && sb[1] > span_b) {
+                span_b = sb[1];
+                span_w = sw[1];
+            }
+            item_t all[2 * MAX_ITEMS];
+            int na = 0;
+            for (int g = 0; g < ng; g++)
+                if (sb[g] == span_b)
+                    for (int k = 0; k < ni[g]; k++) all[na++] = it[g][k];
+            for (int a = 1; a < na; a++) { /* stable insertion sort by (rank, kind order, idx) */
+                item_t x = all[a];
+                int b = a - 1;
+                while (b >= 0 && item_before(&x, &all[b])) {
+                    all[b + 1] = all[b];
+                    b--;
+                }
+                all[b + 1] = x;
+            }
             ut_lex_mention *mm = &r->m[r->n++];
-            const ut_lex_cand *c0 = &best.c[0];
+            mm->n_cand = 0;
+            for (int a = 0; a < na && mm->n_cand < UT_LEX_CANDS; a++) {
+                int dup = 0;
+                for (int k = 0; k < mm->n_cand; k++)
+                    if (mm->cand[k].kind == all[a].c.kind &&
+                        mm->cand[k].target == all[a].c.target && mm->cand[k].rel == all[a].c.rel)
+                        dup = 1;
+                if (!dup) mm->cand[mm->n_cand++] = all[a].c;
+            }
+            const ut_lex_cand *c0 = &mm->cand[0];
             mm->start = (uint8_t)pos;
-            mm->len = (uint8_t)best.span_words;
-            mm->rank = (uint8_t)best.rank;
+            mm->len = (uint8_t)span_w;
+            mm->rank = all[0].rank;
             mm->marker = (uint8_t)(c0->kind == UT_LEX_VALUE
                                        ? 2 * lx->n_classes
                                        : 2 * c0->cls + (c0->kind == UT_LEX_KEY ? 1 : 0));
-            mm->n_cand = (uint8_t)best.n;
-            memcpy(mm->cand, best.c, sizeof best.c);
             if (r->out_len + 2 > UT_LEX_OUT) return r->n;
             if (r->out_len) r->out[r->out_len++] = ' ';
             r->out[r->out_len++] = (char)(UT_LEX_MARK0 + mm->marker);
-            pos += best.span_words;
+            pos += span_w;
             continue;
         }
     plain:

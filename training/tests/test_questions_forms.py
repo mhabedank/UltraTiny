@@ -70,7 +70,7 @@ def _errors(root: Path) -> str:
         ("Was ist der Rang von {name}?", "Was ist der Rang von {name} {key}?", "exactly one slot"),
         ("Was ist der Rang von {name}?", "Was ist der Rang von {v}?", "not allowed"),
         ("Was ist der Rang von {name}?", "Was ist der Rang von {name} €?", "alphabet"),
-        ("Was ist der Rang von {name}?", "Was ist der Rang " + "x" * 60 + " {name}?", "longer"),
+        ("Was ist der Rang von {name}?", "Was ist der Rang " + "x" * 70 + " {name}?", "longer"),
     ],
 )
 def test_form_validation(tmp_path, old, new, message):
@@ -96,11 +96,6 @@ def test_view_without_forms(tmp_path):
     s = p.read_text(encoding="utf-8")
     p.write_text(s[: s.index('[views."profil"]')], encoding="utf-8")
     assert "no forms" in _errors(root)
-
-
-def test_form_equal_to_a_test_question():
-    with pytest.raises(TopicError, match="benchmark test question"):
-        load_questions(load_topic(MINI), test_questions={"was ist der rang von aastadt"})
 
 
 @pytest.mark.parametrize(

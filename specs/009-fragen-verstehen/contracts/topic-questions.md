@@ -68,9 +68,11 @@ family per view (not `multi`) is held back by the generator.
   askable, FR-009);
 - fewer than 10 forms or fewer than 4 families for a view (FR-013);
 - a slot not allowed for the view's kind, or not exactly one slot;
-- a form longer than the suite's `max_question` (70) after filling with the longest name;
+- a form longer than the suite's `max_question` (70) even when filled with the shortest surface
+  (longer fills of a valid form are skipped by the generator);
 - a character outside the model alphabet in a form (as 008 keys and names);
-- a form equal (after normalisation) to a benchmark test question (spec 007 FR-005).
+- (not a build error) a filled form that equals a benchmark test question after normalisation is
+  dropped by the generator (spec 007 FR-005; `datagen.json` counts it).
 
 ## `synonyms.tsv`
 

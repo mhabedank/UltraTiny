@@ -25,9 +25,10 @@ stopwords = [
   "wir", "wird", "wo", "woraus", "zu", "zum", "zur",
 ]
 
-# Number words become digits before matching ("drei Bauern" -> key 3). "ein/eine" are articles
+# Number words become digits before matching ("drei Bauern" -> key 3), also with an ending. "ein/eine" are articles
 # (stop words), not numbers: a word is either a stop word or a number word, never both.
 [numbers]
+null = 0
 eins = 1
 zwei = 2
 drei = 3
@@ -47,3 +48,16 @@ sechzehn = 16
 siebzehn = 17
 achtzehn = 18
 zwanzig = 20
+# Ordinal stems; endings are removed before the lookup ("dritten" -> "dritt", "achte" -> "acht").
+erst = 1
+zweit = 2
+dritt = 3
+viert = 4
+fuenft = 5
+sechst = 6
+siebt = 7
+neunt = 9
+zehnt = 10
+elft = 11
+zwoelft = 12
+zwanzigst = 20

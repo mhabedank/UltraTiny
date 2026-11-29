@@ -57,7 +57,7 @@ typedef struct {
     uint8_t fold_from_len[UT_LEX_FOLD], fold_to_len[UT_LEX_FOLD];
     char suffix[UT_LEX_SUFFIX][UT_LEX_SUFFIX_LEN];
     uint8_t suffix_len[UT_LEX_SUFFIX];
-    uint16_t n_stop, off_stop, off_numbers, off_infl;
+    uint16_t n_stop, off_stop, off_numbers, off_infl, n_vocab, off_vocab;
 } ut_lex;
 
 /* 1 if the image is OK, version 2 and has a lexicon (then lx is ready), else 0. */

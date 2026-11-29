@@ -263,8 +263,10 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     from .knowledge.commands import add_parser as add_knowledge
+    from .questions.commands import add_parser as add_questions
 
     add_knowledge(sub)
+    add_questions(sub)
 
     p = sub.add_parser("datagen")
     p.add_argument("--config", required=True)

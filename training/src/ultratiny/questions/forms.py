@@ -34,7 +34,7 @@ SLOTS_BY_KIND = {"forward": {"name", "key"}, "self": {"name", "key"},
 def norm_bytes(b: bytes, fold: list[tuple[bytes, bytes]]) -> bytes:
     """contracts/lexicon.md §1 on bytes, exactly as the C lexicon: lower case for A–Z and the
     UTF-8 letters Ä Ö Ü only; fold pairs in order; every byte that is not a–z, 0–9 or ≥ 0x80
-    becomes a space; runs of spaces collapse; trimmed."""
+    becomes a space, except a comma between two digits; runs of spaces collapse; trimmed."""
     out = bytearray()
     i, n = 0, len(b)
     while i < n:
@@ -50,7 +50,13 @@ def norm_bytes(b: bytes, fold: list[tuple[bytes, bytes]]) -> bytes:
     t = bytes(out)
     for a, r in fold:
         t = t.replace(a, r)
-    t = bytes(c if (97 <= c <= 122 or 48 <= c <= 57 or c >= 0x80) else 32 for c in t)
+    t = bytes(
+        c
+        if (97 <= c <= 122 or 48 <= c <= 57 or c >= 0x80)
+        or (c == 44 and 0 < j < len(t) - 1 and 48 <= t[j - 1] <= 57 and 48 <= t[j + 1] <= 57)
+        else 32
+        for j, c in enumerate(t)
+    )  # a decimal comma between two digits stays ("196,97")
     return b" ".join(x for x in t.split(b" ") if x)
 
 
@@ -204,13 +210,11 @@ def load_questions(
                 continue
             if bad := ab.invalid_chars(SLOT_RE.sub("", text)):
                 errors.append(f"{w}: characters outside the model alphabet: {sorted(bad)}")
-            longest = max(surf[slot], key=len, default="")
-            if len(fill(text, longest)) > MAX_QUESTION:
-                errors.append(f"{w}: longer than {MAX_QUESTION} characters with {longest!r}")
-            for s in surf[slot]:
-                if nq(fill(text, s)) in test_questions:
-                    errors.append(f"{w}: with {s!r} equal to a benchmark test question")
-                    break
+            shortest = min(surf[slot], key=len, default="")
+            if len(fill(text, shortest)) > MAX_QUESTION:  # longer fills are skipped by datagen
+                errors.append(f"{w}: longer than {MAX_QUESTION} characters even with {shortest!r}")
+            if not SLOT_RE.search(text) and nq(text) in test_questions:
+                errors.append(f"{w}: equal to a benchmark test question")
             out.append(Form(vname, text, family, slot))
         fams = {f.family for f in out}
         if len(out) < MIN_FORMS or len(fams) < MIN_FAMILIES:

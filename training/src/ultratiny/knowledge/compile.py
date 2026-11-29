@@ -474,6 +474,21 @@ def build(topic: Topic, check: bool = True) -> tuple[bytes, dict]:
             for f in facts[explicit:]
         ],
     }
+    if qd is not None:  # specs/009 contracts/cli.md
+        from ..questions.lexicon import K_NAME, Lexicon
+
+        lx = Lexicon(img)
+        names = [e for e in lx.entries if e[1] == K_NAME]
+        n_syn = sum(1 for i in range(img.n_lexicon) if image[img.off_lexicon + 8 * i + 3] & 0x20)
+        report["lexicon"] = {
+            "entries": img.n_lexicon,
+            "names": len(names),
+            "values": img.n_lexicon - len(names),
+            "synonyms": n_syn,
+            "bytes": section.get("lexicon", 0),
+            "codes_crc": f"{img.codes_crc:08x}",
+            "letters": {v.name: v.letter for v in img.views},
+        }
     return image, report
 
 

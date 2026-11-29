@@ -1,0 +1,705 @@
+# Question forms of the chemistry topic (specs/009-fragen-verstehen, contracts/topic-questions.md).
+# The forms of the 26 legacy views come from spec 006 (training/data/templates/hybrid.toml); the
+# forms of the 18 views added by spec 008 are new (tasks T018, T027). Slots: {name} object name,
+# {key} object key, {v} value of a reverse view. Families: w, imp, kurz, satz, alltag, multi.
+
+inflections = { "atome" = "atom" }
+
+[views."symbol"]
+forms = [
+  { text = "Welches Symbol hat {name}?", family = "w" },
+  { text = "Was ist das Symbol von {name}?", family = "w" },
+  { text = "Wie lautet das Elementsymbol von {name}?", family = "w" },
+  { text = "Nenne das Symbol von {name}.", family = "imp" },
+  { text = "Gib das Elementsymbol von {name} an.", family = "imp" },
+  { text = "Schreibe das chemische Zeichen für {name} auf.", family = "imp" },
+  { text = "Symbol von {name}?", family = "kurz" },
+  { text = "{name} Symbol?", family = "kurz" },
+  { text = "Elementsymbol {name}", family = "kurz" },
+  { text = "Das Symbol für {name} ist welches?", family = "satz" },
+  { text = "{name} hat das Symbol ...?", family = "satz" },
+  { text = "Wie kürzt man {name} ab?", family = "alltag" },
+  { text = "Mit welchem Buchstaben schreibt man {name} in der Chemie?", family = "alltag" },
+  { text = "Symbol und Ordnungszahl von {name}?", family = "multi" },
+]
+
+[views."symbol_bedeutung"]
+forms = [
+  { text = "Was ist {key}?", family = "w" },
+  { text = "Wofür steht {key}?", family = "w" },
+  { text = "Welches Element hat das Symbol {key}?", family = "w" },
+  { text = "Für welches Element steht das Zeichen {key}?", family = "w" },
+  { text = "Nenne das Element mit dem Symbol {key}.", family = "imp" },
+  { text = "Gib den Namen des Elements {key} an.", family = "imp" },
+  { text = "Benenne das Element {key}.", family = "imp" },
+  { text = "Element {key}?", family = "kurz" },
+  { text = "Symbol {key}?", family = "kurz" },
+  { text = "{key} ist welches Element?", family = "satz" },
+  { text = "Das Symbol {key} gehört zu welchem Element?", family = "satz" },
+  { text = "Was bedeutet {key} im Periodensystem?", family = "alltag" },
+  { text = "Was heißt {key} in der Chemie?", family = "alltag" },
+]
+
+[views."ordnungszahl"]
+forms = [
+  { text = "Welche Ordnungszahl hat {name}?", family = "w" },
+  { text = "Was ist die Ordnungszahl von {name}?", family = "w" },
+  { text = "Wie lautet die Ordnungszahl von {name}?", family = "w" },
+  { text = "Nenne die Ordnungszahl von {name}.", family = "imp" },
+  { text = "Gib die Ordnungszahl von {name} an.", family = "imp" },
+  { text = "Bestimme die Ordnungszahl von {name}.", family = "imp" },
+  { text = "Ordnungszahl von {name}?", family = "kurz" },
+  { text = "Ordnungszahl {name}", family = "kurz" },
+  { text = "{name} Ordnungszahl?", family = "kurz" },
+  { text = "Die Ordnungszahl von {name} ist ...?", family = "satz" },
+  { text = "{name} hat die Ordnungszahl ...?", family = "satz" },
+  { text = "An welcher Stelle steht {name} im Periodensystem?", family = "alltag" },
+  { text = "Welche Nummer hat {name} im Periodensystem?", family = "alltag" },
+  { text = "Ordnungszahl und Atommasse von {name}?", family = "multi" },
+]
+
+[views."ordnungszahl<"]
+forms = [
+  { text = "Welches Element hat die Ordnungszahl {v}?", family = "w" },
+  { text = "Welches Element steht an Stelle {v} im Periodensystem?", family = "w" },
+  { text = "Wie heißt das Element mit der Ordnungszahl {v}?", family = "w" },
+  { text = "Nenne das Element mit der Ordnungszahl {v}.", family = "imp" },
+  { text = "Gib das Element mit der Ordnungszahl {v} an.", family = "imp" },
+  { text = "Bestimme das Element mit der Ordnungszahl {v}.", family = "imp" },
+  { text = "Element Nummer {v}?", family = "kurz" },
+  { text = "Ordnungszahl {v}?", family = "kurz" },
+  { text = "Element {v} im PSE?", family = "kurz" },
+  { text = "Das Element mit der Ordnungszahl {v} ist ...?", family = "satz" },
+  { text = "Die Ordnungszahl {v} gehört zu welchem Element?", family = "satz" },
+  { text = "Welches Element hat {v} Protonen im Kern?", family = "alltag" },
+  { text = "Was ist Element Nummer {v}?", family = "alltag" },
+]
+
+[views."atommasse"]
+forms = [
+  { text = "Welche Atommasse hat {name}?", family = "w" },
+  { text = "Wie groß ist die Atommasse von {name}?", family = "w" },
+  { text = "Was ist die relative Atommasse von {name}?", family = "w" },
+  { text = "Nenne die Atommasse von {name}.", family = "imp" },
+  { text = "Gib die Atommasse von {name} an.", family = "imp" },
+  { text = "Bestimme die Atommasse von {name}.", family = "imp" },
+  { text = "Atommasse von {name}?", family = "kurz" },
+  { text = "Atommasse {name}", family = "kurz" },
+  { text = "{name} Atommasse?", family = "kurz" },
+  { text = "Die Atommasse von {name} beträgt ...?", family = "satz" },
+  { text = "Ein Atom {name} hat die Masse ...?", family = "satz" },
+  { text = "Wie schwer ist ein Atom {name}?", family = "alltag" },
+  { text = "Wie viel wiegt ein {name}-Atom in u?", family = "alltag" },
+]
+
+[views."periode"]
+forms = [
+  { text = "In welcher Periode steht {name}?", family = "w" },
+  { text = "Zu welcher Periode gehört {name}?", family = "w" },
+  { text = "In welcher Periode findet man {name}?", family = "w" },
+  { text = "Nenne die Periode von {name}.", family = "imp" },
+  { text = "Gib die Periode von {name} an.", family = "imp" },
+  { text = "Bestimme die Periode von {name}.", family = "imp" },
+  { text = "Periode von {name}?", family = "kurz" },
+  { text = "Periode {name}", family = "kurz" },
+  { text = "{name} Periode?", family = "kurz" },
+  { text = "{name} steht in der ... Periode?", family = "satz" },
+  { text = "Die Periode von {name} ist ...?", family = "satz" },
+  { text = "In welcher Zeile des Periodensystems steht {name}?", family = "alltag" },
+  { text = "In welcher Reihe vom PSE ist {name}?", family = "alltag" },
+]
+
+[views."gruppe"]
+forms = [
+  { text = "In welcher Gruppe steht {name}?", family = "w" },
+  { text = "Zu welcher Hauptgruppe gehört {name}?", family = "w" },
+  { text = "In welcher Gruppe findet man {name}?", family = "w" },
+  { text = "Nenne die Gruppe von {name}.", family = "imp" },
+  { text = "Gib die Hauptgruppe von {name} an.", family = "imp" },
+  { text = "Bestimme die Gruppe von {name}.", family = "imp" },
+  { text = "Gruppe von {name}?", family = "kurz" },
+  { text = "Hauptgruppe {name}", family = "kurz" },
+  { text = "{name} Gruppe?", family = "kurz" },
+  { text = "{name} steht in der ... Gruppe?", family = "satz" },
+  { text = "Die Hauptgruppe von {name} ist ...?", family = "satz" },
+  { text = "In welcher Spalte des Periodensystems steht {name}?", family = "alltag" },
+  { text = "In welcher Spalte vom PSE ist {name}?", family = "alltag" },
+]
+
+[views."familie"]
+forms = [
+  { text = "Zu welcher Elementfamilie gehört {name}?", family = "w" },
+  { text = "Welcher Elementfamilie ist {name} zugeordnet?", family = "w" },
+  { text = "Zu welcher Familie gehört {name}?", family = "w" },
+  { text = "Nenne die Elementfamilie von {name}.", family = "imp" },
+  { text = "Gib die Elementgruppe von {name} an.", family = "imp" },
+  { text = "Ordne {name} einer Elementfamilie zu.", family = "imp" },
+  { text = "Elementfamilie von {name}?", family = "kurz" },
+  { text = "Familie {name}", family = "kurz" },
+  { text = "{name} Elementfamilie?", family = "kurz" },
+  { text = "{name} gehört zu den ...?", family = "satz" },
+  { text = "Die Elementfamilie von {name} heißt ...?", family = "satz" },
+  { text = "Ist {name} ein Halogen oder ein Edelgas oder was?", family = "alltag" },
+  { text = "Mit welchen Elementen ist {name} verwandt?", family = "alltag" },
+]
+
+[views."kategorie"]
+forms = [
+  { text = "Ist {name} ein Metall oder ein Nichtmetall?", family = "w" },
+  { text = "Ist {name} ein Metall?", family = "w" },
+  { text = "Ist {name} ein Nichtmetall?", family = "w" },
+  { text = "Welche Art von Element ist {name}?", family = "w" },
+  { text = "Nenne die Stoffart von {name}: Metall, Nichtmetall oder Halbmetall.", family = "imp" },
+  { text = "Ordne {name} den Metallen oder Nichtmetallen zu.", family = "imp" },
+  { text = "Entscheide, ob {name} ein Metall ist.", family = "imp" },
+  { text = "{name} Metall?", family = "kurz" },
+  { text = "Metall oder Nichtmetall: {name}?", family = "kurz" },
+  { text = "{name} ist ein Metall oder Nichtmetall?", family = "satz" },
+  { text = "{name} gehört zu den Metallen, stimmt das?", family = "satz" },
+  { text = "Zählt {name} zu den Metallen?", family = "alltag" },
+  { text = "Ist {name} ein Halbmetall?", family = "alltag" },
+]
+
+[views."zustand"]
+forms = [
+  { text = "Welchen Aggregatzustand hat {name} bei Raumtemperatur?", family = "w" },
+  { text = "Ist {name} bei Raumtemperatur fest, flüssig oder gasförmig?", family = "w" },
+  { text = "In welchem Zustand liegt {name} bei 20 °C vor?", family = "w" },
+  { text = "Nenne den Aggregatzustand von {name} bei Raumtemperatur.", family = "imp" },
+  { text = "Gib den Aggregatzustand von {name} an.", family = "imp" },
+  { text = "Bestimme den Aggregatzustand von {name} bei 20 °C.", family = "imp" },
+  { text = "Aggregatzustand von {name}?", family = "kurz" },
+  { text = "Aggregatzustand {name}", family = "kurz" },
+  { text = "{name} fest oder gasförmig?", family = "kurz" },
+  { text = "Bei Raumtemperatur ist {name} ...?", family = "satz" },
+  { text = "{name} liegt bei 20 °C als ... vor?", family = "satz" },
+  { text = "Ist {name} ein Gas?", family = "alltag" },
+  { text = "Ist {name} bei Zimmertemperatur flüssig?", family = "alltag" },
+]
+
+[views."protonen"]
+forms = [
+  { text = "Wie viele Protonen hat {name}?", family = "w" },
+  { text = "Wie viele Protonen hat ein Atom {name}?", family = "w" },
+  { text = "Wie viele Protonen befinden sich im Kern von {name}?", family = "w" },
+  { text = "Nenne die Anzahl der Protonen von {name}.", family = "imp" },
+  { text = "Gib die Protonenzahl von {name} an.", family = "imp" },
+  { text = "Bestimme die Zahl der Protonen in einem {name}-Atom.", family = "imp" },
+  { text = "Protonen von {name}?", family = "kurz" },
+  { text = "Protonenzahl {name}", family = "kurz" },
+  { text = "{name} Protonen?", family = "kurz" },
+  { text = "Ein {name}-Atom hat ... Protonen?", family = "satz" },
+  { text = "Die Protonenzahl von {name} beträgt ...?", family = "satz" },
+  { text = "Wie viele positive Teilchen sind im Kern von {name}?", family = "alltag" },
+  { text = "Wie viele Protonen stecken in {name}?", family = "alltag" },
+]
+
+[views."elektronen"]
+forms = [
+  { text = "Wie viele Elektronen hat {name}?", family = "w" },
+  { text = "Wie viele Elektronen hat ein Atom {name}?", family = "w" },
+  { text = "Wie viele Elektronen besitzt ein neutrales {name}-Atom?", family = "w" },
+  { text = "Nenne die Anzahl der Elektronen von {name}.", family = "imp" },
+  { text = "Gib die Elektronenzahl von {name} an.", family = "imp" },
+  { text = "Bestimme die Zahl der Elektronen in einem {name}-Atom.", family = "imp" },
+  { text = "Elektronen von {name}?", family = "kurz" },
+  { text = "Elektronenzahl {name}", family = "kurz" },
+  { text = "{name} Elektronen?", family = "kurz" },
+  { text = "Ein {name}-Atom hat ... Elektronen?", family = "satz" },
+  { text = "Die Elektronenzahl von {name} beträgt ...?", family = "satz" },
+  { text = "Wie viele negative Teilchen hat ein Atom {name}?", family = "alltag" },
+  { text = "Wie viele Elektronen kreisen um den Kern von {name}?", family = "alltag" },
+]
+
+[views."neutronen"]
+forms = [
+  { text = "Wie viele Neutronen hat {name}?", family = "w" },
+  { text = "Wie viele Neutronen hat ein Atom {name}?", family = "w" },
+  { text = "Wie viele Neutronen sind im Kern von {name}?", family = "w" },
+  { text = "Nenne die Anzahl der Neutronen von {name}.", family = "imp" },
+  { text = "Gib die Neutronenzahl von {name} an.", family = "imp" },
+  { text = "Berechne die Zahl der Neutronen von {name}.", family = "imp" },
+  { text = "Neutronen von {name}?", family = "kurz" },
+  { text = "Neutronenzahl {name}", family = "kurz" },
+  { text = "{name} Neutronen?", family = "kurz" },
+  { text = "Ein {name}-Atom hat ... Neutronen?", family = "satz" },
+  { text = "Die Neutronenzahl von {name} beträgt ...?", family = "satz" },
+  { text = "Wie viele neutrale Teilchen sind im Kern von {name}?", family = "alltag" },
+  { text = "Wie viele Neutronen stecken in {name}?", family = "alltag" },
+]
+
+[views."aussenelektronen"]
+forms = [
+  { text = "Wie viele Außenelektronen hat {name}?", family = "w" },
+  { text = "Wie viele Valenzelektronen hat {name}?", family = "w" },
+  { text = "Wie viele Elektronen hat {name} auf der äußersten Schale?", family = "w" },
+  { text = "Nenne die Anzahl der Außenelektronen von {name}.", family = "imp" },
+  { text = "Gib die Zahl der Valenzelektronen von {name} an.", family = "imp" },
+  { text = "Bestimme die Außenelektronen von {name}.", family = "imp" },
+  { text = "Außenelektronen von {name}?", family = "kurz" },
+  { text = "Valenzelektronen {name}", family = "kurz" },
+  { text = "{name} Außenelektronen?", family = "kurz" },
+  { text = "Ein {name}-Atom hat ... Außenelektronen?", family = "satz" },
+  { text = "Auf der Außenschale von {name} sind ... Elektronen?", family = "satz" },
+  { text = "Wie viele Elektronen sind bei {name} ganz außen?", family = "alltag" },
+  { text = "Wie voll ist die äußere Schale von {name}?", family = "alltag" },
+]
+
+[views."schalen"]
+forms = [
+  { text = "Wie viele Schalen hat {name}?", family = "w" },
+  { text = "Wie viele Elektronenschalen hat ein Atom {name}?", family = "w" },
+  { text = "Auf wie vielen Schalen sind die Elektronen von {name} verteilt?", family = "w" },
+  { text = "Nenne die Anzahl der Schalen von {name}.", family = "imp" },
+  { text = "Gib die Zahl der Elektronenschalen von {name} an.", family = "imp" },
+  { text = "Bestimme die Schalenzahl von {name}.", family = "imp" },
+  { text = "Schalen von {name}?", family = "kurz" },
+  { text = "Schalenzahl {name}", family = "kurz" },
+  { text = "{name} Schalen?", family = "kurz" },
+  { text = "Ein {name}-Atom hat ... Schalen?", family = "satz" },
+  { text = "Die Elektronen von {name} verteilen sich auf ... Schalen?", family = "satz" },
+  { text = "Wie viele Ringe hat das Atommodell von {name}?", family = "alltag" },
+  { text = "Wie viele Schalen braucht {name}?", family = "alltag" },
+]
+
+[views."elektronenverteilung"]
+forms = [
+  { text = "Wie sind die Elektronen von {name} auf die Schalen verteilt?", family = "w" },
+  { text = "Wie sieht die Elektronenverteilung von {name} aus?", family = "w" },
+  { text = "Wie viele Elektronen hat {name} auf jeder Schale?", family = "w" },
+  { text = "Nenne die Elektronenverteilung von {name}.", family = "imp" },
+  { text = "Gib die Besetzung der Schalen von {name} an.", family = "imp" },
+  { text = "Beschreibe den Atombau von {name} im Schalenmodell.", family = "imp" },
+  { text = "Elektronenverteilung von {name}?", family = "kurz" },
+  { text = "Schalenbesetzung {name}", family = "kurz" },
+  { text = "{name} Elektronenverteilung?", family = "kurz" },
+  { text = "Die Schalen von {name} sind besetzt mit ...?", family = "satz" },
+  { text = "Im Schalenmodell hat {name} die Verteilung ...?", family = "satz" },
+  { text = "Wie zeichne ich das Schalenmodell von {name}?", family = "alltag" },
+  { text = "Wie viele Elektronen kommen bei {name} auf welche Schale?", family = "alltag" },
+]
+
+[views."ion"]
+forms = [
+  { text = "Welches Ion bildet {name}?", family = "w" },
+  { text = "Welche Ladung hat das Ion von {name}?", family = "w" },
+  { text = "Wie ist das Ion von {name} geladen?", family = "w" },
+  { text = "Nenne das Ion von {name}.", family = "imp" },
+  { text = "Gib die Ionenladung von {name} an.", family = "imp" },
+  { text = "Stelle das Ion von {name} mit Ladung auf.", family = "imp" },
+  { text = "Ion von {name}?", family = "kurz" },
+  { text = "Ionenladung {name}", family = "kurz" },
+  { text = "{name} Ion?", family = "kurz" },
+  { text = "{name} bildet das Ion ...?", family = "satz" },
+  { text = "Das Ion von {name} ist ... geladen?", family = "satz" },
+  { text = "Gibt {name} Elektronen ab oder nimmt es welche auf?", family = "alltag" },
+  { text = "Wird {name} positiv oder negativ geladen?", family = "alltag" },
+]
+
+[views."wertigkeit"]
+forms = [
+  { text = "Welche Wertigkeit hat {name}?", family = "w" },
+  { text = "Wie viele Bindungen geht {name} typischerweise ein?", family = "w" },
+  { text = "Wie groß ist die Wertigkeit von {name}?", family = "w" },
+  { text = "Nenne die Wertigkeit von {name}.", family = "imp" },
+  { text = "Gib die Wertigkeit von {name} an.", family = "imp" },
+  { text = "Bestimme die Wertigkeit von {name}.", family = "imp" },
+  { text = "Wertigkeit von {name}?", family = "kurz" },
+  { text = "Wertigkeit {name}", family = "kurz" },
+  { text = "{name} Wertigkeit?", family = "kurz" },
+  { text = "{name} ist ...wertig?", family = "satz" },
+  { text = "Die Wertigkeit von {name} beträgt ...?", family = "satz" },
+  { text = "Wie viele Wasserstoffatome bindet {name}?", family = "alltag" },
+  { text = "Wievielwertig ist {name}?", family = "alltag" },
+]
+
+[views."profil"]
+forms = [
+  { text = "Was ist {name}?", family = "w" },
+  { text = "Was ist {name} für ein Element?", family = "w" },
+  { text = "Was für ein Stoff ist {name}?", family = "w" },
+  { text = "Beschreibe {name}.", family = "imp" },
+  { text = "Erkläre, was {name} ist.", family = "imp" },
+  { text = "Stelle das Element {name} kurz vor.", family = "imp" },
+  { text = "{name}?", family = "kurz" },
+  { text = "Was ist {name}", family = "kurz" },
+  { text = "Steckbrief {name}", family = "kurz" },
+  { text = "{name} ist ein ...?", family = "satz" },
+  { text = "Das Element {name} ist ...?", family = "satz" },
+  { text = "Was weißt du über {name}?", family = "alltag" },
+  { text = "Erzähl mir was über {name}.", family = "alltag" },
+]
+
+[views."formel"]
+forms = [
+  { text = "Welche Formel hat {name}?", family = "w" },
+  { text = "Wie lautet die Formel von {name}?", family = "w" },
+  { text = "Was ist die chemische Formel von {name}?", family = "w" },
+  { text = "Nenne die Formel von {name}.", family = "imp" },
+  { text = "Stelle die Formel von {name} auf.", family = "imp" },
+  { text = "Gib die Summenformel von {name} an.", family = "imp" },
+  { text = "Formel von {name}?", family = "kurz" },
+  { text = "Formel {name}", family = "kurz" },
+  { text = "{name} Formel?", family = "kurz" },
+  { text = "Die Formel von {name} lautet ...?", family = "satz" },
+  { text = "{name} hat die Formel ...?", family = "satz" },
+  { text = "Wie schreibt man {name} als Formel?", family = "alltag" },
+  { text = "Wie schreibt man {name} chemisch?", family = "alltag" },
+  { text = "Formel und molare Masse von {name}?", family = "multi" },
+]
+
+[views."formel_bedeutung"]
+forms = [
+  { text = "Was ist {key}?", family = "w" },
+  { text = "Wofür steht die Formel {key}?", family = "w" },
+  { text = "Welcher Stoff hat die Formel {key}?", family = "w" },
+  { text = "Welche Verbindung ist {key}?", family = "w" },
+  { text = "Nenne den Namen der Verbindung {key}.", family = "imp" },
+  { text = "Benenne die Verbindung {key}.", family = "imp" },
+  { text = "Gib den Namen von {key} an.", family = "imp" },
+  { text = "Name von {key}?", family = "kurz" },
+  { text = "Formel {key}?", family = "kurz" },
+  { text = "{key} ist welcher Stoff?", family = "satz" },
+  { text = "Die Formel {key} gehört zu ...?", family = "satz" },
+  { text = "Wie heißt {key}?", family = "alltag" },
+  { text = "Was bedeutet {key} in der Chemie?", family = "alltag" },
+]
+
+[views."molare_masse"]
+forms = [
+  { text = "Welche molare Masse hat {name}?", family = "w" },
+  { text = "Wie groß ist die molare Masse von {name}?", family = "w" },
+  { text = "Wie schwer ist ein Mol {name}?", family = "w" },
+  { text = "Berechne die molare Masse von {name}.", family = "imp" },
+  { text = "Gib die molare Masse von {name} an.", family = "imp" },
+  { text = "Bestimme die Molmasse von {name}.", family = "imp" },
+  { text = "Molare Masse von {name}?", family = "kurz" },
+  { text = "Molmasse {name}", family = "kurz" },
+  { text = "{name} molare Masse?", family = "kurz" },
+  { text = "Die molare Masse von {name} beträgt ...?", family = "satz" },
+  { text = "Ein Mol {name} wiegt ...?", family = "satz" },
+  { text = "Wie viel wiegt ein Mol {name} in Gramm?", family = "alltag" },
+  { text = "Wie viel Gramm sind ein Mol {name}?", family = "alltag" },
+]
+
+[views."bindung"]
+forms = [
+  { text = "Welche Bindungsart liegt in {name} vor?", family = "w" },
+  { text = "Welche Bindung hat {name}?", family = "w" },
+  { text = "Wie sind die Atome in {name} verbunden?", family = "w" },
+  { text = "Nenne die Bindungsart in {name}.", family = "imp" },
+  { text = "Gib die Bindungsart von {name} an.", family = "imp" },
+  { text = "Bestimme die Art der Bindung in {name}.", family = "imp" },
+  { text = "Bindungsart von {name}?", family = "kurz" },
+  { text = "Bindung {name}", family = "kurz" },
+  { text = "{name} Bindungsart?", family = "kurz" },
+  { text = "In {name} liegt eine ... vor?", family = "satz" },
+  { text = "Die Teilchen in {name} halten zusammen durch ...?", family = "satz" },
+  { text = "Ist {name} eine Ionenverbindung?", family = "alltag" },
+  { text = "Hält {name} durch Ionen oder Elektronenpaare zusammen?", family = "alltag" },
+]
+
+[views."saeure_base"]
+forms = [
+  { text = "Ist {name} eine Säure oder eine Lauge?", family = "w" },
+  { text = "Ist {name} sauer oder basisch?", family = "w" },
+  { text = "Welchen pH-Wert hat {name}?", family = "w" },
+  { text = "Nenne den pH-Bereich von {name}.", family = "imp" },
+  { text = "Entscheide, ob {name} eine Säure oder eine Lauge ist.", family = "imp" },
+  { text = "Ordne {name} den Säuren oder Laugen zu.", family = "imp" },
+  { text = "{name} sauer?", family = "kurz" },
+  { text = "pH von {name}?", family = "kurz" },
+  { text = "Säure oder Lauge: {name}?", family = "kurz" },
+  { text = "{name} ist eine Säure oder Lauge?", family = "satz" },
+  { text = "Der pH-Wert von {name} liegt ...?", family = "satz" },
+  { text = "Ist {name} ätzend sauer?", family = "alltag" },
+  { text = "Färbt {name} Indikator rot oder blau?", family = "alltag" },
+]
+
+[views."gleichung"]
+forms = [
+  { text = "Wie lautet die Reaktionsgleichung für {name}?", family = "w" },
+  { text = "Welche Reaktionsgleichung hat {name}?", family = "w" },
+  { text = "Wie sieht die Gleichung für {name} aus?", family = "w" },
+  { text = "Stelle die Reaktionsgleichung für {name} auf.", family = "imp" },
+  { text = "Nenne die Reaktionsgleichung für {name}.", family = "imp" },
+  { text = "Formuliere die Reaktionsgleichung für {name}.", family = "imp" },
+  { text = "Reaktionsgleichung {name}?", family = "kurz" },
+  { text = "Gleichung {name}", family = "kurz" },
+  { text = "{name} Gleichung?", family = "kurz" },
+  { text = "Die Gleichung für {name} lautet ...?", family = "satz" },
+  { text = "Für {name} gilt die Gleichung ...?", family = "satz" },
+  { text = "Wie schreibt man {name} als Gleichung?", family = "alltag" },
+  { text = "Was reagiert bei {name} zu was?", family = "alltag" },
+]
+
+[views."nachweis"]
+forms = [
+  { text = "Wie weist man {name} nach?", family = "w" },
+  { text = "Womit kann man {name} nachweisen?", family = "w" },
+  { text = "Welcher Nachweis gibt es für {name}?", family = "w" },
+  { text = "Beschreibe den Nachweis von {name}.", family = "imp" },
+  { text = "Nenne einen Nachweis für {name}.", family = "imp" },
+  { text = "Erkläre, wie man {name} nachweist.", family = "imp" },
+  { text = "Nachweis von {name}?", family = "kurz" },
+  { text = "Nachweis {name}", family = "kurz" },
+  { text = "{name} nachweisen?", family = "kurz" },
+  { text = "{name} weist man nach mit ...?", family = "satz" },
+  { text = "Der Nachweis für {name} geht so ...?", family = "satz" },
+  { text = "Wie finde ich heraus, ob {name} da ist?", family = "alltag" },
+  { text = "Wie erkennt man {name} im Labor?", family = "alltag" },
+]
+
+[views."gruppe_nr"]
+forms = [
+  { text = "Welche Gruppennummer hat {name}?", family = "w" },
+  { text = "In welcher Gruppe von 1 bis 18 steht {name}?", family = "w" },
+  { text = "Wie lautet die Gruppennummer von {name}?", family = "w" },
+  { text = "Nenne die Gruppennummer von {name}.", family = "imp" },
+  { text = "Gib die Gruppennummer von {name} an.", family = "imp" },
+  { text = "Gruppennummer von {name}?", family = "kurz" },
+  { text = "Gruppennummer {key}", family = "kurz" },
+  { text = "{name} steht in Gruppe Nummer ...?", family = "satz" },
+  { text = "Die Gruppennummer von {name} ist ...?", family = "satz" },
+  { text = "In welcher Spalte des PSE steht {name}?", family = "alltag" },
+  { text = "Gruppennummer und Periode von {name}?", family = "multi" },
+]
+
+[views."hauptgruppe"]
+forms = [
+  { text = "In welcher Hauptgruppe steht {name}?", family = "w" },
+  { text = "Zu welcher Hauptgruppe gehört {name}?", family = "w" },
+  { text = "Welche Hauptgruppe hat {name}?", family = "w" },
+  { text = "Nenne die Hauptgruppe von {name}.", family = "imp" },
+  { text = "Bestimme die Hauptgruppe von {name}.", family = "imp" },
+  { text = "Hauptgruppe von {name}?", family = "kurz" },
+  { text = "Hauptgruppe {key}?", family = "kurz" },
+  { text = "{name} steht in der ... Hauptgruppe.", family = "satz" },
+  { text = "Die Hauptgruppe von {name} ist ...?", family = "satz" },
+  { text = "In der wievielten Hauptgruppe ist {name}?", family = "alltag" },
+  { text = "Hauptgruppe und Periode von {name}?", family = "multi" },
+]
+
+[views."protonen<"]
+forms = [
+  { text = "Welches Element hat {v} Protonen?", family = "w" },
+  { text = "Welches Atom besitzt {v} Protonen im Kern?", family = "w" },
+  { text = "Wie heißt das Element mit {v} Protonen?", family = "w" },
+  { text = "Nenne das Element mit {v} Protonen.", family = "imp" },
+  { text = "Gib das Element mit {v} Protonen an.", family = "imp" },
+  { text = "Element mit {v} Protonen?", family = "kurz" },
+  { text = "{v} Protonen?", family = "kurz" },
+  { text = "Das Element mit {v} Protonen ist ...?", family = "satz" },
+  { text = "{v} Protonen hat das Element ...?", family = "satz" },
+  { text = "Welcher Stoff hat genau {v} Protonen?", family = "alltag" },
+]
+
+[views."elektronen<"]
+forms = [
+  { text = "Welches Element hat {v} Elektronen?", family = "w" },
+  { text = "Welches Atom hat {v} Elektronen in der Hülle?", family = "w" },
+  { text = "Wie heißt das Element mit {v} Elektronen?", family = "w" },
+  { text = "Nenne das Element mit {v} Elektronen.", family = "imp" },
+  { text = "Bestimme das Element mit {v} Elektronen.", family = "imp" },
+  { text = "Element mit {v} Elektronen?", family = "kurz" },
+  { text = "{v} Elektronen?", family = "kurz" },
+  { text = "Das Atom mit {v} Elektronen ist ...?", family = "satz" },
+  { text = "{v} Elektronen hat das Element ...?", family = "satz" },
+  { text = "Welches Atom hat ungeladen {v} Elektronen?", family = "alltag" },
+]
+
+[views."atommasse<"]
+forms = [
+  { text = "Welches Element hat die Atommasse {v} u?", family = "w" },
+  { text = "Welches Element wiegt {v} u?", family = "w" },
+  { text = "Wie heißt das Element mit der Atommasse {v}?", family = "w" },
+  { text = "Nenne das Element mit der Atommasse {v} u.", family = "imp" },
+  { text = "Gib das Element mit {v} u Atommasse an.", family = "imp" },
+  { text = "Atommasse {v} u?", family = "kurz" },
+  { text = "Element {v} u?", family = "kurz" },
+  { text = "Die Atommasse {v} u hat ...?", family = "satz" },
+  { text = "{v} u ist die Atommasse von ...?", family = "satz" },
+  { text = "Welches Atom ist {v} u schwer?", family = "alltag" },
+]
+
+[views."molare_masse<"]
+forms = [
+  { text = "Welcher Stoff hat die molare Masse {v} g/mol?", family = "w" },
+  { text = "Welche Verbindung hat {v} g/mol?", family = "w" },
+  { text = "Wie heißt der Stoff mit {v} g/mol?", family = "w" },
+  { text = "Nenne die Verbindung mit {v} g/mol.", family = "imp" },
+  { text = "Gib den Stoff mit der molaren Masse {v} g/mol an.", family = "imp" },
+  { text = "Molare Masse {v} g/mol?", family = "kurz" },
+  { text = "{v} g/mol?", family = "kurz" },
+  { text = "Die molare Masse {v} g/mol hat ...?", family = "satz" },
+  { text = "{v} g/mol wiegt ein Mol von ...?", family = "satz" },
+  { text = "Welche Verbindung wiegt {v} Gramm pro Mol?", family = "alltag" },
+]
+
+[views."neutronen<"]
+forms = [
+  { text = "Welches Element hat meist {v} Neutronen?", family = "w" },
+  { text = "Welches Atom hat {v} Neutronen im Kern?", family = "w" },
+  { text = "Wie heißt das Element mit {v} Neutronen?", family = "w" },
+  { text = "Nenne Elemente mit {v} Neutronen.", family = "imp" },
+  { text = "Gib die Elemente mit {v} Neutronen an.", family = "imp" },
+  { text = "Neutronen {v}?", family = "kurz" },
+  { text = "{v} Neutronen?", family = "kurz" },
+  { text = "Meist {v} Neutronen hat ...?", family = "satz" },
+  { text = "{v} Neutronen findet man bei ...?", family = "satz" },
+  { text = "Welche Atome haben {v} Neutronen?", family = "alltag" },
+]
+
+[views."gruppe_nr<"]
+forms = [
+  { text = "Welche Elemente stehen in Gruppe {v}?", family = "w" },
+  { text = "Welche Elemente hat die Gruppe {v}?", family = "w" },
+  { text = "Was steht in der Gruppe Nummer {v}?", family = "w" },
+  { text = "Nenne die Elemente der Gruppe {v}.", family = "imp" },
+  { text = "Zähle die Elemente der Gruppe {v} auf.", family = "imp" },
+  { text = "Gruppe {v} Elemente?", family = "kurz" },
+  { text = "Elemente Gruppe {v}", family = "kurz" },
+  { text = "In Gruppe {v} stehen ...?", family = "satz" },
+  { text = "Zur Gruppe {v} gehören ...?", family = "satz" },
+  { text = "Was gehört alles in Spalte {v} des PSE?", family = "alltag" },
+]
+
+[views."hauptgruppe<"]
+forms = [
+  { text = "Welche Elemente stehen in der {v}. Hauptgruppe?", family = "w" },
+  { text = "Was steht in Hauptgruppe {v}?", family = "w" },
+  { text = "Welche Elemente hat die {v}. Hauptgruppe?", family = "w" },
+  { text = "Nenne die Elemente der {v}. Hauptgruppe.", family = "imp" },
+  { text = "Zähle die Elemente der Hauptgruppe {v} auf.", family = "imp" },
+  { text = "Hauptgruppe {v} Elemente?", family = "kurz" },
+  { text = "Elemente der {v}. Hauptgruppe", family = "kurz" },
+  { text = "In der {v}. Hauptgruppe stehen ...?", family = "satz" },
+  { text = "Zur {v}. Hauptgruppe gehören ...?", family = "satz" },
+  { text = "Was ist alles in Hauptgruppe {v}?", family = "alltag" },
+]
+
+[views."periode<"]
+forms = [
+  { text = "Welche Elemente stehen in der {v}. Periode?", family = "w" },
+  { text = "Was steht in Periode {v}?", family = "w" },
+  { text = "Welche Elemente hat die Periode {v}?", family = "w" },
+  { text = "Nenne die Elemente der {v}. Periode.", family = "imp" },
+  { text = "Zähle die Elemente der Periode {v} auf.", family = "imp" },
+  { text = "Periode {v} Elemente?", family = "kurz" },
+  { text = "Elemente der {v}. Periode", family = "kurz" },
+  { text = "In der {v}. Periode stehen ...?", family = "satz" },
+  { text = "Zur {v}. Periode gehören ...?", family = "satz" },
+  { text = "Was steht alles in Zeile {v} des PSE?", family = "alltag" },
+]
+
+[views."familie<"]
+forms = [
+  { text = "Welche Elemente gehören zu den {v}?", family = "w" },
+  { text = "Welche Elemente zählen zu den {v}?", family = "w" },
+  { text = "Was gehört zu den {v}?", family = "w" },
+  { text = "Nenne alle {v}.", family = "imp" },
+  { text = "Zähle die {v} auf.", family = "imp" },
+  { text = "{v}?", family = "kurz" },
+  { text = "Elemente der {v}", family = "kurz" },
+  { text = "Zu den {v} gehören ...?", family = "satz" },
+  { text = "Die {v} sind ...?", family = "satz" },
+  { text = "Was sind eigentlich die {v}?", family = "alltag" },
+]
+
+[views."kategorie<"]
+forms = [
+  { text = "Welche Elemente sind ein {v}?", family = "w" },
+  { text = "Welche Elemente zählen als {v}?", family = "w" },
+  { text = "Was ist alles ein {v}?", family = "w" },
+  { text = "Nenne Elemente, die ein {v} sind.", family = "imp" },
+  { text = "Zähle Elemente auf, die {v} sind.", family = "imp" },
+  { text = "{v} Beispiele?", family = "kurz" },
+  { text = "Elemente {v}", family = "kurz" },
+  { text = "Ein {v} ist zum Beispiel ...?", family = "satz" },
+  { text = "Als {v} gelten ...?", family = "satz" },
+  { text = "Kennst du ein {v}?", family = "alltag" },
+]
+
+[views."zustand<"]
+forms = [
+  { text = "Welche Elemente sind bei Raumtemperatur {v}?", family = "w" },
+  { text = "Welche Elemente sind {v}?", family = "w" },
+  { text = "Was ist bei Zimmertemperatur {v}?", family = "w" },
+  { text = "Nenne Elemente, die {v} sind.", family = "imp" },
+  { text = "Zähle Elemente auf, die bei Raumtemperatur {v} sind.", family = "imp" },
+  { text = "{v} Elemente?", family = "kurz" },
+  { text = "Elemente {v}", family = "kurz" },
+  { text = "Bei Raumtemperatur {v} sind ...?", family = "satz" },
+  { text = "{v} sind zum Beispiel ...?", family = "satz" },
+  { text = "Welche Stoffe sind im Zimmer {v}?", family = "alltag" },
+]
+
+[views."aussenelektronen<"]
+forms = [
+  { text = "Welche Elemente haben {v} Außenelektronen?", family = "w" },
+  { text = "Welche Atome haben {v} Valenzelektronen?", family = "w" },
+  { text = "Wer hat {v} Elektronen auf der äußeren Schale?", family = "w" },
+  { text = "Nenne Elemente mit {v} Außenelektronen.", family = "imp" },
+  { text = "Gib Elemente mit {v} Außenelektronen an.", family = "imp" },
+  { text = "{v} Außenelektronen?", family = "kurz" },
+  { text = "Außenelektronen {v}", family = "kurz" },
+  { text = "{v} Außenelektronen haben ...?", family = "satz" },
+  { text = "Mit {v} Außenelektronen gibt es ...?", family = "satz" },
+  { text = "Welche Atome haben außen {v} Elektronen?", family = "alltag" },
+]
+
+[views."schalen<"]
+forms = [
+  { text = "Welche Elemente haben {v} Schalen?", family = "w" },
+  { text = "Welche Atome haben {v} Elektronenschalen?", family = "w" },
+  { text = "Wer hat {v} besetzte Schalen?", family = "w" },
+  { text = "Nenne Elemente mit {v} Schalen.", family = "imp" },
+  { text = "Gib Elemente mit {v} Schalen an.", family = "imp" },
+  { text = "{v} Schalen?", family = "kurz" },
+  { text = "Schalen {v}", family = "kurz" },
+  { text = "{v} Schalen haben ...?", family = "satz" },
+  { text = "Mit {v} Schalen gibt es ...?", family = "satz" },
+  { text = "Welche Atome sind {v} Schalen groß?", family = "alltag" },
+]
+
+[views."wertigkeit<"]
+forms = [
+  { text = "Welche Elemente haben die Wertigkeit {v}?", family = "w" },
+  { text = "Welche Elemente sind {v}-wertig?", family = "w" },
+  { text = "Wer hat die Wertigkeit {v}?", family = "w" },
+  { text = "Nenne Elemente mit der Wertigkeit {v}.", family = "imp" },
+  { text = "Gib Elemente der Wertigkeit {v} an.", family = "imp" },
+  { text = "Wertigkeit {v}?", family = "kurz" },
+  { text = "{v}-wertige Elemente", family = "kurz" },
+  { text = "Die Wertigkeit {v} haben ...?", family = "satz" },
+  { text = "{v}-wertig sind ...?", family = "satz" },
+  { text = "Welche Atome binden {v}-wertig?", family = "alltag" },
+]
+
+[views."bindung<"]
+forms = [
+  { text = "Welche Stoffe haben eine {v}?", family = "w" },
+  { text = "Welche Verbindungen haben eine {v}?", family = "w" },
+  { text = "Wo liegt eine {v} vor?", family = "w" },
+  { text = "Nenne Stoffe mit {v}.", family = "imp" },
+  { text = "Gib Verbindungen mit {v} an.", family = "imp" },
+  { text = "{v} Beispiele?", family = "kurz" },
+  { text = "Stoffe mit {v}", family = "kurz" },
+  { text = "Eine {v} haben ...?", family = "satz" },
+  { text = "Mit {v} gibt es ...?", family = "satz" },
+  { text = "Wo findet man eine {v}?", family = "alltag" },
+]
+
+[views."saeure_base<"]
+forms = [
+  { text = "Welche Stoffe sind eine {v}?", family = "w" },
+  { text = "Welche Verbindungen sind eine {v}?", family = "w" },
+  { text = "Was ist eine {v}?", family = "w" },
+  { text = "Nenne Stoffe, die eine {v} sind.", family = "imp" },
+  { text = "Gib Beispiele für eine {v} an.", family = "imp" },
+  { text = "{v} Beispiele?", family = "kurz" },
+  { text = "Stoffe {v}", family = "kurz" },
+  { text = "Eine {v} ist zum Beispiel ...?", family = "satz" },
+  { text = "Als {v} gelten ...?", family = "satz" },
+  { text = "Kennst du eine {v}?", family = "alltag" },
+]

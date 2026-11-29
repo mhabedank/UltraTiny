@@ -14,6 +14,7 @@ from .forms import QuestionData, norm_bytes
 
 K_NAME, K_VALUE = 1, 2  # entry kinds (contracts/lexicon.md §5)
 KIND_KEY = 0  # mentions found through the image key index (not an entry kind)
+KORD = {K_NAME: 0, KIND_KEY: 1, K_VALUE: 2}  # candidate order at equal rank: name, key, value
 MAX_WINDOW = 4
 MAX_MENTIONS = 4  # UT_LEX_MENTIONS
 MAX_CANDS = 4
@@ -80,6 +81,22 @@ def build_entries(topic, qd: QuestionData, lay, rel_vids: dict[str, dict[str, in
     return sorted(out, key=lambda e: (e.form, e.kind, e.rel, e.target, e.synonym))
 
 
+def vocabulary(qd: QuestionData) -> list[bytes]:
+    """Known question words: the normalised words of every form (slots removed), ≥ 4 bytes, not
+    stop words or numbers; sorted. They are never read as a misspelled name (research R4)."""
+    from .forms import SLOT_RE
+
+    fold = qd.lang.fold_bytes
+    stop = {x.encode() for x in qd.lang.stopwords}
+    out = set()
+    for forms in qd.forms.values():
+        for f in forms:
+            for w in norm_bytes(SLOT_RE.sub(" ", f.text).encode(), fold).split(b" "):
+                if len(w) >= 4 and w not in stop and not w.isdigit():
+                    out.add(w)
+    return sorted(out)
+
+
 def pack_entries(entries: list[Entry], strings) -> bytes:
     b = bytearray()
     for e in entries:
@@ -121,6 +138,10 @@ def pack_lang(qd: QuestionData, strings) -> bytes:
     b.append(len(infl))
     for t, e in infl:
         b += struct.pack("<HH", strings.add(t), strings.add(e))
+    voc = vocabulary(qd)
+    b += struct.pack("<H", len(voc))
+    for w in voc:
+        b += struct.pack("<H", strings.add(w))
     while len(b) % 4:
         b.append(0)
     return bytes(b)
@@ -245,6 +266,7 @@ class Lexicon:
         for _ in range(u8()):
             t = img.str(u16())
             self.infl[t] = img.str(u16())
+        self.vocab = [img.str(u16()) for _ in range(u16())]
         self.n_classes = img.n_classes
 
     # ---- lookups on the sorted entries
@@ -266,49 +288,62 @@ class Lexicon:
             i += 1
         return out
 
-    def _window(self, words: list[bytes]) -> tuple[int, list[int]]:
-        """(rank, entry indices) for a window: exact, else inflected on the last word."""
+    def _window(self, words: list[bytes]) -> list[tuple[int, int]]:
+        """(rank, entry index) hits of a window: exact (rank 0), then inflected on the last word
+        (rank 1); unique in the order found, at most MAX_HITS."""
         prefix = b" ".join(words[:-1]) + (b" " if len(words) > 1 else b"")
         a = words[-1]
-        hits = self._exact(prefix + a)
-        if hits:
-            return 0, hits
-        found: list[int] = []
+        found = [(0, h) for h in self._exact(prefix + a)]
         for s in self.suffixes:
             if a.endswith(s) and len(a) - len(s) >= 3:
-                found += self._exact(prefix + a[: -len(s)])
+                found += [(1, h) for h in self._exact(prefix + a[: -len(s)])]
         if a in self.infl:
-            found += self._exact(prefix + self.infl[a])
+            found += [(1, h) for h in self._exact(prefix + self.infl[a])]
         if len(a) >= 3:
             base = prefix + a
             i = self._lower(base)
             while i < len(self.forms) and self.forms[i].startswith(base):
                 if self.forms[i][len(base) :] in self.suffixes:
-                    found.append(i)
+                    found.append((1, i))
                 i += 1
-        return 1, _cap(found)
+        out, seen = [], set()
+        for r, h in found:
+            if h not in seen:
+                if len(out) == MAX_HITS:
+                    break
+                seen.add(h)
+                out.append((r, h))
+        return out
 
-    def _typo(self, w: bytes) -> tuple[int, list[int]]:
+    def _min_dist(self, w: bytes, ws: bytes | None, form: bytes, k: int) -> int:
+        d = osa(w, form, k)
+        return min(d, osa(ws, form, k)) if ws is not None else d
+
+    def _typo(self, w: bytes) -> list[tuple[int, int]]:
+        """(2 + edits, entry index) hits within the typo limit; none when w is a known question
+        word or as close to one as to any entry (data-model.md Language data, vocabulary)."""
         k = typo_limit(len(w))
-        if not k:
-            return 0, []
+        if not k or w in self.vocab:
+            return []
         ws = None
         for s in self.suffixes:  # longest first
-            if w.endswith(s) and len(w) - len(s) >= 3:
+            if w.endswith(s) and len(w) - len(s) >= 4:
                 ws = w[: -len(s)]
                 break
         best, hits = k + 1, []
         for i, (form, _kind, _cls, _t, _r, words) in enumerate(self.entries):
             if words != 1:
                 continue
-            d = osa(w, form, k)
-            if ws is not None:
-                d = min(d, osa(ws, form, k))
+            d = self._min_dist(w, ws, form, k)
             if d < best:
                 best, hits = d, [i]
             elif d == best and d <= k and len(hits) < MAX_HITS:
                 hits.append(i)
-        return (2 + best, hits) if best <= k else (0, [])
+        if best > k:
+            return []
+        if any(self._min_dist(w, ws, v, k) <= best for v in self.vocab):
+            return []
+        return [(2 + best, h) for h in hits]
 
     # ---- marking
 
@@ -322,10 +357,20 @@ class Lexicon:
         for ti, t in enumerate(raw):
             for w in norm_bytes(t, self.fold).split(b" "):
                 if w:
-                    if w in self.numbers:
-                        w = str(self.numbers[w]).encode()
+                    num = self.number(w)
+                    if num is not None:
+                        w = str(num).encode()
                     words.append((w, ti))
         return words, raw
+
+    def number(self, w: bytes) -> int | None:
+        """Number word, also with an ending ("dritten" -> stem "dritt" -> 3)."""
+        if w in self.numbers:
+            return self.numbers[w]
+        for s in self.suffixes:
+            if w.endswith(s) and len(w) - len(s) >= 3 and w[: -len(s)] in self.numbers:
+                return self.numbers[w[: -len(s)]]
+        return None
 
     def mark(self, line: str) -> Marked:
         words, raw = self.words(line)
@@ -339,8 +384,8 @@ class Lexicon:
                 tokens.append(w)
                 i += 1
                 continue
-            # candidates: (span bytes, rank, kind order, span words, cands)
-            cands: list[tuple[int, int, int, int, list[Cand]]] = []
+            # (span bytes, span words, [(rank, kind order, entry index, cand)])
+            groups: list[tuple[int, int, list]] = []
             first_sub = i == 0 or words[i - 1][1] != ti
             if first_sub and raw[ti] and not raw[ti].isdigit():
                 obj = self.img.find_object(raw[ti])
@@ -351,26 +396,33 @@ class Lexicon:
                         span += 1
                     sb = len(b" ".join(x for x, _ in words[i : i + span]))
                     key = Cand(KIND_KEY, self.img.obj_class(obj), obj, 0xFF)
-                    cands.append((sb, 0, KIND_KEY, span, [key]))
+                    groups.append((sb, span, [(0, KORD[KIND_KEY], -1, key)]))
             if w not in self.stop and not w.isdigit():
                 for m in range(min(MAX_WINDOW, n - i), 0, -1):
                     win = [x for x, _ in words[i : i + m]]
-                    rank, hits = self._window(win)
+                    hits = self._window(win)
                     if hits:
-                        kord, cl = self._kindord(hits)
-                        cands.append((len(b" ".join(win)), rank, kord, m, cl))
+                        groups.append((len(b" ".join(win)), m, self._cands(hits)))
                         break
-                if not cands:
-                    rank, hits = self._typo(w)
+                if not groups:
+                    hits = self._typo(w)
                     if hits:
-                        kord, cl = self._kindord(hits)
-                        cands.append((len(w), rank, kord, 1, cl))
-            if not cands:
+                        groups.append((len(w), 1, self._cands(hits)))
+            if not groups:
                 tokens.append(w)
                 i += 1
                 continue
-            cands.sort(key=lambda c: (-c[0], c[1], c[2]))
-            _sb, rank, _kord, span, cl = cands[0]
+            sb = max(g[0] for g in groups)
+            span = next(g[1] for g in groups if g[0] == sb)
+            merged = sorted(
+                (c for g in groups if g[0] == sb for c in g[2]), key=lambda c: (c[0], c[1], c[2])
+            )
+            cl, seen = [], set()
+            for _r, _k, _h, c in merged:
+                if (c.kind, c.target, c.rel) not in seen and len(cl) < MAX_CANDS:
+                    seen.add((c.kind, c.target, c.rel))
+                    cl.append(c)
+            rank = merged[0][0]
             c0 = cl[0]
             marker = (
                 2 * self.n_classes
@@ -382,18 +434,12 @@ class Lexicon:
             i += span
         return Marked(tokens, mentions)
 
-    def _kindord(self, hits: list[int]) -> tuple[int, list[Cand]]:
-        """Best kind among the hits (name before value) and its candidates (deduplicated)."""
-        best = min(self.entries[h][1] for h in hits)
-        out: list[Cand] = []
-        seen = set()
-        for h in hits:
+    def _cands(self, hits: list[tuple[int, int]]) -> list:
+        out = []
+        for r, h in hits:
             _f, kind, cls, tgt, rel, _w = self.entries[h]
-            if kind != best or (kind, tgt, rel) in seen:
-                continue
-            seen.add((kind, tgt, rel))
-            out.append(Cand(kind, cls, tgt, rel))
-        return best, out
+            out.append((r, KORD[kind], h, Cand(kind, cls, tgt, rel)))
+        return out
 
     # ---- resolution
 

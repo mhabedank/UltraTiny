@@ -164,7 +164,7 @@ static void test_fn_console(const char *dir, const char *models) {
 
     /* /info shows the knowledge image; the tiny model has no topic meta (not checked) */
     feed(&k, &f, "/info\r");
-    CHECK(strstr(f.out, "Wissen: OK v1, Thema chemie (Schema ") != NULL);
+    CHECK(strstr(f.out, "Wissen: OK v2, Thema chemie (Schema ") != NULL);
     CHECK(strstr(f.out, "Thema nicht gepr\xC3\xBC" "ft") != NULL);
 
     /* /wissen: overview, legacy letter, view name, reverse view, umlauts in keys, timing */
