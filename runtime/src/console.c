@@ -704,7 +704,7 @@ static void on_enter(ut_console *k) {
     k->lexr.n = 0;
     if (k->path == 1) {
         /* path A (specs/009 contracts/model-io.md §3): one marker per mention, then <sep> */
-        char u[UT_LINE_MAX * 2];
+        char u[256];
         size_t n = line_utf8(k, u, sizeof u);
         uint32_t t0 = now_us(k);
         ut_lex_mark(&k->lex, u, n, &k->lexr);

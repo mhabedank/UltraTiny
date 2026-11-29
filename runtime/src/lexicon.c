@@ -6,8 +6,8 @@
 
 #define NONE16 0xFFFFu
 #define K_REVERSE 1
-#define CAP 256 /* normalised token / window buffer */
-#define FORM_CAP UT_KB_STR
+#define CAP 160     /* normalised token / window buffer (typed lines are <= 70 characters) */
+#define FORM_CAP 80 /* entry forms are <= 79 bytes (the compiler skips longer ones) */
 
 static const char STRIP_TRAIL[] = "?.!,;:\"'";
 static const char STRIP_LEAD[] = "\"'";
@@ -332,26 +332,29 @@ static int min3(int a, int b, int c) {
     return m < c ? m : c;
 }
 
-/* Optimal string alignment distance, banded; limit + 1 when larger (as lexicon.py osa). */
+#define OSA_MAX 48 /* words are <= UT_LEX_TYPO_WORD (40) bytes, forms within +-2 of them */
+
+/* Optimal string alignment distance, banded; limit + 1 when larger (as lexicon.py osa). Rows are
+ * bytes to keep the stack small on the board. */
 static int osa(const char *a, int la, const char *b, int lb, int limit) {
     int big = limit + 1;
     if (la - lb > limit || lb - la > limit) return big;
-    if (lb > FORM_CAP) return big;
-    int p2[FORM_CAP + 1], p1[FORM_CAP + 1], cur[FORM_CAP + 1];
-    for (int j = 0; j <= lb; j++) p1[j] = j;
+    if (la >= OSA_MAX || lb >= OSA_MAX) return big;
+    uint8_t p2[OSA_MAX], p1[OSA_MAX], cur[OSA_MAX];
+    for (int j = 0; j <= lb; j++) p1[j] = (uint8_t)j;
     for (int i = 1; i <= la; i++) {
-        for (int j = 0; j <= lb; j++) cur[j] = big;
-        cur[0] = i;
+        for (int j = 0; j <= lb; j++) cur[j] = (uint8_t)big;
+        cur[0] = (uint8_t)i;
         int lo = i - limit > 1 ? i - limit : 1, hi = i + limit < lb ? i + limit : lb;
         for (int j = lo; j <= hi; j++) {
             int cost = a[i - 1] == b[j - 1] ? 0 : 1;
             int v = min3(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + cost);
             if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] && p2[j - 2] + 1 < v)
                 v = p2[j - 2] + 1;
-            cur[j] = v < big ? v : big;
+            cur[j] = (uint8_t)(v < big ? v : big);
         }
-        memcpy(p2, p1, sizeof(int) * (size_t)(lb + 1));
-        memcpy(p1, cur, sizeof(int) * (size_t)(lb + 1));
+        memcpy(p2, p1, (size_t)(lb + 1));
+        memcpy(p1, cur, (size_t)(lb + 1));
     }
     return p1[lb] < big ? p1[lb] : big;
 }
@@ -435,11 +438,16 @@ typedef struct {
 
 typedef struct {
     uint8_t rank, kord;
-    int idx; /* entry index, -1 for a key */
+    int16_t idx; /* entry index, -1 for a key */
     ut_lex_cand c;
 } item_t;
 
-#define MAX_ITEMS (UT_LEX_HITS + 1)
+/* The UT_LEX_CANDS best distinct candidates in (rank, kind order, entry) order: the same result
+ * as sorting every candidate, dropping repeats and taking the first four (lexicon.py mark). */
+typedef struct {
+    item_t it[UT_LEX_CANDS];
+    int n;
+} top_t;
 
 static int kord(int kind) { return kind == UT_LEX_NAME ? 0 : (kind == UT_LEX_KEY ? 1 : 2); }
 
@@ -449,19 +457,55 @@ static int item_before(const item_t *a, const item_t *b) {
     return a->idx < b->idx;
 }
 
-/* Appends the hits of hs as items; 0 or -1 on a read error. */
-static int add_items(ut_lex *lx, const hits_t *hs, item_t *it, int *ni) {
+static int same_cand(const ut_lex_cand *a, const ut_lex_cand *b) {
+    return a->kind == b->kind && a->target == b->target && a->rel == b->rel;
+}
+
+static void top_sort(top_t *t) {
+    for (int a = 1; a < t->n; a++) {
+        item_t x = t->it[a];
+        int b = a - 1;
+        while (b >= 0 && item_before(&x, &t->it[b])) {
+            t->it[b + 1] = t->it[b];
+            b--;
+        }
+        t->it[b + 1] = x;
+    }
+}
+
+static void top_add(top_t *t, const item_t *x) {
+    for (int i = 0; i < t->n; i++)
+        if (same_cand(&t->it[i].c, &x->c)) {
+            if (item_before(x, &t->it[i])) {
+                t->it[i] = *x;
+                top_sort(t);
+            }
+            return;
+        }
+    if (t->n < UT_LEX_CANDS) {
+        t->it[t->n++] = *x;
+    } else if (item_before(x, &t->it[t->n - 1])) {
+        t->it[t->n - 1] = *x;
+    } else {
+        return;
+    }
+    top_sort(t);
+}
+
+/* Adds the hits of hs to the top list; 0 or -1 on a read error. */
+static int top_hits(ut_lex *lx, const hits_t *hs, top_t *t) {
     entry_t e;
-    for (int i = 0; i < hs->n && *ni < MAX_ITEMS; i++) {
+    for (int i = 0; i < hs->n; i++) {
         if (read_entry(lx, hs->h[i], &e) != 0) return -1;
-        item_t *x = &it[(*ni)++];
-        x->rank = hs->rank[i];
-        x->kord = (uint8_t)kord(e.kind);
-        x->idx = hs->h[i];
-        x->c.kind = e.kind;
-        x->c.cls = e.cls;
-        x->c.target = e.target;
-        x->c.rel = e.rel;
+        item_t x;
+        x.rank = hs->rank[i];
+        x.kord = (uint8_t)kord(e.kind);
+        x.idx = (int16_t)hs->h[i];
+        x.c.kind = e.kind;
+        x.c.cls = e.cls;
+        x.c.target = e.target;
+        x.c.rel = e.rel;
+        top_add(t, &x);
     }
     return 0;
 }
@@ -471,7 +515,8 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
     if (!lx->ok) return -1;
     uint16_t rs[UT_LEX_WORDS], rl[UT_LEX_WORDS]; /* stripped raw tokens */
     int nt = 0;
-    char wb[2 * CAP];
+    char wb[224];
+    char buf[CAP]; /* normalised token, then window text */
     size_t wbl = 0;
     word_t W[UT_LEX_WORDS];
     int nw = 0;
@@ -486,8 +531,8 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
         while (s < e && line[s] && strchr(STRIP_LEAD, line[s])) s++;
         rs[nt] = (uint16_t)s;
         rl[nt] = (uint16_t)(e - s);
-        char t[CAP];
-        int tl = ut_lex_norm(lx, line + s, e - s, t, sizeof t);
+        char *t = buf;
+        int tl = ut_lex_norm(lx, line + s, e - s, t, sizeof buf);
         for (int a = 0; a < tl;) {
             int b = a;
             while (b < tl && t[b] != ' ') b++;
@@ -521,43 +566,42 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
         nt++;
     }
 
-    char win[CAP];
     int pos = 0;
     while (pos < nw) {
         const char *w = wb + W[pos].off;
         int wl = W[pos].len, ti = W[pos].tok;
         if (r->n >= UT_LEX_MENTIONS) goto plain;
-        /* up to two groups (key, window) or one (typo); the longest span wins, equal spans merge */
-        item_t it[2][MAX_ITEMS];
-        int ni[2] = {0, 0}, sb[2] = {0, 0}, sw[2] = {0, 0}, ng = 0;
+        /* groups: key (rank 0), window hits, or typo hits; the longest span wins, equal spans
+         * merge (lexicon.py mark) */
+        int key_ok = 0, key_sb = 0, key_sw = 0;
+        item_t key_item;
         int first_sub = pos == 0 || W[pos - 1].tok != ti;
         if (first_sub && rl[ti] && !is_digits(line + rs[ti], rl[ti])) {
             uint32_t obj;
             if (ut_kb_find_object(lx->kb, line + rs[ti], rl[ti], &obj)) {
-                char t[CAP];
-                int tl = ut_lex_norm(lx, line + rs[ti], rl[ti], t, sizeof t);
-                int weak = tl >= 0 && is_stop(lx, t, (size_t)tl);
+                int tl = ut_lex_norm(lx, line + rs[ti], rl[ti], buf, sizeof buf);
+                int weak = tl >= 0 && is_stop(lx, buf, (size_t)tl);
                 if (!(weak && ti == 0)) {
-                    int span = 1, b = W[pos].len;
-                    while (pos + span < nw && W[pos + span].tok == ti) {
-                        b += 1 + W[pos + span].len;
-                        span++;
+                    key_sw = 1;
+                    key_sb = W[pos].len;
+                    while (pos + key_sw < nw && W[pos + key_sw].tok == ti) {
+                        key_sb += 1 + W[pos + key_sw].len;
+                        key_sw++;
                     }
-                    item_t *x = &it[ng][0];
-                    x->rank = 0;
-                    x->kord = (uint8_t)kord(UT_LEX_KEY);
-                    x->idx = -1;
-                    x->c.kind = UT_LEX_KEY;
-                    x->c.cls = (uint8_t)ut_kb_obj_class(lx->kb, obj);
-                    x->c.target = (uint16_t)obj;
-                    x->c.rel = 0xFF;
-                    ni[ng] = 1;
-                    sb[ng] = b;
-                    sw[ng] = span;
-                    ng++;
+                    key_item.rank = 0;
+                    key_item.kord = (uint8_t)kord(UT_LEX_KEY);
+                    key_item.idx = -1;
+                    key_item.c.kind = UT_LEX_KEY;
+                    key_item.c.cls = (uint8_t)ut_kb_obj_class(lx->kb, obj);
+                    key_item.c.target = (uint16_t)obj;
+                    key_item.c.rel = 0xFF;
+                    key_ok = 1;
                 }
             }
         }
+        hits_t hs;
+        hs.n = 0;
+        int hs_sb = 0, hs_sw = 0;
         if (!is_stop(lx, w, (size_t)wl) && !is_digits(w, (size_t)wl)) {
             int maxm = nw - pos < 4 ? nw - pos : 4;
             for (int m = maxm; m >= 1; m--) {
@@ -565,72 +609,49 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r) {
                 int fit = 1;
                 for (int k = 0; k < m; k++) {
                     size_t l = W[pos + k].len;
-                    if (wn + l + 1 > sizeof win) {
+                    if (wn + l + 1 > sizeof buf) {
                         fit = 0;
                         break;
                     }
-                    if (k) win[wn++] = ' ';
+                    if (k) buf[wn++] = ' ';
                     last = wn;
-                    memcpy(win + wn, wb + W[pos + k].off, l);
+                    memcpy(buf + wn, wb + W[pos + k].off, l);
                     wn += l;
                 }
                 if (!fit) continue;
-                hits_t hs;
-                if (window(lx, win, wn, last, &hs) != 0) return -1;
+                if (window(lx, buf, wn, last, &hs) != 0) return -1;
                 if (hs.n) {
-                    if (add_items(lx, &hs, it[ng], &ni[ng]) != 0) return -1;
-                    sb[ng] = (int)wn;
-                    sw[ng] = m;
-                    ng++;
+                    hs_sb = (int)wn;
+                    hs_sw = m;
                     break;
                 }
             }
-            if (ng == 0) {
-                hits_t hs;
+            if (!hs.n && !key_ok) {
                 if (typo(lx, w, wl, &hs) != 0) return -1;
                 if (hs.n) {
-                    if (add_items(lx, &hs, it[0], &ni[0]) != 0) return -1;
-                    sb[0] = wl;
-                    sw[0] = 1;
-                    ng = 1;
+                    hs_sb = wl;
+                    hs_sw = 1;
                 }
             }
         }
-        if (ng == 0) goto plain;
+        if (!key_ok && !hs.n) goto plain;
         {
-            int span_b = sb[0], span_w = sw[0];
-            if (ng == 2 && sb[1] > span_b) {
-                span_b = sb[1];
-                span_w = sw[1];
+            int span_b = key_ok ? key_sb : hs_sb, span_w = key_ok ? key_sw : hs_sw;
+            if (hs.n && hs_sb > span_b) {
+                span_b = hs_sb;
+                span_w = hs_sw;
             }
-            item_t all[2 * MAX_ITEMS];
-            int na = 0;
-            for (int g = 0; g < ng; g++)
-                if (sb[g] == span_b)
-                    for (int k = 0; k < ni[g]; k++) all[na++] = it[g][k];
-            for (int a = 1; a < na; a++) { /* stable insertion sort by (rank, kind order, idx) */
-                item_t x = all[a];
-                int b = a - 1;
-                while (b >= 0 && item_before(&x, &all[b])) {
-                    all[b + 1] = all[b];
-                    b--;
-                }
-                all[b + 1] = x;
-            }
+            top_t top;
+            top.n = 0;
+            if (key_ok && key_sb == span_b) top_add(&top, &key_item);
+            if (hs.n && hs_sb == span_b && top_hits(lx, &hs, &top) != 0) return -1;
             ut_lex_mention *mm = &r->m[r->n++];
-            mm->n_cand = 0;
-            for (int a = 0; a < na && mm->n_cand < UT_LEX_CANDS; a++) {
-                int dup = 0;
-                for (int k = 0; k < mm->n_cand; k++)
-                    if (mm->cand[k].kind == all[a].c.kind &&
-                        mm->cand[k].target == all[a].c.target && mm->cand[k].rel == all[a].c.rel)
-                        dup = 1;
-                if (!dup) mm->cand[mm->n_cand++] = all[a].c;
-            }
+            mm->n_cand = (uint8_t)top.n;
+            for (int a = 0; a < top.n; a++) mm->cand[a] = top.it[a].c;
             const ut_lex_cand *c0 = &mm->cand[0];
             mm->start = (uint8_t)pos;
             mm->len = (uint8_t)span_w;
-            mm->rank = all[0].rank;
+            mm->rank = top.it[0].rank;
             mm->marker = (uint8_t)(c0->kind == UT_LEX_VALUE
                                        ? 2 * lx->n_classes
                                        : 2 * c0->cls + (c0->kind == UT_LEX_KEY ? 1 : 0));

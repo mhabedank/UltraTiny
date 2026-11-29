@@ -19,6 +19,7 @@ KORD = {K_NAME: 0, KIND_KEY: 1, K_VALUE: 2}  # candidate order at equal rank: na
 MAX_WINDOW = 4
 MAX_MENTIONS = 4  # UT_LEX_MENTIONS
 MAX_CANDS = 4
+FORM_MAX = 79  # lexicon.c FORM_CAP - 1: longer forms are not entries
 MAX_HITS = 32  # UT_LEX_HITS: entry hits kept per lookup (first found, then sorted)
 MAX_TYPO_WORD = 40  # longer words are never matched by distance
 MAX_FOLD, MAX_FOLD_LEN, MAX_SUFFIX, MAX_SUFFIX_LEN = 4, 4, 12, 5  # C caches the language data
@@ -60,7 +61,7 @@ def build_entries(topic, qd: QuestionData, lay, rel_vids: dict[str, dict[str, in
     def add(text: str, kind: int, cls: int, target: int, rel: int, syn: bool) -> None:
         form = norm_bytes(text.encode(), fold)
         words = form.count(b" ") + 1
-        if not form or words > MAX_WINDOW or form in stop or _numeric(form) or len(form) > 255:
+        if not form or words > MAX_WINDOW or form in stop or _numeric(form) or len(form) > FORM_MAX:
             return
         out.add(Entry(form, kind, cls, target, rel, words, syn))
 
