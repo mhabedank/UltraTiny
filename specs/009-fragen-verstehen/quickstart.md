@@ -63,17 +63,17 @@ Expected: pipeline < 30 min on CPU; chess question set ≥ 85 % correct.
 ## 6. Chemistry models 🖥️
 
 ```bash
-NAME=chemie-hybrid tools/spark/train.sh configs/chemie-hybrid.toml 1   # also 2, 3 (006 T044)
-NAME=chemie-009 tools/spark/train.sh configs/chemie-009.toml 1          # also 2, 3
-uv run ut questions train-qc --data runs/chemie-009-s1/data --image ../models/chemie.utki --seed 1 \
-    --out ../models/chemie-009-s1.utqc                                   # also s2, s3 (CPU)
+NAME=chemie-hybrid ../tools/spark/train.sh configs/chemie-hybrid.toml 1234 2345 3456   # 006 T044
+NAME=chemie-009 ../tools/spark/train.sh configs/chemie-009.toml 1234 2345 3456
+uv run ut questions train-qc --data runs/chemie-009-s1234/data --image ../models/chemie.utki --seed 1234 \
+    --out ../models/chemie-009-s1234.utqc                                # also 2345, 3456 (CPU)
 ```
 
 Then the benchmark for every run (A and B per seed) and the comparison report:
 
 ```bash
-uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --model ../models/chemie-009-s1.utny \
-    --facts ../models/chemie.utki [--qc ../models/chemie-009-s1.utqc]
+uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --model ../models/chemie-009-s1234.utny \
+    --facts ../models/chemie.utki [--qc ../models/chemie-009-s1234.utqc]
 uv run python ../tools/bench.py report bench/results/chemie-009-*.json --out ../bench/results/009.md
 ```
 

@@ -46,12 +46,12 @@ Board steps are marked 🔌, Spark steps 🖥️, steps that need the user's rev
 **Purpose**: The new test sets must be frozen before any training data exists (plan "Order of work" 1,
 spec 007 FR-005).
 
-- [ ] T001 Draft bench/suites/chemie/sets/robust.tsv as in `data-model.md` "Test sets (new)" (robust row; columns `id grade kind question expected`, ids `rb/001…`): at least 120 chemistry fact questions written independently of the 006 forms, with kinds `typo` (1 or 2 edits in a name), `inflect` (genitive/dative/plural), `synonym` (from the 18 aliases), `umlaut` (ae/oe/ue/ss), `lower`, `nopunct`, plus ≥ 10 `unknown` items (made-up names close to real ones, empty `expected`). Spread over at least 20 views. A large language model may propose wording (tools/bench_propose_llm.py); expected values come only from `ut knowledge query`.
+- [ ] T001 Draft bench/suites/chemie/sets/robust.tsv as in `data-model.md` "Test sets (new)" (robust row; columns `id grade kind question expected`, ids `rb/001…`): at least 120 chemistry fact questions written independently of the 006 forms, with kinds `typo` (1 or 2 edits in a name), `inflect` (genitive/dative/plural), `synonym` (from the 18 aliases), `umlaut` (ae/oe/ue/ss), `lower`, `nopunct`, plus ≥ 10 `unknown` items (made-up names close to real ones, empty `expected`). Spread over at least 20 views. A large language model may propose wording (training/tools/bench_propose_llm.py); expected values come only from `ut knowledge query`.
 - [ ] T002 [P] Draft bench/suites/chemie/sets/reverse.tsv as in `data-model.md` "Test sets (new)" (reverse row): at least 60 questions over the 17 reverse views and the `hauptgruppe` view (at least 2 per view), `expected` = `<view>: <key>`, including list answers that are shortened and ≥ 4 keys without a value ("Gruppe 19").
-- [ ] T003 [P] Create bench/suites/schach/ (suite.toml version 1, `facts.tsv` via `tools/bench_export_facts.py --topic ../topics/schach`, sets/unseen.tsv and sets/offtopic.tsv) as in `data-model.md` "Test sets (new)" (schach rows) and research R13: ≥ 40 questions over all 14 chess views, ≥ 10 of them typo/inflection items, ≥ 5 off-topic questions; value classes and properties for chess in suite.toml.
+- [ ] T003 [P] Create bench/suites/schach/ (suite.toml version 1, `facts.tsv` via `tools/bench_export_facts.py --topic ../topics/schach`, sets/unseen.tsv, sets/robust.tsv and sets/offtopic.tsv) as in `data-model.md` "Test sets (new)" (schach rows) and research R13: ≥ 30 fact questions in unseen.tsv and ≥ 10 typo/inflection items in robust.tsv (together ≥ 40 over all 14 chess views, FR-017), ≥ 5 off-topic questions; value classes and properties for chess in suite.toml.
 - [ ] T004 👤 Review of T001–T003 by the user (wording, expected answers, kinds). After approval pin all files with `tools/bench.py pin --suite ../bench/suites/chemie` and `--suite ../bench/suites/schach`; the chemistry suite keeps `version = 1`, and every existing pin must stay byte-identical (check with `git diff bench/suites/chemie/suite.toml`).
 - [ ] T005 [P] Write training/data/lang/de.toml per contracts/topic-questions.md "`training/data/lang/de.toml`" (`data-model.md` Language data.fold, Language data.suffixes, Language data.stopwords, Language data.numbers).
-- [ ] T006 [P] Add KPIs F8 and F9 to the benchmark: `KPI_IDS` in training/src/ultratiny/bench/suite.py, `NAMES`/`KPI_SETS` (`F8: ("robust",)`, `F9: ("reverse",)`) and formatting in training/src/ultratiny/bench/report.py, scoring in training/src/ultratiny/bench/pc.py (F8 as F1; F9 correct only if the printed answer equals the image answer of the expected view and key, research R13), noise thresholds F8/F9 = 3.0 in bench/suites/chemie/suite.toml (pinned in T004), and the KPI table in specs/007-benchmark-kpi-bericht/contracts/result-format.md. Extend training/tests/test_bench_pc.py and test_budget_report.py for the new rows.
+- [ ] T006 [P] Add KPIs F8 and F9 to the benchmark: `KPI_IDS` in training/src/ultratiny/bench/suite.py, `NAMES`/`KPI_SETS` (`F8: ("robust",)`, `F9: ("reverse",)`) and formatting in training/src/ultratiny/bench/report.py, scoring in training/src/ultratiny/bench/pc.py (F8: a fact item is correct when the expected fact is printed, an `unknown` item with empty `expected` is correct when the answer is a refusal or the unknown text and wrong when it prints any fact; F9 correct only if the printed answer equals the image answer of the expected view and key, research R13), noise thresholds F8/F9 = 3.0 in bench/suites/chemie/suite.toml (pinned in T004), and the KPI table in specs/007-benchmark-kpi-bericht/contracts/result-format.md. Extend training/tests/test_bench_pc.py and test_budget_report.py for the new rows.
 
 **Checkpoint**: test sets frozen and pinned; F8/F9 measurable for any model.
 
@@ -73,10 +73,11 @@ generator and console path A. Every story builds on them.
 - [ ] T013 UTNY v3: markers in training/src/ultratiny/alphabet.py (`Alphabet(markers=n)`, placeholders `\x10 + j`, `MAX_VOCAB = 112`), training/src/ultratiny/export.py (version 3, meta `topic`, `codes`, `classes`, `margin`), training/src/ultratiny/reference.py; runtime/include/utiny.h (`UT_MAX_VOCAB 112`, `UT_FORMAT_VERSION 3`), runtime/src/model.c (`n_markers`, `marker_base`, special-count check) per contracts/model-io.md §1. Tests: training/tests/test_alphabet_v3.py, runtime/tests/test_runtime.c (v1, v2 and v3 load; golden parity unchanged for starter and nodemcu).
 - [ ] T014 Question generator training/src/ultratiny/questions/datagen.py per research R11: fill forms with names and keys, mark with the Python lexicon, targets `<fn>` + letter + marker or digits, text examples (greetings, persona, refusals, explanations from the files named in the config), made-up-name negatives, splits `train`, `val`, `heldout_family`, `heldout_combo` (`data-model.md` Training example.split, Training example.target), test-set exclusion (007 FR-005), `datagen.json` (contracts/cli.md `ut questions datagen`). Tests in training/tests/test_questions_datagen.py (every view generated, held-back family absent from train, no test question in train, determinism).
 - [ ] T015 Commands and pipeline: training/src/ultratiny/questions/commands.py (`ut questions datagen|mark|cases`), registration in training/src/ultratiny/cli.py, `[data] questions = true` branch of `ut pipeline` (contracts/cli.md) using config fields in training/src/ultratiny/config.py (`questions_topic`, `typo_rate`, `text_files`); the `hybrid = true` pipeline stays as it is.
-- [ ] T016 Console path A in runtime/src/console.c and runtime/include/utiny_console.h per contracts/model-io.md §3 (path table; marked line fed as ids; a marker token at the key position resolved with `ut_lex_resolve`; `/verstehen`; `/info` lines `Lexikon: …`; `Wissen: passt nicht zum Modell` on a codes CRC mismatch); static state ≤ 1 KB including the lexicon (`data-model.md` Query.view, Query.key). runtime/host/utiny_host.c `--q-cases`; tests in runtime/tests/test_console_logic.c.
+- [ ] T016 Console path A in runtime/src/console.c and runtime/include/utiny_console.h per contracts/model-io.md §3 (path table; marked line fed as ids; a marker token at the key position resolved with `ut_lex_resolve`; `/verstehen`; `/info` lines `Lexikon: …`; `Wissen: passt nicht zum Modell` on a codes CRC mismatch; the lexicon reads the whole line, the marked ids are cut to `ctx_len − UT_ANSWER_RESERVE − 2` tokens, with a test for an over-long question); static state ≤ 1 KB including the lexicon (`data-model.md` Query.view, Query.key). runtime/host/utiny_host.c `--q-cases`; tests in runtime/tests/test_console_logic.c.
 - [ ] T017 Golden question cases: `ut questions cases` writes question → marked ids, decision, margin bits, printed answer (research R14) from `Reference.answer`; CTest runs `utiny-host --q-cases` on every `models/*_qcases.tsv` and on a fixture case file, normal and checked builds (runtime/CMakeLists.txt).
 - [ ] T018 Chemistry question data, legacy views: topics/chemie/questions.toml with the 006 forms of training/data/templates/hybrid.toml moved to their 26 views (placeholders `{name}`/`{key}` as in contracts/topic-questions.md), topics/chemie/synonyms.tsv from training/data/facts/chemie_aliase.tsv, `language`/`questions`/`synonyms` in topics/chemie/topic.toml; rebuild models/chemie.utki (v2) and models/chemie_cases.tsv; `ut knowledge check --compat` still 3,169 of 3,169.
 - [ ] T019 CPU smoke run per quickstart §3–4: training/configs/q-smoke.toml (small dims, few steps, chemistry legacy views only), `ut pipeline` exports UTNY v3, cases A pass on the host; commit runtime/tests/fixtures/q_smoke.utny and its case file for CTest.
+- [ ] T020 [P] tools/device_questions.py (contracts/cli.md) on top of tools/devlib.py: runs a question case file on the board through `/verstehen` and normal answers, compares printed answers, reports lexicon time and total time per question.
 
 **Checkpoint**: an exact-match question round trip works on the host: typed question → lexicon → v3 model → `<fn>` letter marker → resolved key → answer, identical in C and Python.
 
@@ -88,12 +89,12 @@ generator and console path A. Every story builds on them.
 
 **Independent Test**: `ut questions lexcheck` on robust.tsv (≥ 95 % of typo and inflection items, SC-004), lexicon cases identical in C and Python; with a trained model, F8 on robust.tsv.
 
-- [ ] T020 [US1] Robust matching in training/src/ultratiny/questions/lexicon.py per contracts/lexicon.md §1–§3: fold pairs, suffix inflection with the ≥ 3-character rule and topic `inflections`, OSA typo limits (≤ 1 for 4–7, ≤ 2 for ≥ 8 characters, never for < 4, stop words or keys), stop words, weak keys (not at position 0), number words, ranking and up to 4 candidates (`data-model.md` Language data.fold, Language data.suffixes, Language data.stopwords, Language data.numbers, Mention.rank, Mention.candidates). One test per rule in training/tests/test_questions_lexicon.py, incl. the examples of contracts/lexicon.md §3 and spec edge cases (`Co`/`CO`, `Kupferoxid` vs. `Kupfer`, `In welcher …`, `Zypherium`).
-- [ ] T021 [US1] Synonym entries and the language section in training/src/ultratiny/knowledge/compile.py (contracts/lexicon.md §5 language section incl. topic inflections; `data-model.md` Lexicon entry.synonym); build summary line `Lexikon: … Einträge (… Namen, … Synonyme, … Werte), … B`; rebuild models/chemie.utki and check the size against 58,982 B.
-- [ ] T022 [US1] Same rules in runtime/src/lexicon.c: fold, inflection, banded OSA DP, stop words, weak keys, numbers, ranking (research R6 pruning: binary search for exact/inflected, distance only for unmatched words ≥ 4 characters with length filter). Regenerate the lexicon case files (mini and chemistry, incl. every robust.tsv question) and make runtime/tests/test_lexicon.c pass in normal and checked builds.
-- [ ] T023 [US1] Surface noise in training/src/ultratiny/questions/datagen.py: synonyms, inflected forms, umlaut spellings, typos at `typo_rate`, lower case, no punctuation; a lexicon miss turns the target into the unknown text and is counted in `datagen.json` (`data-model.md` Training example.typed, Training example.marked).
-- [ ] T024 [US1] `ut questions lexcheck` in training/src/ultratiny/questions/commands.py (contracts/cli.md); run it on robust.tsv and record the result per kind in specs/009-fragen-verstehen/measurements.md (new file, sections as in 008); fix misses by rules or synonyms only if they are general (no test-item-specific entries).
-- [ ] T025 [US1] Host timing of the lexicon: `utiny-host --q-cases` prints lexicon microseconds per question; record median/max for the chemistry cases in measurements.md as the input for the board check (SC-007).
+- [ ] T021 [US1] Robust matching in training/src/ultratiny/questions/lexicon.py per contracts/lexicon.md §1–§3: fold pairs, suffix inflection with the ≥ 3-character rule and topic `inflections`, OSA typo limits (≤ 1 for 4–7, ≤ 2 for ≥ 8 characters, never for < 4, stop words or keys), stop words, weak keys (not at position 0), number words, ranking and up to 4 candidates (`data-model.md` Language data.fold, Language data.suffixes, Language data.stopwords, Language data.numbers, Mention.rank, Mention.candidates). One test per rule in training/tests/test_questions_lexicon.py, incl. the examples of contracts/lexicon.md §3 and spec edge cases (`Co`/`CO`, `Kupferoxid` vs. `Kupfer`, `In welcher …`, `Zypherium`).
+- [ ] T022 [US1] Synonym entries and the language section in training/src/ultratiny/knowledge/compile.py (contracts/lexicon.md §5 language section incl. topic inflections; `data-model.md` Lexicon entry.synonym); build summary line `Lexikon: … Einträge (… Namen, … Synonyme, … Werte), … B`; rebuild models/chemie.utki and check the size against 58,982 B.
+- [ ] T023 [US1] Same rules in runtime/src/lexicon.c: fold, inflection, banded OSA DP, stop words, weak keys, numbers, ranking (research R6 pruning: binary search for exact/inflected, distance only for unmatched words ≥ 4 characters with length filter). Regenerate the lexicon case files (mini and chemistry, incl. every robust.tsv question) and make runtime/tests/test_lexicon.c pass in normal and checked builds.
+- [ ] T024 [US1] Surface noise in training/src/ultratiny/questions/datagen.py: synonyms, inflected forms, umlaut spellings, typos at `typo_rate`, lower case, no punctuation; a lexicon miss turns the target into the unknown text and is counted in `datagen.json` (`data-model.md` Training example.typed, Training example.marked).
+- [ ] T025 [US1] `ut questions lexcheck` in training/src/ultratiny/questions/commands.py (contracts/cli.md); run it on robust.tsv and record the result per kind in specs/009-fragen-verstehen/measurements.md (new file, sections as in 008); fix misses by rules or synonyms only if they are general (no test-item-specific entries).
+- [ ] T026 [US1] Host timing of the lexicon: `utiny-host --q-cases` prints lexicon microseconds per question; record median/max for the chemistry cases in measurements.md as the input for the board check (SC-007).
 
 **Checkpoint**: SC-004 lexicon part measurable and met on the PC; C = Python on all lexicon cases.
 
@@ -105,9 +106,9 @@ generator and console path A. Every story builds on them.
 
 **Independent Test**: every view's competency question resolves through the lexicon to its key; reverse.tsv through `lexcheck`; with a trained model, F9 on reverse.tsv.
 
-- [ ] T026 [US2] 👤 Forms for the 17 reverse views and the `hauptgruppe` view in topics/chemie/questions.toml (≥ 10 forms in ≥ 4 families each, `{v}` slot; `data-model.md` Question form.text, Question form.family); a large language model may propose forms, the user reviews them; `ut knowledge build` must accept the topic (every view has forms).
-- [ ] T027 [US2] Value entries for every relation with a reverse view (enum, text and ref values, number values stay literal) and value-marker resolution by the view's relation in training/src/ultratiny/questions/lexicon.py and runtime/src/lexicon.c (contracts/lexicon.md §2, §4); value surface forms (inflected, number words) in training/src/ultratiny/questions/datagen.py; lexicon cases for reverse.tsv.
-- [ ] T028 [US2] Competency check through the lexicon: `ut knowledge check` additionally marks every competency question and resolves it with its view; it must yield the competency key (fails the build otherwise). Run for chemistry and the mini topic; add to the CI knowledge step in .github/workflows/ci.yml.
+- [ ] T027 [US2] 👤 Forms for the 17 reverse views and the `hauptgruppe` view in topics/chemie/questions.toml (≥ 10 forms in ≥ 4 families each, `{v}` slot; `data-model.md` Question form.text, Question form.family); a large language model may propose forms, the user reviews them; `ut knowledge build` must accept the topic (every view has forms).
+- [ ] T028 [US2] Value entries for every relation with a reverse view (enum, text and ref values, number values stay literal) and value-marker resolution by the view's relation in training/src/ultratiny/questions/lexicon.py and runtime/src/lexicon.c (contracts/lexicon.md §2, §4); value surface forms (inflected, number words) in training/src/ultratiny/questions/datagen.py; lexicon cases for reverse.tsv.
+- [ ] T029 [US2] Competency check through the lexicon: `ut knowledge check` additionally marks every competency question and resolves it with its view; it must yield the competency key (fails the build otherwise). Run for chemistry and the mini topic; add to the CI knowledge step in .github/workflows/ci.yml.
 
 **Checkpoint**: training data covers all views; reverse questions resolve to the right value keys.
 
@@ -119,9 +120,9 @@ generator and console path A. Every story builds on them.
 
 **Independent Test**: threshold chosen on `val` and stored; F3/F4 on the chemistry suite; console tests for `unsure`, `ambiguous`, codes mismatch and missing lexicon.
 
-- [ ] T029 [US3] Margin in path A: `min(top1 − top2 at the <fn> step, at the code step)` in training/src/ultratiny/reference.py and runtime/src/console.c; below meta `margin` print the unknown text only and keep generating silently (contracts/model-io.md §3 path A; `data-model.md` Query.margin, Query.outcome). Console tests and question cases for `unsure`.
-- [ ] T030 [US3] training/src/ultratiny/questions/threshold.py: choose the threshold on the `val` split (smallest margin with ≤ 1 % wrong facts among accepted answers, research R7), write it into the model meta during `ut pipeline`, report it and the share of answers it turns into unknown in `eval.json`.
-- [ ] T031 [US3] Outcomes `ambiguous` (two fitting candidates → `fallback_sep` + unknown after the prefix) and `missing` (no lexicon, codes CRC mismatch, wrong topic) in runtime/src/console.c and reference.py, with `/info` and boot texts per contracts/model-io.md §3–§4 (`data-model.md` Query.outcome). Tests in runtime/tests/test_console_logic.c and training/tests/test_questions_lexicon.py.
+- [ ] T030 [US3] Margin in path A: `min(top1 − top2 at the <fn> step, at the code step)` in training/src/ultratiny/reference.py and runtime/src/console.c; below meta `margin` print the unknown text only and keep generating silently (contracts/model-io.md §3 path A; `data-model.md` Query.margin, Query.outcome). Console tests and question cases for `unsure`.
+- [ ] T031 [US3] training/src/ultratiny/questions/threshold.py: choose the threshold on the `val` split (smallest margin with ≤ 1 % wrong facts among accepted answers, research R7), write it into the model meta during `ut pipeline`, report it and the share of answers it turns into unknown in `eval.json`.
+- [ ] T032 [US3] Outcomes `ambiguous` (two fitting candidates → `fallback_sep` + unknown after the prefix) and `missing` (no lexicon, codes CRC mismatch, wrong topic) in runtime/src/console.c and reference.py, with `/info` and boot texts per contracts/model-io.md §3–§4 (`data-model.md` Query.outcome). Tests in runtime/tests/test_console_logic.c and training/tests/test_questions_lexicon.py.
 
 **Checkpoint**: every non-fact outcome of `data-model.md` Query.outcome is reachable and tested on both sides.
 
@@ -133,9 +134,9 @@ generator and console path A. Every story builds on them.
 
 **Independent Test**: the chess change set touches only `topics/schach/`, `training/configs/schach-009.toml` and generated files; chess set ≥ 85 % on the PC (SC-006).
 
-- [ ] T032 [US4] Chess question data: topics/schach/questions.toml (14 views, ≥ 10 forms in ≥ 4 families each), topics/schach/synonyms.tsv (`S Pferd own`, …), topics/schach/texts.tsv (greetings, persona, refusals for the chess model), `language`/`questions`/`synonyms` in topics/schach/topic.toml; rebuild models/schach.utki (v2) and models/schach_cases.tsv. Commit separately; no file outside topics/schach/, models/schach* and training/configs/schach-009.toml may change (SC-006).
-- [ ] T033 [US4] training/configs/schach-009.toml (2 × 64, ctx 64, ≈ 4,000 steps, research R12); run `ut pipeline` on CPU, record wall time (< 30 min), commit models/schach-009.utny and models/schach-009_qcases.tsv; run `tools/bench.py pc --suite ../bench/suites/schach` and record F1/F3/F8 in measurements.md.
-- [ ] T034 [US4] 🔌 Chess on the board: flash models/schach-009.utny and models/schach.utki, run `tools/device_questions.py` with models/schach-009_qcases.tsv (all identical), ask the US4 acceptance questions by hand; record in measurements.md; flash the chemistry files back.
+- [ ] T033 [US4] Chess question data: topics/schach/questions.toml (14 views, ≥ 10 forms in ≥ 4 families each), topics/schach/synonyms.tsv (`S Pferd own`, …), topics/schach/texts.tsv (greetings, persona, refusals for the chess model), `language`/`questions`/`synonyms` in topics/schach/topic.toml; rebuild models/schach.utki (v2) and models/schach_cases.tsv. Commit separately; no file outside topics/schach/, models/schach* and training/configs/schach-009.toml may change (SC-006).
+- [ ] T034 [US4] training/configs/schach-009.toml (2 × 64, ctx 64, ≈ 4,000 steps, research R12); run `ut pipeline` on CPU, record wall time (< 30 min), commit models/schach-009.utny and models/schach-009_qcases.tsv; run `tools/bench.py pc --suite ../bench/suites/schach` and record F1/F3/F8 in measurements.md.
+- [ ] T035 [US4] 🔌 Chess on the board: flash models/schach-009.utny and models/schach.utki, run `tools/device_questions.py` with models/schach-009_qcases.tsv (all identical), ask the US4 acceptance questions by hand; record in measurements.md; flash the chemistry files back.
 
 **Checkpoint**: SC-006 met (PC and board).
 
@@ -147,15 +148,15 @@ generator and console path A. Every story builds on them.
 
 **Independent Test**: classifier cases C = Python; comparison report bench/results/009.md with both designs, three seeds each (SC-010).
 
-- [ ] T035 [US5] training/src/ultratiny/questions/classifier.py per contracts/classifier-format.md: features, FNV-1a buckets, `EmbeddingBag` + `Linear` training (seeded, CPU), int8 export to UTQC v1 with the int8-within-1-point check, threshold on `val`, reference inference (`Classifier.from_bytes`, class and margin); `ut questions train-qc` (contracts/cli.md; `data-model.md` Question-understanding component, design B column). Tests in training/tests/test_questions_classifier.py (determinism, header, CRC, int8 check, `text` class unique).
-- [ ] T036 [US5] runtime/include/utiny_classifier.h and runtime/src/classifier.c (`ut_qc_open` with status OK/MISSING/CORRUPT/WRONG_TOPIC, `ut_qc_classify`), runtime/tests/test_classifier.c with cases written by the Python reference; CMake incl. checked build.
-- [ ] T037 [US5] Console path B in runtime/src/console.c per contracts/model-io.md §3 path B (direct render for a view, `<fn>` masked for `text`, `0 tok` statistics, `/info` `Klassifikator: …`, `/verstehen` decision line); runtime/host/utiny_host.c `--qc`; reference.py path B; question cases for B (`ut questions cases --qc`).
-- [ ] T038 [P] [US5] Firmware and tools: `UT_QC_FLASH_OFFSET 0x110000`, `UT_QC_AREA_SIZE 0x10000`, `UT_QC_MAX 58982` in firmware-nodemcu/include/layout.h; read callback and `ut_qc_open` in firmware-nodemcu/src/main.cpp (boot line); `nodemcu-flash-qc` and `nodemcu-erase-qc` in Makefile; `--qc` in tools/budget_report.py and the CI budget step in .github/workflows/ci.yml.
-- [ ] T039 [P] [US5] Benchmark subject for path B: `--qc` in training/src/ultratiny/bench/subject.py, tools/bench.py (pc and board) and bench/board.py; `tools/bench.py report` groups seeds per design and shows mean and spread (`data-model.md` Comparison record.design, Comparison record.seeds, Comparison record.kpis).
-- [ ] T040 [US5] Chess design B: `ut questions train-qc` for chess, bench run on bench/suites/schach, record next to design A in measurements.md.
-- [ ] T041 [US5] 🖥️ Predecessor: train `chemie-hybrid` with seeds 1, 2, 3 (spec 006 T044, configs/chemie-hybrid.toml), copy to models/chemie-hybrid-s{1,2,3}.*, run `tools/bench.py pc` on the chemistry suite for each, commit the results; record 006 SC-001–SC-006 in specs/006-hybrid-chemielehrer/measurements.md.
-- [ ] T042 [US5] 🖥️ training/configs/chemie-009.toml (dims as `chemie-hybrid`, `questions = true`); train seeds 1, 2, 3 on the Spark; train the three classifiers on CPU; run `tools/bench.py pc` for A and B per seed (6 results under bench/results/).
-- [ ] T043 [US5] Comparison: `tools/bench.py report` → bench/results/009.md/.html against `chemie-nodemcu` and `chemie-hybrid`; apply the FR-012 rule and record the chosen design, the reason and SC-001–SC-005, SC-010 in measurements.md (`data-model.md` Comparison record.choice); copy the chosen seed's files to models/chemie-009.utny (and models/chemie-009.utqc if B), with models/chemie-009_qcases.tsv.
+- [ ] T036 [US5] training/src/ultratiny/questions/classifier.py per contracts/classifier-format.md: features, FNV-1a buckets, `EmbeddingBag` + `Linear` training (seeded, CPU), int8 export to UTQC v1 with integer bias and threshold (no float on the board) and the int8-within-1-point check, threshold on `val`, reference inference (`Classifier.from_bytes`, class and margin); `ut questions train-qc` (contracts/cli.md; `data-model.md` Question-understanding component, design B column). Tests in training/tests/test_questions_classifier.py (determinism, header, CRC, int8 check, `text` class unique).
+- [ ] T037 [US5] runtime/include/utiny_classifier.h and runtime/src/classifier.c (`ut_qc_open` with status OK/MISSING/CORRUPT/WRONG_TOPIC, `ut_qc_classify`, integer only), runtime/tests/test_classifier.c with cases written by the Python reference; CMake incl. checked build.
+- [ ] T038 [US5] Console path B in runtime/src/console.c per contracts/model-io.md §3 path B (direct render for a view, `<fn>` masked for `text`, `0 tok` statistics, `/info` `Klassifikator: …`, `/verstehen` decision line); runtime/host/utiny_host.c `--qc`; reference.py path B; question cases for B (`ut questions cases --qc`).
+- [ ] T039 [P] [US5] Firmware and tools: `UT_QC_FLASH_OFFSET 0x110000`, `UT_QC_AREA_SIZE 0x10000`, `UT_QC_MAX 58982` in firmware-nodemcu/include/layout.h; read callback and `ut_qc_open` in firmware-nodemcu/src/main.cpp (boot line); `nodemcu-flash-qc` and `nodemcu-erase-qc` in Makefile; `--qc` in tools/budget_report.py and the CI budget step in .github/workflows/ci.yml.
+- [ ] T040 [P] [US5] Benchmark subject for path B: `--qc` in training/src/ultratiny/bench/subject.py, tools/bench.py (pc and board) and training/src/ultratiny/bench/board.py; `tools/bench.py report` groups seeds per design and shows mean and spread (`data-model.md` Comparison record.design, Comparison record.seeds, Comparison record.kpis).
+- [ ] T041 [US5] Chess design B: `ut questions train-qc` for chess, bench run on bench/suites/schach, record next to design A in measurements.md.
+- [ ] T042 [US5] 🖥️ Predecessor: train `chemie-hybrid` with seeds 1234, 2345, 3456 (spec 006 T020, configs/chemie-hybrid.toml, `../tools/spark/train.sh`), copy to models/chemie-hybrid-s{1234,2345,3456}.*, run `tools/bench.py pc` on the chemistry suite for each, commit the results; record 006 SC-001–SC-006 in specs/006-hybrid-chemielehrer/measurements.md.
+- [ ] T043 [US5] 🖥️ training/configs/chemie-009.toml (dims as `chemie-hybrid`, `questions = true`); train seeds 1234, 2345, 3456 on the Spark; train the three classifiers on CPU; run `tools/bench.py pc` for A and B per seed (6 results under bench/results/).
+- [ ] T044 [US5] Comparison: `tools/bench.py report` → bench/results/009.md/.html against `chemie-nodemcu` and `chemie-hybrid`; apply the FR-012 rule and evaluate every competency question of every chemistry view with the chosen design (SC-005, second part: ≥ 1 correct per view); record the chosen design, the reason and SC-001–SC-005, SC-010 in measurements.md (`data-model.md` Comparison record.choice); copy the chosen seed's files to models/chemie-009.utny (and models/chemie-009.utqc if B), with models/chemie-009_qcases.tsv.
 
 **Checkpoint**: design chosen; chemistry model, image and (if B) classifier committed with cases.
 
@@ -163,10 +164,9 @@ generator and console path A. Every story builds on them.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T044 [P] tools/device_questions.py (contracts/cli.md) on top of tools/devlib.py: runs a question case file on the board through `/verstehen` and normal answers, compares printed answers, reports lexicon time and total time per question.
 - [ ] T045 🔌 Board run of the chosen design: firmware, model, image, classifier (if B); boot lines; `device_questions.py` with models/chemie-009_qcases.tsv (all identical, SC-009); lexicon ≤ 20 ms; `tools/bench.py board` on the chemistry suite (T1 ≤ 2 s, T2 ≥ 5 chars/s, SC-007); budgets with `budget_report.py --qc` (SC-008); record in measurements.md.
 - [ ] T046 🔌 Demo bench/demo/009.tsv (FR-019: 10–15 items, ≥ 2 typo/inflection, ≥ 2 reverse/list, 1 synonym, 1 unknown object, 1 off-topic) next to `chemie-nodemcu` with tools/bench_demo.py; commit bench/results/demo_009.md.
-- [ ] T047 [P] CI: question cases of committed models in the runtime-host job, competency check through the lexicon (T028), classifier budget (T038) in .github/workflows/ci.yml; Makefile target `questions` (build topics, cases).
+- [ ] T047 [P] CI: question cases of committed models in the runtime-host job, competency check through the lexicon (T029), classifier budget (T039) in .github/workflows/ci.yml; Makefile target `questions` (build topics, cases).
 - [ ] T048 [P] Docs: specs/ROADMAP.md (step 4 status, KPIs F8/F9, decision A/B), README.md, training/README.md, training/SPARK.md (chemie-009 runs), DATA_LICENSES.md (synonym sources), topics/README.md (questions.toml, synonyms.tsv).
 - [ ] T049 Final check: `make budget BOARD=nodemcu`, full CTest suite (incl. checked builds), pytest, ruff; CI green; walk through quickstart.md; tick specs/009-fragen-verstehen/checklists/requirements.md and the spec's success criteria in measurements.md.
 
@@ -177,13 +177,13 @@ generator and console path A. Every story builds on them.
 ### Phase dependencies
 
 - **Setup (T001–T006)**: T001–T003 [P]; T004 needs T001–T003 and blocks every task that generates training data (T014 onward may be written, but not run on real data, before T004). T005 and T006 are [P].
-- **Foundational (T007–T019)**: T007 → T009 → T010 → T012; T008 alongside T009; T011 after T009; T013 independent of T007–T012; T014 needs T010 and T013; T015 needs T014; T016 needs T011, T012, T013; T017 needs T015 and T016; T018 needs T007 and T009; T019 needs T017 and T018.
-- **US1 (T020–T025)**: after Foundational. T020 → T021 → T022; T023 needs T020; T024 needs T020, T021 and T004; T025 needs T022.
-- **US2 (T026–T028)**: after Foundational; T027 builds on T020 (normalisation); T028 needs T026 and T027.
-- **US3 (T029–T031)**: after Foundational; T030 needs T029; T031 alongside T029.
-- **US4 (T032–T034)**: needs US1–US3 (its commit must come after every code change it relies on, SC-006); T033 needs T032; T034 needs T033 and T044.
-- **US5 (T035–T043)**: T035 → T036 → T037; T038 and T039 [P] after T036; T040 needs T035 and T033; T041 can run on the Spark at any time (needs only spec 006 code); T042 needs US1–US3 and T004; T043 needs T039, T041 and T042.
-- **Polish (T044–T049)**: T044 [P] after T016; T045 needs T043 and T044; T046 needs T045; T047 needs T028, T038; T048 after T043; T049 last.
+- **Foundational (T007–T020)**: T007 → T009 → T010 → T012; T008 alongside T009; T011 after T009; T013 independent of T007–T012; T014 needs T010 and T013; T015 needs T014; T016 needs T011, T012, T013; T017 needs T015 and T016; T018 needs T007 and T009; T019 needs T017 and T018; T020 [P] after T016.
+- **US1 (T021–T026)**: after Foundational. T021 → T022 → T023; T024 needs T021; T025 needs T021, T022 and T004; T026 needs T023.
+- **US2 (T027–T029)**: after Foundational; T028 builds on T021 (normalisation); T029 needs T027 and T028.
+- **US3 (T030–T032)**: after Foundational; T031 needs T030; T032 alongside T030.
+- **US4 (T033–T035)**: needs US1–US3 (its commit must come after every code change it relies on, SC-006); T034 needs T033; T035 needs T034 and T020.
+- **US5 (T036–T044)**: T036 → T037 → T038; T039 and T040 [P] after T037; T041 needs T036 and T034; T042 can run on the Spark at any time (needs only spec 006 code); T043 needs US1–US3 and T004; T044 needs T040, T042 and T043.
+- **Polish (T045–T049)**: T045 needs T044 and T020; T046 needs T045; T047 needs T029, T039; T048 after T044; T049 last.
 
 ### User story dependencies
 
@@ -191,17 +191,17 @@ generator and console path A. Every story builds on them.
 - **US2** adds views and value matching; independent of US1 except the shared normalisation.
 - **US3** needs a v3 model path (Foundational) but no other story.
 - **US4** reuses everything; its data commit comes last to prove "no code change".
-- **US5** needs US1–US3 for meaningful numbers; its predecessor run (T041) can start now.
+- **US5** needs US1–US3 for meaningful numbers; its predecessor run (T042) can start now.
 
 ## Parallel Examples
 
 ```text
 Setup:        T001 | T002 | T003 | T005 | T006, then T004
-Foundational: (T007→T009→T010→T012) | T013 | T008; T011 after T009
-US1:          T020→T021→T022, with T023 after T020
-US2/US3:      T026 (user review) | T029→T030 | T031
-US5:          T038 | T039 after T036; T041 on the Spark any time
-Polish:       T044 | T047 | T048
+Foundational: (T007→T009→T010→T012) | T013 | T008; T011 after T009; T020 after T016
+US1:          T021→T022→T023, with T024 after T021
+US2/US3:      T027 (user review) | T030→T031 | T032
+US5:          T039 | T040 after T037; T042 on the Spark any time
+Polish:       T047 | T048
 ```
 
 ## Implementation Strategy
@@ -224,6 +224,6 @@ Polish:       T044 | T047 | T048
 
 ### Notes
 
-- Spark runs (T041, T042) and board runs (T034, T045, T046) are done by or with the user.
-- T041 (`chemie-hybrid` three seeds) is spec 006 T044 with two more seeds; it can start immediately.
-- Commit after each task or logical group; the chess data (T032) is its own commit.
+- Spark runs (T042, T043) and board runs (T035, T045, T046) are done by or with the user.
+- T042 (`chemie-hybrid` three seeds) is spec 006 T020 with two more seeds; it can start immediately.
+- Commit after each task or logical group; the chess data (T033) is its own commit.

@@ -24,16 +24,18 @@ Input: the marked line as text (lexicon.md §3), markers written as `<n0>`, `<k1
 
 ## Math
 
-Integer up to the last step:
+Integer only (Constitution II; no float on the board):
 
 ```text
 acc[d]   = Σ_features E[bucket][d]                          (int32, E int8)
-hq[d]    = round_half_away(acc[d] * 64 / n_features)        (int32 → clamp to int16)
-z[c]     = Σ_d W[c][d] * hq[d]                              (int32)
-logit[c] = z[c] * (e_scale * w_scale / 64) + bias[c]        (float, one multiply-add per class)
+hq[d]    = round_half_away(acc[d] * 64 / n_features)        (integer division, clamp to int16)
+logit[c] = Σ_d W[c][d] * hq[d] + bias[c]                    (int32; bias already in these units)
 ```
 
-`class = argmax(logit)` (lowest index on ties); `margin = logit[top1] − logit[top2]`. With no
+`round_half_away(a / n)` = `(2·a + sign(a)·n) / (2·n)` in integer arithmetic (C truncating
+division). `class = argmax(logit)` (lowest index on ties); `margin = logit[top1] − logit[top2]`
+(int32). The export computes `bias[c] = round(b_float[c] · 64 / (e_scale · w_scale))` and the
+threshold in the same units. With no
 features (empty line) the class is `text`.
 
 ## File layout (little-endian)
@@ -49,15 +51,15 @@ features (empty line) the class is `text`.
 | 30 | u16 | dim (≤ 64) |
 | 32 | u16 | n_classes (≤ 64) |
 | 34 | u16 | reserved 0 |
-| 36 | f32 | e_scale |
-| 40 | f32 | w_scale |
-| 44 | f32 | threshold (margin) |
+| 36 | f32 | e_scale (training and display only; never used by the board) |
+| 40 | f32 | w_scale (training and display only) |
+| 44 | i32 | threshold (margin, int32 logit units) |
 | 48 | u32 | payload_size |
 | 52 | u32 | payload_crc (CRC-32 of bytes 64 … end) |
 | 56 | u32 | data_sha (training data, display) |
 | 60 | u32 | header_crc (bytes 0–59) |
 | 64 | u8[n_classes] | class → view letter; `0` = `text` (exactly one) — padded to 4 |
-| … | f32[n_classes] | bias |
+| … | i32[n_classes] | bias (int32 logit units) |
 | … | i8[n_classes][dim] | W, padded to 4 |
 | … | i8[n_buckets][dim] | E |
 

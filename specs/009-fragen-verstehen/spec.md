@@ -163,7 +163,7 @@ files; the chess question set (FR-017) passes on the PC and on the board.
 
 1. **Given** the chess topic with question forms, **When** the developer runs the build and training
    command on a CPU, **Then** it finishes without code changes and reports coverage per view.
-2. **Given** the board with the chess knowledge image and the chess question component, **When** the
+2. **Given** the board with the chess knowledge image and the chess question-understanding component, **When** the
    student asks "Wie viel ist ein Pferd wert?", **Then** the answer states the knight's value.
 3. **Given** the board with chess, **When** the student asks "Welche Figuren sind drei Bauern wert?",
    **Then** the answer lists bishop and knight.
@@ -220,7 +220,7 @@ both designs, each with three seeds and the noise thresholds of spec 007.
 - **No knowledge image, or an image for another topic**: as in 008, fact questions print the
   missing or wrong-topic text; greetings and refusals keep working.
 - **A model trained for chess running with the chemistry image** (or the other way round): the
-  topic check of 008 (`WRONG_TOPIC`) applies to the new question component as well.
+  topic check of 008 (`WRONG_TOPIC`) applies to the new question-understanding component as well.
 
 ## Requirements *(mandatory)*
 
@@ -229,7 +229,8 @@ both designs, each with three seeds and the noise thresholds of spec 007.
 **Query language**
 
 - **FR-001**: Every view of a topic's knowledge image MUST get a short query code (one or two
-  characters), assigned at build time from the topic data. The 26 legacy letters of the chemistry
+  characters; this step uses one letter, so a topic has at most 52 views), assigned at build time
+  from the topic data. The 26 legacy letters of the chemistry
   topic MUST keep their meaning so that the 006 model `chemie-hybrid` keeps working unchanged.
 - **FR-002**: The output of question understanding MUST be a query of the form view code plus
   key, or one of the non-fact outcomes (model text, unknown). A query MUST be answered only from
@@ -293,9 +294,9 @@ both designs, each with three seeds and the noise thresholds of spec 007.
   no punctuation; KPI **F8** = share answered correctly) and a **reverse-and-list set** of at least
   60 questions over the reverse views and the rule result (KPI **F9** = share answered correctly).
   The existing sets MUST stay unchanged, so F1–F7 remain comparable with the baseline.
-- **FR-017**: The chess topic MUST get a frozen question set of at least 40 questions written
-  independently of its question forms, covering every chess view, with at least 10 typo or
-  inflection cases and 5 off-topic questions.
+- **FR-017**: The chess topic MUST get a frozen question set written independently of its question
+  forms: at least 40 fact questions covering every chess view, at least 10 of them typo or
+  inflection cases kept as a separate robustness set, plus at least 5 off-topic questions.
 - **FR-018**: The benchmark (spec 007) MUST measure the chosen design against the baseline
   `chemie-nodemcu` and the predecessor `chemie-hybrid` (spec 006), with all KPIs, and store the
   results under `bench/results/`.
@@ -355,12 +356,12 @@ and the predecessor run is added as soon as it exists.
   question correctly when typed.
 - **SC-006**: Chess, without a code change: the chess change set touches only topic data and
   generated model files; the chess question set is answered at least **85 %** correctly on the PC
-  and identically on the board; training the chess component on a CPU takes under **30 minutes**.
+  and identically on the board; training the chess question-understanding component on a CPU takes under **30 minutes**.
 - **SC-007**: Speed on the board: first character within **2 s** and at least **5 characters/s**
   (Constitution); T1 not worse than the predecessor beyond its noise threshold (5 %); lexicon
   lookup at most **20 ms** per question.
-- **SC-008**: Budgets hold with at least 10 % headroom: RAM arena ≤ 35 KB including the question
-  component, at most 1 KB extra static RAM; model and firmware inside the 1 MB mapped window;
+- **SC-008**: Budgets hold with at least 10 % headroom: RAM arena ≤ 35 KB including the
+  question-understanding component, at most 1 KB extra static RAM; model and firmware inside the 1 MB mapped window;
   knowledge image plus lexicon ≤ 58,982 B in the 64 KB knowledge area; a separate question
   classifier (design B) ≤ 58,982 B in its own 64 KB flash area (changed with the plan, research R9).
 - **SC-009**: The board's answers, including "unknown" decisions, are identical to the PC reference

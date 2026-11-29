@@ -63,7 +63,9 @@ On Enter the console decides the path once (R10):
 
 ### Path A
 
-1. `ut_lex_mark` → token ids of the marked line; fed as `<bos> ids <sep>`.
+1. `ut_lex_mark` → token ids of the marked line; fed as `<bos> ids <sep>`. The lexicon reads the
+   whole typed line; the marked ids are cut to `ctx_len − UT_ANSWER_RESERVE − 2` tokens (the first
+   ones are kept), as the 006 console cuts the raw line.
 2. Generation as in 006. At the first answer token: if `<fn>` is the argmax, remember
    `m1 = top1 − top2`. At the code token: `m2 = top1 − top2`; `margin = min(m1, m2)`.
 3. If `margin < threshold` (meta `margin`): print the topic's unknown text, keep generating
@@ -90,7 +92,7 @@ Statistics: path B fact answers report `0 tok` and the time from Enter to the la
 | Command | Output |
 |---------|--------|
 | `/verstehen <Frage>` | `Lexikon: <n0>=Natrium (Na, genau) …` / `Zeile: wie viele elektronen hat <n0>` / `Entscheidung: Ansicht elektronen (e), Abstand 3,42, Schwelle 1,80` (or `Text`, `unsicher`) / `Antwort: …` (FR-022) |
-| `/info` | adds `Lexikon: OK, 512 Einträge` or `fehlt`, and `Klassifikator: OK (Design B), 45 Klassen, Schwelle 1,80` or `fehlt (Design A)` |
+| `/info` | adds `Lexikon: OK, 512 Einträge` or `fehlt`, and `Klassifikator: OK (Design B), 45 Klassen, Schwelle 412` or `fehlt (Design A)` |
 | `/wissen` | unchanged (008) |
 
 `/verstehen` is not part of the normal answer and not part of parity of printed answers; it is part

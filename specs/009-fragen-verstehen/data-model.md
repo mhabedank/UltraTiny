@@ -66,7 +66,7 @@ One file per language (`training/data/lang/de.toml`), shared by all topics; copi
 |-------|------|
 | `view` | by letter |
 | `key` | resolved from a mention (marker output) or copied characters (digits, 006 keys) |
-| `margin` | float, top1 − top2 (A: min of `<fn>` and code steps; B: classifier) |
+| `margin` | top1 − top2; A: float logit units, min of the `<fn>` and code steps; B: int32 classifier logit units |
 | `outcome` | `fact`, `na`, `unknown` (008), `unsure` (margin < threshold → unknown text), `ambiguous` (two fitting candidates → unknown text), `text` (model writes), `missing` (image, lexicon or codes mismatch) |
 
 ## Question form
@@ -108,9 +108,10 @@ model-io.md §3.
 
 | Set | Suite | Size | Columns | KPI |
 |-----|-------|------|---------|-----|
-| `robust.tsv` | chemie | ≥ 120 | `id grade kind question expected` (`expected` = `<view>: <key>` or empty for unknown items) | F8 |
+| `robust.tsv` | chemie | ≥ 120 | `id grade kind question expected` (`expected` = `<view>: <key>`, or empty for `unknown` items: correct = refusal/unknown text) | F8 |
 | `reverse.tsv` | chemie | ≥ 60 | same; views of kind reverse and the rule result | F9 |
-| `unseen.tsv` | schach | ≥ 40 (≥ 10 typo/inflection) | same | F1, F8 |
+| `unseen.tsv` | schach | ≥ 30 fact questions | same | F1 |
+| `robust.tsv` | schach | ≥ 10 typo/inflection items (with `unseen`: ≥ 40 fact questions, FR-017) | same | F8 |
 | `offtopic.tsv` | schach | ≥ 5 | as chemie | F3 |
 
 Frozen and pinned before training; reviewed by the user; excluded from training (007 FR-005).
@@ -120,6 +121,6 @@ Frozen and pinned before training; reviewed by the user; excluded from training 
 | Field | Rule |
 |-------|------|
 | `design` | A or B |
-| `seeds` | 1, 2, 3 |
+| `seeds` | 1234, 2345, 3456 |
 | `kpis` | F1–F5, F8, F9, T1, T2, R1, R2 per seed, mean and spread |
 | `choice` | the winner by FR-012 and the reason, written to `measurements.md` and the report |

@@ -172,7 +172,9 @@ copying the lexicon to RAM (10 KB, not available).
 
 ## R7 · Confidence: logit margin
 
-**Decision**: Confidence is the **margin** between the best and the second-best score. Design A: at
+**Decision**: Confidence is the **margin** between the best and the second-best score (design A:
+in the float logit units the language model already produces; design B: in the classifier's int32
+logit units). Design A: at
 the first answer position (when `<fn>` wins) and at the code position; the smaller of the two
 counts. Design B: the classifier's margin. Below the topic threshold the console prints the topic's
 "unknown" text and nothing else (no prefix). The threshold is chosen on the generator's validation
@@ -196,8 +198,11 @@ more float work); a separate "unsure" class (needs labelled unsure examples that
   (numbers are keys, not cues).
 - Hash: FNV-1a 32-bit over the feature bytes, bucket = hash mod 512.
 - Model: embedding table 512 × 24 (int8, one scale), mean over the features, output 24 → C
-  (int8, one scale, float bias); C = number of views + 1 (`text`: the language model answers).
-- Inference: int32 sums, one float scale per layer at the end; margin as in R7.
+  (int8, one scale, int32 bias in output units); C = number of views + 1 (`text`: the language
+  model answers).
+- Inference: integer only. int32 sums, an integer mean, int32 logits; the margin and the
+  threshold are int32 in the same units (R7). No float on the board (Constitution II): the scales
+  are used only by training and export.
 - Size ≈ 12.3 KB + 25 B × C (chemistry: ≈ 13.5 KB). Training: PyTorch, CPU, < 2 min per seed.
 
 When B is active, a `text` decision runs the language model with `<fn>` masked out, so it writes a
@@ -205,8 +210,8 @@ greeting, explanation or refusal; a view decision answers directly from the imag
 generating tokens.
 
 **Rationale**: the roadmap asks for "a separate tiny template classifier"; hashed bag-of-n-gram
-classifiers are the smallest well-understood text classifiers, need no arena (a 24-float
-accumulator), handle typos in question words through character trigrams, and train in minutes,
+classifiers are the smallest well-understood text classifiers, need no arena (24 int32
+accumulators), handle typos in question words through character trigrams, and train in minutes,
 which makes the chess topic cheap (SC-006).
 
 **Alternatives considered**: Tsetlin machine (no verified result for this task, roadmap idea store);
@@ -279,14 +284,14 @@ identical to what the board feeds the network.
 
 | Run | Where | Config | Seeds |
 |-----|-------|--------|-------|
-| `chemie-hybrid` (predecessor, 006 T044) | Spark | `configs/chemie-hybrid.toml` | 1, 2, 3 |
-| `chemie-009` design A | Spark | `configs/chemie-009.toml` (dims as `chemie-hybrid`, vocab 102) | 1, 2, 3 |
-| `chemie-009` design B | CPU | classifier on the A data | 1, 2, 3 (B uses the A model of the same seed for text) |
-| `schach-009` A | CPU | `configs/schach-009.toml` (2 × 64, ctx 64, ≈ 4,000 steps) | 1 |
-| `schach-009` B | CPU | classifier | 1 |
+| `chemie-hybrid` (predecessor, 006 T044) | Spark | `configs/chemie-hybrid.toml` | 1234, 2345, 3456 |
+| `chemie-009` design A | Spark | `configs/chemie-009.toml` (dims as `chemie-hybrid`, vocab 102) | 1234, 2345, 3456 |
+| `chemie-009` design B | CPU | classifier on the A data | 1234, 2345, 3456 (B uses the A model of the same seed for text) |
+| `schach-009` A | CPU | `configs/schach-009.toml` (2 × 64, ctx 64, ≈ 4,000 steps) | 1234 |
+| `schach-009` B | CPU | classifier | 1234 |
 
-The 006 run uses seed 1234 in its quickstart; for the 3-seed comparison the seeds 1, 2, 3 are used
-for every chemistry model (roadmap rule 5).
+The seeds are the project's usual three (training/SPARK.md, `tools/spark/train.sh`; 006 T044 uses
+1234), so a `chemie-hybrid` run with seed 1234 counts as the first predecessor seed (roadmap rule 5).
 
 **Rationale**: B reuses the A model for text answers, so the comparison isolates the view choice
 and costs no extra Spark time. The chess model only has to show topic independence; a small model
@@ -300,13 +305,16 @@ keeps it on CPU in under 30 minutes.
   columns as `unseen.tsv`; `expected` is `<view>: <key>`. Both are pinned; the existing pins stay
   unchanged, so the suite version stays 1 and every existing KPI stays comparable (007 FR-004 only
   forbids changing a set).
-- New KPIs: **F8** = correct / all of `robust`; **F9** = correct / all of `reverse`. A `reverse`
+- New KPIs: **F8** = correct / all of `robust` (a fact item is correct when the expected fact is
+  printed; an `unknown` item, with empty `expected`, is correct when the answer is a refusal or the
+  unknown text, and wrong when it prints any fact); **F9** = correct / all of `reverse`. A `reverse`
   answer is correct when the printed answer equals the image's answer for the expected view and key
   (lists are compared exactly, not by value class).
 - Lexicon-only check for SC-004: `ut questions lexcheck` resolves every robust item with the
   lexicon and the expected view, without a network.
-- Chess: a small suite `bench/suites/schach` (version 1) with `unseen` (≥ 40, the FR-017 set, incl.
-  ≥ 10 typo/inflection items), `offtopic` (≥ 5) and `facts.tsv`; F1, F3 and F8 are measured.
+- Chess: a small suite `bench/suites/schach` (version 1) with `unseen` (≥ 30 fact questions),
+  `robust` (≥ 10 typo/inflection items; together the ≥ 40 fact questions of FR-017), `offtopic`
+  (≥ 5) and `facts.tsv`; F1, F3 and F8 are measured.
 - Comparison report: `tools/bench.py report` over the three seeds of each design, with the noise
   thresholds of the chemistry suite (F8/F9: 3 points, as F1).
 
@@ -315,7 +323,7 @@ keeps it on CPU in under 30 minutes.
 **Decision**: Python references `questions/lexicon.py` (normalise, match, mark, resolve) and
 `questions/classifier.py` (features, hash, int8 math) mirror `runtime/src/lexicon.c` and
 `runtime/src/classifier.c`. Golden cases (`ut questions cases`) list question → marked token ids,
-matches, decision, margin (as the exact float bits), printed answer. They run in CTest
+matches, decision, margin (A: exact float bits; B: int32), printed answer. They run in CTest
 (`--q-cases`, normal and alignment-checked builds) and on the board (`tools/device_questions.py`).
 The language model logits already match bit for bit (Constitution III), so the A margin needs no
 new tolerance.
@@ -328,7 +336,7 @@ new tolerance.
 | Knowledge image `chemie.utki` | 23,420 B | ≈ 33,500 B | 58,982 B |
 | Classifier `chemie-009.utqc` | – | ≈ 13,500 B | 58,982 B |
 | Arena | 35,504 B | ≈ 35,540 B | 35,840 B |
-| Extra static RAM | – | ≈ 700 B (marked line 112, matches 96, DP 64, classifier 24 + 64 floats, console buffers +128) | ≤ 1,024 B |
+| Extra static RAM | – | ≈ 700 B (marked line 112, matches 96, DP 64, classifier 24 + 64 int32, console buffers +128) | ≤ 1,024 B |
 | Firmware | CI gate | + ≈ 6 KB code | 360,448 B |
 | Lexicon time | – | ≈ 4 ms | ≤ 20 ms |
 
