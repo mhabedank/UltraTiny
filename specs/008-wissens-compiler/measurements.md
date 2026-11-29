@@ -103,12 +103,44 @@ Examples (exact answers, competency questions):
 changes on `propose`; `accept` copies only `yes` rows with an allowed non-`llm:` source. The Spark
 round (T041 🖥️) is open.
 
-## On the board (🔌 T025)
+## On the board (🔌 T025, T033)
+
+NodeMCU v2, firmware from `main` (merge of PR #15), `models/chemie.utki` flashed to 0x100000, model
+`nodemcu.utny` (no topic meta), 2026-11-28:
+
+`uv run python ../tools/device_knowledge.py --port /dev/cu.usbserial-0001 --cases ../models/chemie_cases.tsv`
 
 | Item | Target | Measured |
 |------|--------|----------|
-| Boot line / `/info` | `Wissen: OK v1, Thema chemie …` | |
-| `device_knowledge.py` cases | all identical | |
-| Lookup time, max | ≤ 50 ms (SC-005) | |
-| Firmware size | ≤ 360,448 B | (CI `firmware-nodemcu`) |
-| Free heap after boot | > 0, stable | |
+| Boot line / `/info` | `Wissen: OK v1, Thema chemie …` | `Wissen: OK v1, Thema chemie (Schema 1), 3145 Fakten, data 72b33b50, Thema nicht geprüft` |
+| `device_knowledge.py` cases (incl. 19 shortened lists) | all identical | **487 of 487 identical** (SC-001, FR-014) |
+| Lookup and rendering time | ≤ 50 ms (SC-005) | median **1.40 ms**, max **12.89 ms** |
+| Firmware size, static RAM | ≤ 360,448 B, ≤ 1 KB growth | CI `firmware-nodemcu` budget gate green (PR #16) |
+
+### Erased area (🔌 T047, FR-013)
+
+`esptool --port /dev/cu.usbserial-0001 erase-region 0x100000 0x10000`, reset, same firmware and
+model, 2026-11-29:
+
+| Check | Result |
+|-------|--------|
+| Boot line | `Wissen: fehlt (make nodemcu-flash-facts)` |
+| `/wissen` | `Wissen: fehlt` |
+| `Hi` (model text) | `Hallo! Stell mir eine Frage.` |
+| Fact question via `<fn>` | not possible on the board with `nodemcu.utny` (UTNY v1, no `<fn>`); the missing text for `<fn>` answers and `/wissen <view> <key>` is covered by the host tests (`test_console_logic`, `test_knowledge`) |
+
+### Chess image (🔌 T038, part 1)
+
+`make nodemcu-flash-facts FACTS=models/schach.utki`, same firmware and model, 2026-11-29:
+
+`uv run python ../tools/device_knowledge.py --port /dev/cu.usbserial-0001 --cases ../models/schach_cases.tsv`
+
+| Item | Target | Measured |
+|------|--------|----------|
+| Boot line / `/info` | `Wissen: OK v1, Thema schach …` | `Wissen: OK v1, Thema schach (Schema 1), 69 Fakten, data 209cd956, Thema nicht geprüft` |
+| `device_knowledge.py` cases | all identical | **92 of 92 identical** (SC-004, same firmware as chemistry) |
+| Lookup and rendering time | ≤ 50 ms (SC-005) | median **0.87 ms**, max **2.41 ms** |
+
+Still open on the board: the wrong-topic check of T038 (needs a model whose meta names a topic, i.e.
+`chemie-hybrid`; covered on the host by `test_console_logic`), demo next to `chemie-nodemcu` and 006
+golden parity with `chemie-hybrid` (T046).
