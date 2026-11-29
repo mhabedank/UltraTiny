@@ -154,6 +154,10 @@ class Topic:
     objects: list[Obj]
     facts: list[Fact]
     source_files: list[Path]
+    # question side (specs/009 contracts/topic-questions.md); empty when the topic has none
+    language: str = ""
+    questions_file: Path | None = None
+    synonym_files: list[Path] = field(default_factory=list)
 
     @property
     def data_sha(self) -> bytes:
@@ -587,6 +591,20 @@ def load_topic(
         raise TopicError(errors)
 
     source_files = [tf, sf, *object_files, *fact_files]
+    questions_file = None
+    synonym_files: list[Path] = []
+    language = str(traw.get("language", ""))
+    if "questions" in traw:
+        questions_file = root / str(traw["questions"])
+        synonym_files = [root / str(p) for p in traw.get("synonyms", [])]
+        for p in (questions_file, *synonym_files):
+            if not p.is_file():
+                errors.append(f"{tf}: question file {p.name!r} not found")
+        if not re.fullmatch(r"[a-z]{2}", language):
+            errors.append(f"{tf}: 'language' (e.g. \"de\") is required with 'questions'")
+        if errors:
+            raise TopicError(errors)
+        source_files += [questions_file, *synonym_files]
     return Topic(
         root=root,
         id=tid,
@@ -603,4 +621,7 @@ def load_topic(
         objects=objects,
         facts=facts,
         source_files=source_files,
+        language=language,
+        questions_file=questions_file,
+        synonym_files=synonym_files,
     )

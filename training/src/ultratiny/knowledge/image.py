@@ -1,4 +1,4 @@
-"""UTKI v1 reader: the Python reference of runtime/src/knowledge.c (constitution III).
+"""UTKI v1/v2 reader: the Python reference of runtime/src/knowledge.c (constitution III).
 
 Layout: specs/008-wissens-compiler/contracts/image-format.md. Lookup, rendering, lists and the
 console mirror: contracts/query.md. Both readers MUST render identical bytes.
@@ -15,6 +15,7 @@ from ..alphabet import EOS, FN, Alphabet
 
 MAGIC = b"UTKI"
 VERSION = 1
+VERSIONS = (1, 2)  # v2: letters for all views, codes CRC, lexicon (specs/009)
 HEADER_SIZE = 80
 AREA_SIZE = 0x10000
 MAX_SIZE = int(AREA_SIZE * 0.9)  # 58,982 B (UT_FACTS_MAX)
@@ -100,9 +101,9 @@ class Image:
             psize,
             self.data_sha,
             pcrc,
-            _r,
+            reserved,
         ) = h
-        if ver != VERSION or hsize != HEADER_SIZE:
+        if ver not in VERSIONS or hsize != HEADER_SIZE:
             return "CORRUPT"
         if zlib.crc32(d[:76]) & 0xFFFFFFFF != struct.unpack("<I", d[76:80])[0]:
             return "CORRUPT"
@@ -124,6 +125,18 @@ class Image:
         for off, size in secs:
             if off < HEADER_SIZE or off % 4 or off + size > end:
                 return "CORRUPT"
+        self.version = ver
+        self.off_lexicon, self.n_lexicon, self.off_lang, self.codes_crc = NONE16, 0, NONE16, 0
+        if ver == 2:
+            self.off_lexicon, self.n_lexicon, self.off_lang, self.codes_crc, _ = struct.unpack(
+                "<HHHIH", reserved
+            )
+            if self.off_lexicon != NONE16:
+                secs.append((self.off_lexicon, 8 * self.n_lexicon))
+                secs.append((self.off_lang, 4))
+                for off, size in secs[-2:]:
+                    if off < HEADER_SIZE or off % 4 or off + size > end:
+                        return "CORRUPT"
         if zlib.crc32(d[HEADER_SIZE:end]) & 0xFFFFFFFF != pcrc:
             return "CORRUPT"
         self.topic = topic.rstrip(b"\0").decode("utf-8", "replace")

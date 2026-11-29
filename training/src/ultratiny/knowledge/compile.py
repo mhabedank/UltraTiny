@@ -1,4 +1,5 @@
-"""UTKI v1 writer (specs/008-wissens-compiler/contracts/image-format.md, research R5).
+"""UTKI writer (specs/008-wissens-compiler/contracts/image-format.md, research R5; version 2 with
+view letters, codes CRC, lexicon and language sections: specs/009 contracts/lexicon.md §5).
 
 `build(topic)` validates rules and reverse directions, lays out the image (16-bit offsets, objects
 grouped by class, relation-local value IDs, 1/2-byte columns, posting lists, views with slot bytes),
@@ -20,7 +21,9 @@ from .rules import apply_rules, check_reverse
 from .topic import RENDER_MAX, Fact, Topic, TopicError, View, load_topic
 
 MAGIC = b"UTKI"
-VERSION = 1
+VERSION = 1  # topics without a question side
+VERSION_Q = 2  # topics with questions.toml (specs/009)
+LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 HEADER_SIZE = 80
 NONE16 = 0xFFFF
 AREA_SIZE = 0x10000
@@ -138,10 +141,38 @@ def _block(lists: list[list[int]], width: int) -> bytearray:
     return b
 
 
+def assign_letters(topic: Topic) -> dict[str, str]:
+    """data-model.md (specs/009) Query code.letter: the topic's letter, else the first unused
+    letter a…z A…Z in schema order; at most 52 views."""
+    used = {v.letter for v in topic.views.values() if v.letter}
+    free = [c for c in LETTERS if c not in used]
+    out = {}
+    for v in topic.views.values():
+        if v.letter:
+            out[v.name] = v.letter
+        elif free:
+            out[v.name] = free.pop(0)
+        else:
+            raise TopicError([f"{topic.root / 'schema.toml'}: more than 52 views, no letter left"])
+    return out
+
+
+def codes_crc(names_letters: list[tuple[str, str]]) -> int:
+    """CRC-32 over name\0letter of all views in schema order (specs/009 research R3)."""
+    b = b"".join(n.encode() + b"\0" + c.encode() for n, c in names_letters)
+    return zlib.crc32(b) & 0xFFFFFFFF
+
+
 def write_image(
-    topic: Topic, facts: list[Fact], lay: Layout, n_answerable: int = 0
+    topic: Topic, facts: list[Fact], lay: Layout, n_answerable: int = 0, qd=None
 ) -> tuple[bytes, dict]:
     strings = Strings()
+    letters = (
+        assign_letters(topic)
+        if qd is not None
+        else {v.name: v.letter for v in topic.views.values()}
+    )
+    rel_vids: dict[str, dict[str, int]] = {}
     objs = {o.key: o for o in topic.objects}
     rel_names = list(topic.relations)
     rel_index = {r: i for i, r in enumerate(rel_names)}
@@ -182,6 +213,7 @@ def write_image(
         if len(vals) > 65534:
             raise TopicError([f"relation {name}: more than 65534 values"])
         vid = {v: i for i, v in enumerate(vals)}
+        rel_vids[name] = vid
         wv = 1 if len(vals) <= 254 else 2
         ws = 1 if n_subj <= 255 else 2
         flags = (F_VAL2 if wv == 2 else 0) | (F_SUBJ2 if ws == 2 else 0)
@@ -229,7 +261,7 @@ def write_image(
             (
                 strings.add(v.name.encode()),
                 KIND_CODE[v.kind],
-                ord(v.letter) if v.letter else 0,
+                ord(letters[v.name]) if letters[v.name] else 0,
                 rel_index[v.relation] if v.relation else 0xFF,
                 sum(1 << lay.class_index[c] for c in v.classes),
                 strings.add(encode_template(v.template, rel_index)),
@@ -277,6 +309,22 @@ def write_image(
         rel_entries += struct.pack(
             "<HBBBBHHHHH", name_s, tcode, flags, sci, target, n_vals, o_vals, o_fwd, o_rev, 0
         )
+    reserved = b"\0" * 12
+    version = VERSION
+    if qd is not None:
+        from ..questions.lexicon import build_entries, pack_entries, pack_lang
+
+        entries = build_entries(topic, qd, lay, rel_vids)
+        lex_b = pack_entries(entries, strings)
+        o_lex = off + len(data_b)
+        data_b += lex_b
+        o_lang = off + len(data_b)
+        lang_b = pack_lang(qd, strings)
+        data_b += lang_b
+        sizes["lexicon"] = len(lex_b) + len(lang_b)
+        crc = codes_crc([(v.name, letters[v.name]) for v in topic.views.values()])
+        reserved = struct.pack("<HHHIH", o_lex, len(entries), o_lang, crc, 0)
+        version = VERSION_Q
     off += len(data_b)
     off_strings = off
     strings_b = bytearray(strings.data)
@@ -295,7 +343,7 @@ def write_image(
     hdr = struct.pack(
         HDR,
         MAGIC,
-        VERSION,
+        version,
         HEADER_SIZE,
         topic.id.encode().ljust(16, b"\0"),
         topic.schema_version,
@@ -315,7 +363,7 @@ def write_image(
         len(payload),
         data_sha,
         zlib.crc32(payload) & 0xFFFFFFFF,
-        b"\0" * 12,
+        reserved,
     )
     image = hdr + struct.pack("<I", zlib.crc32(hdr) & 0xFFFFFFFF) + payload
     section = {
@@ -331,6 +379,8 @@ def write_image(
         "lists": sizes["lists"],
         "strings": len(strings_b),
     }
+    if "lexicon" in sizes:
+        section["lexicon"] = sizes["lexicon"]
     return image, section
 
 
@@ -371,12 +421,14 @@ def check_questions(topic: Topic, img) -> list[str]:
 
 def build(topic: Topic, check: bool = True) -> tuple[bytes, dict]:
     """Compile a validated topic into UTKI bytes and the build report."""
+    from ..questions.forms import load_questions
     from .image import Image
 
     facts, per_rule = apply_rules(topic)
     check_reverse(topic, facts)
+    qd = load_questions(topic, derived=facts[len(topic.facts) :])
     lay = layout(topic, facts)
-    image, section = write_image(topic, facts, lay)
+    image, section = write_image(topic, facts, lay, qd=qd)
     img = Image(image)
     if not img.ok:
         raise TopicError([f"internal: written image does not validate ({img.status})"])
@@ -384,7 +436,7 @@ def build(topic: Topic, check: bool = True) -> tuple[bytes, dict]:
     if errors:
         raise TopicError(errors[:20])
     f7 = img.count_answerable()
-    image, section = write_image(topic, facts, lay, f7)
+    image, section = write_image(topic, facts, lay, f7, qd=qd)
     if len(image) > topic.budget_bytes:
         raise TopicError(
             [
