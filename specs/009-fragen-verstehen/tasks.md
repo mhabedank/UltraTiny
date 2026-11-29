@@ -107,8 +107,8 @@ generator and console path A. Every story builds on them.
 **Independent Test**: every view's competency question resolves through the lexicon to its key; reverse.tsv through `lexcheck`; with a trained model, F9 on reverse.tsv.
 
 - [ ] T027 [US2] 👤 Forms for the 17 reverse views and the `hauptgruppe` view in topics/chemie/questions.toml (≥ 10 forms in ≥ 4 families each, `{v}` slot; `data-model.md` Question form.text, Question form.family); a large language model may propose forms, the user reviews them; `ut knowledge build` must accept the topic (every view has forms).
-- [ ] T028 [US2] Value entries for every relation with a reverse view (enum, text and ref values, number values stay literal) and value-marker resolution by the view's relation in training/src/ultratiny/questions/lexicon.py and runtime/src/lexicon.c (contracts/lexicon.md §2, §4); value surface forms (inflected, number words) in training/src/ultratiny/questions/datagen.py; lexicon cases for reverse.tsv.
-- [ ] T029 [US2] Competency check through the lexicon: `ut knowledge check` additionally marks every competency question and resolves it with its view; it must yield the competency key (fails the build otherwise). Run for chemistry and the mini topic; add to the CI knowledge step in .github/workflows/ci.yml.
+- [X] T028 [US2] Value entries for every relation with a reverse view (enum, text and ref values, number values stay literal) and value-marker resolution by the view's relation in training/src/ultratiny/questions/lexicon.py and runtime/src/lexicon.c (contracts/lexicon.md §2, §4); value surface forms (inflected, number words) in training/src/ultratiny/questions/datagen.py; lexicon cases for reverse.tsv.
+- [X] T029 [US2] Competency check through the lexicon: `ut knowledge check` additionally marks every competency question and resolves it with its view; it must yield the competency key (fails the build otherwise). Run for chemistry and the mini topic; add to the CI knowledge step in .github/workflows/ci.yml.
 
 **Checkpoint**: training data covers all views; reverse questions resolve to the right value keys.
 

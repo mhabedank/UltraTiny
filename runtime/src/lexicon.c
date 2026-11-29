@@ -685,22 +685,21 @@ static int fits(ut_lex *lx, const ut_kb_view *v, const ut_lex_cand *c) {
 
 int ut_lex_resolve(ut_lex *lx, const ut_kb_view *v, const ut_lex_result *r, int marker, char *key,
                    int cap) {
-    const ut_lex_mention *m = NULL;
-    for (int i = 0; i < r->n; i++)
-        if (r->m[i].marker == marker) {
-            m = &r->m[i];
-            break;
-        }
-    if (m == NULL || m->n_cand == 0) return 0;
-    const ut_lex_cand *pick = NULL;
-    int nf = 0;
-    for (int i = 0; i < m->n_cand; i++)
-        if (fits(lx, v, &m->cand[i])) {
-            if (!pick) pick = &m->cand[i];
-            nf++;
-        }
-    if (nf > 1) return -1;
-    if (!pick) pick = &m->cand[0];
+    const ut_lex_cand *pick = NULL, *first = NULL;
+    for (int i = 0; i < r->n && !pick; i++) {
+        const ut_lex_mention *m = &r->m[i];
+        if (m->marker != marker || m->n_cand == 0) continue;
+        if (!first) first = &m->cand[0];
+        int nf = 0;
+        for (int c = 0; c < m->n_cand; c++)
+            if (fits(lx, v, &m->cand[c])) {
+                if (!pick) pick = &m->cand[c];
+                nf++;
+            }
+        if (nf > 1) return -1;
+    }
+    if (!first) return 0;
+    if (!pick) pick = first;
     int n = pick->kind == UT_LEX_VALUE ? ut_kb_value_key(lx->kb, pick->rel, pick->target, key, cap)
                                        : ut_kb_obj_key(lx->kb, pick->target, key, cap);
     return n > 0 ? n : -2;

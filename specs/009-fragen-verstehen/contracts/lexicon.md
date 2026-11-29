@@ -70,11 +70,12 @@ marker token, words separated by one space, then `<sep>`. Example:
 Given the chosen view and the marker the network output (or digits):
 
 - digits/key characters (006 style): used as the key unchanged;
-- a marker: the first mention with that marker; among its candidates, take those whose class is in
-  the view's class mask (forward, self, profile; target object) or whose relation is the view's
-  relation (reverse; target value). Exactly one → its key (object key, or the value's text as the
-  reverse key). None → the key of the first candidate (the image then answers "not applicable" or
-  "unknown" as in 008). Two or more → outcome `unknown`.
+- a marker: the mentions with that marker, in order; a candidate fits when its class is in the
+  view's class mask (forward, self, profile; target object) or its relation is the view's relation
+  (reverse; target value). The first mention with exactly one fitting candidate gives its key
+  (object key, or the value's text as the reverse key); a mention with two or more → outcome
+  `unknown`. No fitting candidate in any mention → the first candidate of the first mention (the
+  image then answers "not applicable" or "unknown" as in 008).
 
 ## 5. UTKI v2
 

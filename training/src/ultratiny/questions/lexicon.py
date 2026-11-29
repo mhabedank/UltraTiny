@@ -448,16 +448,19 @@ class Lexicon:
     # ---- resolution
 
     def resolve(self, view: ViewEntry, marker: int, mentions: list[Mention]):
-        """Key for a view from the first mention with this marker (contracts/lexicon.md §4):
-        bytes, AMBIGUOUS, or None (no such mention)."""
-        m = next((x for x in mentions if x.marker == marker), None)
-        if m is None:
+        """Key for a view (contracts/lexicon.md §4): the first mention with this marker that has a
+        candidate fitting the view (two fitting candidates: AMBIGUOUS); if none fits, the first
+        candidate of the first such mention; None when no mention has this marker."""
+        ms = [x for x in mentions if x.marker == marker]
+        if not ms:
             return None
-        fits = [c for c in m.cands if self._fits(view, c)]
-        if len(fits) > 1:
-            return AMBIGUOUS
-        c = fits[0] if fits else m.cands[0]
-        return self.cand_key(c)
+        for m in ms:
+            fits = [c for c in m.cands if self._fits(view, c)]
+            if len(fits) > 1:
+                return AMBIGUOUS
+            if fits:
+                return self.cand_key(fits[0])
+        return self.cand_key(ms[0].cands[0])
 
     def cand_key(self, c: Cand) -> bytes:
         if c.kind == K_VALUE:

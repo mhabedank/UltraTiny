@@ -416,6 +416,42 @@ def check_questions(topic: Topic, img) -> list[str]:
                     f"schema.toml:[views.{view.name}]: question {q.question!r} key "
                     f"{q.key!r}: expected {q.expect!r}, got {outcome} {got!r}"
                 )
+    if getattr(img, "version", 1) == 2 and img.off_lexicon != 0xFFFF:
+        errors += check_questions_lexicon(topic, img)
+    return errors
+
+
+def check_questions_lexicon(topic: Topic, img) -> list[str]:
+    """specs/009 T029: every competency question with a known key must reach that key through
+    the lexicon (a mention resolving to it for the view, or the number in the typed line)."""
+    import re
+
+    from ..questions.lexicon import AMBIGUOUS, Lexicon
+
+    lx = Lexicon(img)
+    errors = []
+    for view in topic.views.values():
+        v = img.view(view.name)
+        for q in view.questions:
+            if q.expect == "unknown":
+                continue
+            text = q.question
+            if "{" in text:  # competency questions copied from 006 forms keep their slot
+                n = img.find_object(q.key.encode())
+                name = img.obj_name(n).decode() if n is not None else q.key
+                text = text.replace("{name}", name).replace("{key}", q.key)
+            m = lx.mark(text)
+            ok = any(
+                (k := lx.resolve(v, x.marker, m.mentions)) is not AMBIGUOUS and k == q.key.encode()
+                for x in m.mentions
+            )
+            if not ok and re.fullmatch(r"\d+(,\d+)?", q.key):
+                ok = q.key in m.encoded().decode("utf-8", "replace").split(" ")
+            if not ok:
+                errors.append(
+                    f"schema.toml:[views.{view.name}]: question {q.question!r}: the lexicon does "
+                    f"not find key {q.key!r} ({m.text(img.n_classes)!r})"
+                )
     return errors
 
 

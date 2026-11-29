@@ -55,7 +55,7 @@
   "reaktion": 31,
   "verbindung": 155
  },
- "data_sha256": "f32d52c5ee091e9c8a1a5ce7c7e752906d86f99b0309ae7b52d1d5d8647deea1",
+ "data_sha256": "e2275873cfe2daa943e2e8b5c55375d8e97d95df74277537ddfb4ef6c99cbf4e",
  "derived": [
   {
    "origin": "rule hauptgruppe from facts/generated/elemente.tsv:1227",
@@ -463,7 +463,7 @@
   "values": 1780,
   "views": 528
  },
- "sha256": "f4ac692557b062008fc191428b792ec432da7e0507772ca33630b97cdc67fef3",
+ "sha256": "48609e9b3bd1cd80999806b3070d83269d26a1c621e8232b00323c78a7d26615",
  "topic": "chemie",
  "views": 44
 }
