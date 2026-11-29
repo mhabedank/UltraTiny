@@ -129,5 +129,18 @@ model, 2026-11-29:
 | `Hi` (model text) | `Hallo! Stell mir eine Frage.` |
 | Fact question via `<fn>` | not possible on the board with `nodemcu.utny` (UTNY v1, no `<fn>`); the missing text for `<fn>` answers and `/wissen <view> <key>` is covered by the host tests (`test_console_logic`, `test_knowledge`) |
 
-Still open on the board: chess image and wrong-topic check (T038), demo next to `chemie-nodemcu`
-and 006 golden parity with `chemie-hybrid` (T046).
+### Chess image (🔌 T038, part 1)
+
+`make nodemcu-flash-facts FACTS=models/schach.utki`, same firmware and model, 2026-11-29:
+
+`uv run python ../tools/device_knowledge.py --port /dev/cu.usbserial-0001 --cases ../models/schach_cases.tsv`
+
+| Item | Target | Measured |
+|------|--------|----------|
+| Boot line / `/info` | `Wissen: OK v1, Thema schach …` | `Wissen: OK v1, Thema schach (Schema 1), 69 Fakten, data 209cd956, Thema nicht geprüft` |
+| `device_knowledge.py` cases | all identical | **92 of 92 identical** (SC-004, same firmware as chemistry) |
+| Lookup and rendering time | ≤ 50 ms (SC-005) | median **0.87 ms**, max **2.41 ms** |
+
+Still open on the board: the wrong-topic check of T038 (needs a model whose meta names a topic, i.e.
+`chemie-hybrid`; covered on the host by `test_console_logic`), demo next to `chemie-nodemcu` and 006
+golden parity with `chemie-hybrid` (T046).

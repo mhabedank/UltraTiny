@@ -138,7 +138,7 @@ Board steps are marked 🔌, Spark steps 🖥️.
 ### Chess data (data only, own commit)
 
 - [X] T037 [US3] Write topics/schach/topic.toml, topics/schach/schema.toml, topics/schach/objects.tsv and topics/schach/facts/figuren.tsv per `data-model.md` "Second topic: chess pieces" (≈ 30–36 facts, source `own`, rules `wert = 3 → Leichtfigur` and `wert between [5, 9] → Schwerfigur`, a competency question for every view); build models/schach.utki, models/schach.build.json and models/schach_cases.tsv. Commit only these files; check with `git diff --stat` that no line in training/src/ultratiny/knowledge/, runtime/, firmware-nodemcu/ or contracts/image-format.md changed (SC-004).
-- [ ] T038 [US3] 🔌 Flash models/schach.utki, run tools/device_knowledge.py with models/schach_cases.tsv, then boot with a model whose meta names `chemie` and check the wrong-topic line, the missing text for a fact question and a greeting for `Hi`. Record in measurements.md.
+- [ ] T038 [US3] 🔌 Flash models/schach.utki, run tools/device_knowledge.py with models/schach_cases.tsv, then boot with a model whose meta names `chemie` and check the wrong-topic line, the missing text for a fact question and a greeting for `Hi`. Record in measurements.md. *(2026-11-29: chess part done on the board, 92 of 92 identical; wrong-topic part waits for `chemie-hybrid`, host test covers it.)*
 
 **Checkpoint**: chess passes on PC and board with zero code lines in its change set; a wrong topic is reported.
 
