@@ -60,6 +60,8 @@ UTF-8 JSON, keys sorted, two-space indent, so diffs stay readable in pull reques
 | R4 | (R2 + R3) / F6 | — |
 | F7 | answerable facts in the knowledge image: distinct (view, key) with outcome `fact` (added by spec 008, research R9/R13; threshold 0, needs no model) | image |
 | R5 | R3 / F7, bytes per answerable fact of the image (added by spec 008) | image |
+| F8 | correct / all items of the `robust` set (typos, inflected forms, synonyms, umlaut spellings, lower case, no punctuation; an `unknown` item is correct when refused); an answer is correct when it equals the image answer of the expected view and key (added by spec 009, research R13; threshold 3 points) | robust |
+| F9 | correct / all items of the `reverse` set (reverse and list questions), compared exactly with the image answer (added by spec 009; threshold 3 points) | reverse |
 | S1 | bits per character: topic, general, all; coverage % | s1 |
 | S2 | largest distance with ≥ 80 % recalled ("≥ 416" when the largest distance passes); curve | s2 |
 | S3 | % of rated answers with `grammar_ok = ja` | s3 + rating sheet |

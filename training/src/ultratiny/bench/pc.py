@@ -15,12 +15,12 @@ from pathlib import Path
 from . import RESULT_FORMAT, TOOL_VERSION
 from .lm import s1 as s1_kpi
 from .lm import s2 as s2_kpi
-from .scoring import Scorer, fact_kpis, kpi, not_measured
+from .scoring import Scorer, fact_kpis, kpi, not_measured, score_view_item
 from .subject import load_subject
-from .suite import REPO_ROOT, Item, Suite, norm_q
+from .suite import REPO_ROOT, VIEW_ROLES, Item, Suite, norm_q
 
-QUALITY_KPIS = ("F1", "F2", "F3", "F4", "F5", "F6", "S1", "S2")
-SET_ORDER = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3", "facts")
+QUALITY_KPIS = ("F1", "F2", "F3", "F4", "F5", "F6", "F8", "F9", "S1", "S2")
+SET_ORDER = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3", "robust", "reverse", "facts")
 
 
 # ---------------------------------------------------------------- questions
@@ -148,7 +148,12 @@ def run_pc(
     answers = answer_all(subject, [it.question for it in items], model, facts, jobs, log)
     records = []
     for it, (ans, too_long) in zip(items, answers, strict=True):
-        sc = scorer.score(it, ans) if not too_long else {"class": "no_answer", "ok": False}
+        if too_long:
+            sc = {"class": "no_answer", "ok": False}
+        elif it.set in VIEW_ROLES:
+            sc = score_view_item(scorer, it, ans, subject.table)
+        else:
+            sc = scorer.score(it, ans)
         rec = {
             "set": it.set,
             "id": it.id,

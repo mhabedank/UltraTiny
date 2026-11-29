@@ -321,7 +321,8 @@ def run_board(
         )
     else:
         kpis["R1"] = not_measured("no /stats JSON")
-    for k in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "R2", "R3", "R4", "R5", "S1", "S2", "S3"):
+    pc_kpis = ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9")
+    for k in (*pc_kpis, "R2", "R3", "R4", "R5", "S1", "S2", "S3"):
         kpis[k] = not_measured("PC KPI")
     fw = Path(firmware).stat().st_size if firmware else None
     lost = [e for e in run.events if e["event"] != "retry_ok"]

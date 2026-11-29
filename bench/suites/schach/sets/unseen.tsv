@@ -1,0 +1,42 @@
+id	grade	kind	question	expected
+un/001	-	fact	Mit welchem Buchstaben kürzt man die Dame ab?	kuerzel: D
+un/002	-	fact	Welches Kürzel steht für den Läufer?	kuerzel: L
+un/003	-	fact	Wie wird der König in der Notation abgekürzt?	kuerzel: K
+un/004	-	fact	Erzähl mir etwas über den Springer.	profil: S
+un/005	-	fact	Was weißt du über die Dame?	profil: D
+un/006	-	fact	Beschreibe den Bauern kurz.	profil: B
+un/007	-	fact	Wie viele Bauern ist ein Turm wert?	wert: T
+un/008	-	fact	Welchen Wert hat ein Läufer?	wert: L
+un/009	-	fact	Wie wertvoll ist ein Bauer?	wert: B
+un/010	-	fact	Welche Figur ist 9 Bauern wert?	wert<: 9
+un/011	-	fact	Welche Figur hat den Wert 5?	wert<: 5
+un/012	-	fact	Welche Figuren haben den Wert drei?	wert<: 3
+un/013	-	fact	Wie viele Springer hat ein Spieler am Anfang?	anzahl: S
+un/014	-	fact	Wie viele Damen hat jede Farbe zu Beginn?	anzahl: D
+un/015	-	fact	Wie viele Türme bekommt jeder Spieler?	anzahl: T
+un/016	-	fact	Welche Figur gibt es achtmal?	anzahl<: 8
+un/017	-	fact	Welche Figuren hat jeder Spieler nur einmal?	anzahl<: 1
+un/018	-	fact	Von welchen Figuren hat man je zwei Stück?	anzahl<: 2
+un/019	-	fact	Wie bewegt sich der Läufer?	zug: L
+un/020	-	fact	Wie darf der König ziehen?	zug: K
+un/021	-	fact	In welche Richtungen zieht ein Turm?	zug: T
+un/022	-	fact	Wie läuft die Dame über das Brett?	zug: D
+un/023	-	fact	Wie bewegt sich ein Bauer?	zug: B
+un/024	-	fact	Auf welchen Feldern beginnen die weißen Springer?	startfelder: S
+un/025	-	fact	Wo steht die weiße Dame zu Beginn?	startfelder: D
+un/026	-	fact	Wo starten die weißen Läufer?	startfelder: L
+un/027	-	fact	Was steht am Anfang auf d1?	startfelder<: d1
+un/028	-	fact	Welche Figur beginnt auf g1?	startfelder<: g1
+un/029	-	fact	Welche Figur steht zu Beginn auf c1?	startfelder<: c1
+un/030	-	fact	Welche Figur steht anfangs auf e2?	startfelder<: e2
+un/031	-	fact	Ist die Dame eine Schwerfigur?	art: D
+un/032	-	fact	Ist der Springer eine Leicht- oder eine Schwerfigur?	art: S
+un/033	-	fact	Gehört der Turm zu den Leichtfiguren?	art: T
+un/034	-	fact	Welche Figuren zählen als Leichtfiguren?	art<: Leichtfigur
+un/035	-	fact	Was sind beim Schach die Schwerfiguren?	art<: Schwerfigur
+un/036	-	fact	In welcher Reihe stehen die weißen Figuren am Anfang?	grundreihe: w
+un/037	-	fact	Welche Reihe ist die Grundreihe von Schwarz?	grundreihe: s
+un/038	-	fact	Welche Farbe hat ihre Grundreihe auf Reihe 8?	grundreihe<: 8
+un/039	-	fact	Wer hat seine Grundreihe auf Reihe 1?	grundreihe<: 1
+un/040	-	fact	Darf Schwarz zuerst ziehen?	zieht_zuerst: s
+un/041	-	fact	Fängt Weiß die Partie an?	zieht_zuerst: w

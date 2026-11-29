@@ -1,0 +1,70 @@
+object	object_name	property	value
+B	Bauer	anzahl	8
+D	Dame	anzahl	1
+K	König	anzahl	1
+L	Läufer	anzahl	2
+S	Springer	anzahl	2
+T	Turm	anzahl	2
+1	1	anzahl<	König
+2	2	anzahl<	Turm
+8	8	anzahl<	Bauer
+D	Dame	art	Schwerfigur
+L	Läufer	art	Leichtfigur
+S	Springer	art	Leichtfigur
+T	Turm	art	Schwerfigur
+Leichtfigur	Leichtfigur	art<	Läufer
+Schwerfigur	Schwerfigur	art<	Dame
+s	Schwarz	grundreihe	8
+w	Weiß	grundreihe	1
+1	1	grundreihe<	Weiß
+8	8	grundreihe<	Schwarz
+B	Bauer	kuerzel	B
+D	Dame	kuerzel	D
+K	König	kuerzel	K
+L	Läufer	kuerzel	L
+S	Springer	kuerzel	S
+T	Turm	kuerzel	T
+B	Bauer	profil	ein Feld vorwärts, schlägt schräg
+D	Dame	profil	beliebig weit gerade und schräg
+L	Läufer	profil	beliebig weit schräg
+S	Springer	profil	zwei Felder gerade, dann eins zur Seite
+T	Turm	profil	beliebig weit waagerecht und senkrecht
+B	Bauer	startfelder	a2
+D	Dame	startfelder	d1
+K	König	startfelder	e1
+L	Läufer	startfelder	c1
+S	Springer	startfelder	b1
+T	Turm	startfelder	a1
+a1	a1	startfelder<	Turm
+a2	a2	startfelder<	Bauer
+b1	b1	startfelder<	Springer
+b2	b2	startfelder<	Bauer
+c1	c1	startfelder<	Läufer
+c2	c2	startfelder<	Bauer
+d1	d1	startfelder<	Dame
+d2	d2	startfelder<	Bauer
+e1	e1	startfelder<	König
+e2	e2	startfelder<	Bauer
+f1	f1	startfelder<	Läufer
+f2	f2	startfelder<	Bauer
+g1	g1	startfelder<	Springer
+g2	g2	startfelder<	Bauer
+h1	h1	startfelder<	Turm
+h2	h2	startfelder<	Bauer
+B	Bauer	wert	1
+D	Dame	wert	9
+L	Läufer	wert	3
+S	Springer	wert	3
+T	Turm	wert	5
+1	1	wert<	Bauer
+3	3	wert<	Läufer
+5	5	wert<	Turm
+9	9	wert<	Dame
+s	Schwarz	zieht_zuerst	nein
+w	Weiß	zieht_zuerst	ja
+B	Bauer	zug	ein Feld vorwärts, schlägt schräg
+D	Dame	zug	beliebig weit gerade und schräg
+K	König	zug	ein Feld in jede Richtung
+L	Läufer	zug	beliebig weit schräg
+S	Springer	zug	zwei Felder gerade, dann eins zur Seite
+T	Turm	zug	beliebig weit waagerecht und senkrecht

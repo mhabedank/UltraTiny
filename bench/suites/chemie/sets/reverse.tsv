@@ -1,0 +1,67 @@
+id	grade	kind	question	expected
+rv/001	-	reverse	Welches Element steht an Stelle 20 im Periodensystem?	ordnungszahl<: 20
+rv/002	-	reverse	Wie heißt das Element mit der Ordnungszahl 92?	ordnungszahl<: 92
+rv/003	-	reverse	Welches Element hat die Ordnungszahl 150?	ordnungszahl<: 150
+rv/004	-	reverse	Welches Element hat genau sechs Protonen?	protonen<: 6
+rv/005	-	reverse	Ein Atom hat 26 Protonen. Welches Element ist das?	protonen<: 26
+rv/006	-	reverse	Zu welchem Element gehören Atome mit 79 Protonen?	protonen<: 79
+rv/007	-	reverse	Welches Atom besitzt 18 Elektronen?	elektronen<: 18
+rv/008	-	reverse	Welches Element hat zwölf Elektronen?	elektronen<: 12
+rv/009	-	reverse	Welches Element wiegt 12,01 u?	atommasse<: 12,01
+rv/010	-	reverse	Welches Element hat eine Atommasse von 196,97 u?	atommasse<: 196,97
+rv/011	-	reverse	Welcher Stoff hat eine molare Masse von 44,0 g/mol?	molare_masse<: 44,0
+rv/012	-	reverse	Welche Verbindung wiegt 58,5 g pro Mol?	molare_masse<: 58,5
+rv/013	-	reverse	Welcher Stoff hat die molare Masse 17,0 g/mol?	molare_masse<: 17,0
+rv/014	-	reverse	Welche Elemente haben meistens 6 Neutronen?	neutronen<: 6
+rv/015	-	reverse	Welche Atome haben in der Regel 30 Neutronen?	neutronen<: 30
+rv/016	-	reverse	Welches Element hat meist null Neutronen?	neutronen<: 0
+rv/017	-	reverse	Welche Elemente stehen in Gruppe 17?	gruppe_nr<: 17
+rv/018	-	reverse	Was gehört alles zur 2. Gruppe?	gruppe_nr<: 2
+rv/019	-	reverse	Welche Elemente stehen in der 19. Gruppe?	gruppe_nr<: 19
+rv/020	-	reverse	Nenne alle Elemente der Gruppe 14.	gruppe_nr<: 14
+rv/021	-	reverse	Welche Elemente gehören zur Gruppe 8?	gruppe_nr<: 8
+rv/022	-	reverse	Welche Elemente findet man in Gruppe 11?	gruppe_nr<: 11
+rv/023	-	reverse	Welche Elemente stehen in der 5. Hauptgruppe?	hauptgruppe<: 5
+rv/024	-	reverse	Was steht alles in der dritten Hauptgruppe?	hauptgruppe<: 3
+rv/025	-	reverse	Welche Elemente sind in der 9. Hauptgruppe?	hauptgruppe<: 9
+rv/026	-	reverse	Nenne die Elemente der achten Hauptgruppe.	hauptgruppe<: 8
+rv/027	-	reverse	Welche Elemente gehören zur 2. Periode?	periode<: 2
+rv/028	-	reverse	Welche Elemente stehen in der ersten Periode?	periode<: 1
+rv/029	-	reverse	Welche Elemente sind in Periode 8?	periode<: 8
+rv/030	-	reverse	Zähl die Elemente der 6. Periode auf.	periode<: 6
+rv/031	-	reverse	Welche Elemente sind Edelgase?	familie<: Edelgasen
+rv/032	-	reverse	Welche Elemente zählen zu den Alkalimetallen?	familie<: Alkalimetallen
+rv/033	-	reverse	Nenne die Erdalkalimetalle.	familie<: Erdalkalimetallen
+rv/034	-	reverse	Welche Elemente nennt man Chalkogene?	familie<: Chalkogenen
+rv/035	-	reverse	Welche Elemente gehören zu den Lanthanoiden?	familie<: Lanthanoiden
+rv/036	-	reverse	Welche Elemente sind Actinoide?	familie<: Actinoiden
+rv/037	-	reverse	Welche Elemente sind Halogene?	familie<: Halogenen
+rv/038	-	reverse	Welche Elemente sind Halbmetalle?	kategorie<: Halbmetall
+rv/039	-	reverse	Welche Elemente sind Nichtmetalle?	kategorie<: Nichtmetall
+rv/040	-	reverse	Nenne Elemente, die Metalle sind.	kategorie<: Metall
+rv/041	-	reverse	Welche Elemente sind bei Raumtemperatur gasförmig?	zustand<: gasförmig
+rv/042	-	reverse	Welche Elemente sind bei Zimmertemperatur flüssig?	zustand<: flüssig
+rv/043	-	reverse	Welche Elemente sind bei 20 Grad fest?	zustand<: fest
+rv/044	-	reverse	Welche Elemente haben 2 Außenelektronen?	aussenelektronen<: 2
+rv/045	-	reverse	Welche Elemente haben vier Außenelektronen?	aussenelektronen<: 4
+rv/046	-	reverse	Welche Elemente haben 9 Außenelektronen?	aussenelektronen<: 9
+rv/047	-	reverse	Welche Elemente haben sieben Valenzelektronen?	aussenelektronen<: 7
+rv/048	-	reverse	Welche Atome haben drei Elektronenschalen?	schalen<: 3
+rv/049	-	reverse	Welche Elemente haben nur eine Schale?	schalen<: 1
+rv/050	-	reverse	Welche Elemente besitzen 7 Schalen?	schalen<: 7
+rv/051	-	reverse	Welche Elemente sind zweiwertig?	wertigkeit<: 2
+rv/052	-	reverse	Welche Elemente haben die Wertigkeit 3?	wertigkeit<: 3
+rv/053	-	reverse	Welche Elemente haben die Wertigkeit 5?	wertigkeit<: 5
+rv/054	-	reverse	Welche Stoffe haben eine Ionenbindung?	bindung<: Ionenbindung
+rv/055	-	reverse	In welchen Stoffen gibt es Elektronenpaarbindungen?	bindung<: Elektronenpaarbindung
+rv/056	-	reverse	Welche Stoffe sind schwache Säuren?	saeure_base<: schwache Säure (pH unter 7)
+rv/057	-	reverse	Welche Stoffe sind Säuren?	saeure_base<: Säure (pH unter 7)
+rv/058	-	reverse	Welche Stoffe ergeben gelöst Natronlauge?	saeure_base<: Lauge (pH über 7), gelöst Natronlauge
+rv/059	-	reverse	Welche Stoffe sind schwache Laugen?	saeure_base<: schwache Lauge (pH über 7)
+rv/060	-	reverse	Welcher Stoff ergibt in Wasser Kalkwasser?	saeure_base<: Lauge (pH über 7), gelöst Kalkwasser
+rv/061	-	reverse	Welche Gruppennummer hat Brom?	gruppe_nr: Br
+rv/062	-	reverse	In der wievielten Gruppe steht Kupfer?	gruppe_nr: Cu
+rv/063	-	reverse	Wie lautet die Gruppennummer von Neon?	gruppe_nr: Ne
+rv/064	-	reverse	In welcher Hauptgruppe ist Sauerstoff?	hauptgruppe: O
+rv/065	-	reverse	Zu welcher Hauptgruppe gehört Aluminium?	hauptgruppe: Al
+rv/066	-	reverse	Hauptgruppe von Magnesium?	hauptgruppe: Mg

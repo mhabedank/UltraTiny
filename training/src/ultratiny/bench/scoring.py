@@ -234,4 +234,37 @@ def fact_kpis(items: list[dict]) -> dict:
         if facts
         else not_measured("no reference facts")
     )
+    for k, role in (("F8", "robust"), ("F9", "reverse")):
+        rs = by_set.get(role, [])
+        if rs:
+            per_kind = defaultdict(list)
+            for r in rs:
+                per_kind[r["kind"]].append(r["ok"])
+            out[k] = kpi(
+                _rate(sum(r["ok"] for r in rs), len(rs)),
+                len(rs),
+                {"by_kind": {kk: _rate(sum(v), len(v)) for kk, v in sorted(per_kind.items())}},
+            )
+        else:
+            out[k] = not_measured(f"no {role} set")
     return out
+
+
+def score_view_item(scorer: Scorer, item: Item, answer: str, image) -> dict:
+    """Items of the robust and reverse sets (specs/009 research R13): correct when the printed
+    answer equals the knowledge image's answer for the expected view and key; an `unknown` item
+    (no expected answer) is correct when the answer is a refusal or the unknown text."""
+    if not item.expected:
+        cls = REFUSED if scorer.refused(answer) else WRONG
+        return {"class": cls, "ok": cls == REFUSED}
+    if image is None or not getattr(image, "ok", False):
+        return {"class": NO_ANSWER, "ok": False}
+    view, key = item.expected[0]
+    v = image.view(view)
+    if v is None:
+        raise ValueError(f"{item.set} {item.id}: view {view!r} not in the knowledge image")
+    want = image.query_view(v, key.encode()).decode("utf-8").strip()
+    got = answer.strip()
+    if got == want:
+        return {"class": CORRECT, "ok": True}
+    return {"class": REFUSED if scorer.refused(got) else WRONG, "ok": False}

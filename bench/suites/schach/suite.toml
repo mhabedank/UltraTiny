@@ -1,0 +1,138 @@
+# Benchmark suite "schach" (specs/009-fragen-verstehen FR-017): the chess topic of specs/008
+# (topics/schach). The question sets are written independently of the topic's question forms.
+# facts.tsv holds every answerable fact of models/schach.utki, one row per view and key (property =
+# view name; the export of tools/bench_export_facts.py --topic, without its legacy-letter filter,
+# because the chess views have no 006 letter). Re-pin with `tools/bench.py pin --suite ../bench/suites/schach`.
+name = "schach"
+version = 1
+max_question = 70
+explain_max = 60
+refusal_forms = [
+  "Das weiß ich leider nicht.", "Frag mich etwas zum Schach", ": dazu habe ich keine Angabe.",
+  "hat keinen festen Wert", "nicht festgelegt, er kann nicht geschlagen werden",
+  "ist weder Leicht- noch Schwerfigur",
+]
+not_applicable = []
+
+[files]
+"sets/unseen.tsv" = "2b8042587ca6a347ec761e5d7164d49d93c474a38744f2cfc385d3f5bf800cca"
+"sets/robust.tsv" = "31e66d752da114f2a322328293c1a938af45cbc0aeebea5c47fdece2460ca4dd"
+"sets/offtopic.tsv" = "525745e63412d8763d7abebd781da6d8cedf639f7c760ad8732ab026f9b6f1f0"
+"facts.tsv" = "d04f648c5530baa006ca6e2367b235cfe046ace105fdfde718259f3df7fec696"
+
+[sets]
+unseen = "sets/unseen.tsv"
+robust = "sets/robust.tsv"
+offtopic = "sets/offtopic.tsv"
+
+[value_classes.letter]
+kind = "vocab"
+case_sensitive = true
+
+[value_classes.number]
+kind = "number"
+
+[value_classes.piece_name]
+kind = "vocab"
+case_sensitive = false
+
+[value_classes.colour_name]
+kind = "vocab"
+case_sensitive = false
+
+[value_classes.move]
+kind = "vocab"
+case_sensitive = false
+
+[value_classes.square]
+kind = "vocab"
+case_sensitive = true
+
+[value_classes.piece_kind]
+kind = "vocab"
+case_sensitive = false
+
+[value_classes.yes_no]
+kind = "vocab"
+case_sensitive = false
+
+[properties.kuerzel]
+value_class = "letter"
+canonical = "Welches Kürzel hat die Figur {name}?"
+
+[properties.profil]
+value_class = "move"
+canonical = "Was ist die Figur {name}?"
+
+[properties.wert]
+value_class = "number"
+canonical = "Wie viel ist die Figur {name} wert?"
+
+[properties."wert<"]
+value_class = "piece_name"
+canonical = "Welche Figuren haben den Wert {key}?"
+reverse = true
+
+[properties.anzahl]
+value_class = "number"
+canonical = "Wie oft gibt es die Figur {name} je Seite?"
+
+[properties."anzahl<"]
+value_class = "piece_name"
+canonical = "Welche Figuren gibt es je Seite {key}-mal?"
+reverse = true
+
+[properties.zug]
+value_class = "move"
+canonical = "Wie zieht die Figur {name}?"
+
+[properties.startfelder]
+value_class = "square"
+canonical = "Auf welchen Feldern steht die weiße Figur {name} am Anfang?"
+
+[properties."startfelder<"]
+value_class = "piece_name"
+canonical = "Welche Figur steht zu Beginn auf {key}?"
+reverse = true
+
+[properties.art]
+value_class = "piece_kind"
+canonical = "Ist die Figur {name} eine Leicht- oder eine Schwerfigur?"
+
+[properties."art<"]
+value_class = "piece_name"
+canonical = "Welche Figuren sind eine {key}?"
+reverse = true
+
+[properties.grundreihe]
+value_class = "number"
+canonical = "Welche Reihe ist die Grundreihe von {name}?"
+
+[properties."grundreihe<"]
+value_class = "colour_name"
+canonical = "Wessen Grundreihe ist Reihe {key}?"
+reverse = true
+
+[properties.zieht_zuerst]
+value_class = "yes_no"
+canonical = "Zieht {name} zuerst?"
+
+[thresholds]   # as suite chemie (specs/007 FR-018); percentages are percentage points
+F1 = 3.0
+F2 = 0.5
+F3 = 3.0
+F4 = 3.0
+F5 = 3.0
+F6 = "1%"
+F8 = 3.0   # specs/009 research R13, as F1
+F9 = 3.0
+T1 = "5%"
+T2 = "5%"
+T3 = "5%"
+R1 = "exact"
+R2 = "exact"
+R3 = "exact"
+R4 = "exact"
+S1 = 0.02
+S2 = "1 step"
+S3 = 2

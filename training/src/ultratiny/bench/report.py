@@ -18,7 +18,8 @@ from pathlib import Path
 from .pc import read_ratings, s3_from_ratings, sheet_path
 from .suite import KPI_IDS, REPO_ROOT
 
-UP = {"F1", "F3", "F5", "F6", "F7", "T2", "T3", "S2", "S3"}  # larger is better; others: smaller
+# larger is better; others: smaller
+UP = {"F1", "F3", "F5", "F6", "F7", "F8", "F9", "T2", "T3", "S2", "S3"}
 GROUPS = {
     "F": "Faktenqualität",
     "T": "Tempo",
@@ -33,6 +34,8 @@ NAMES = {
     "F5": "Kurzarbeit (%)",
     "F6": "beantwortbare Fakten",
     "F7": "beantwortbare Fakten im Wissens-Image",
+    "F8": "richtig trotz Tippfehler, Beugung, Synonym (%)",
+    "F9": "richtig, Rückfragen und Listen (%)",
     "T1": "erstes Zeichen, getippt (ms)",
     "T2": "Zeichen/s",
     "T3": "Zeichen/s bei vollem Kontext",
@@ -48,6 +51,8 @@ NAMES = {
 # test sets each KPI reads: a different version makes the KPI "not comparable" (FR-004)
 KPI_SETS = {
     "F1": ("unseen",),
+    "F8": ("robust",),
+    "F9": ("reverse",),
     "F2": ("unseen", "kurzarbeit"),
     "F3": ("unknown", "offtopic"),
     "F4": ("unseen",),
