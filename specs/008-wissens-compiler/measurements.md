@@ -117,5 +117,17 @@ NodeMCU v2, firmware from `main` (merge of PR #15), `models/chemie.utki` flashed
 | Lookup and rendering time | ≤ 50 ms (SC-005) | median **1.40 ms**, max **12.89 ms** |
 | Firmware size, static RAM | ≤ 360,448 B, ≤ 1 KB growth | CI `firmware-nodemcu` budget gate green (PR #16) |
 
-Still open on the board: chess image and wrong-topic check (T038), erased area (T047), demo next
-to `chemie-nodemcu` and 006 golden parity with `chemie-hybrid` (T046).
+### Erased area (🔌 T047, FR-013)
+
+`esptool --port /dev/cu.usbserial-0001 erase-region 0x100000 0x10000`, reset, same firmware and
+model, 2026-11-29:
+
+| Check | Result |
+|-------|--------|
+| Boot line | `Wissen: fehlt (make nodemcu-flash-facts)` |
+| `/wissen` | `Wissen: fehlt` |
+| `Hi` (model text) | `Hallo! Stell mir eine Frage.` |
+| Fact question via `<fn>` | not possible on the board with `nodemcu.utny` (UTNY v1, no `<fn>`); the missing text for `<fn>` answers and `/wissen <view> <key>` is covered by the host tests (`test_console_logic`, `test_knowledge`) |
+
+Still open on the board: chess image and wrong-topic check (T038), demo next to `chemie-nodemcu`
+and 006 golden parity with `chemie-hybrid` (T046).
