@@ -18,7 +18,7 @@ not_applicable = []
 "sets/unseen.tsv" = "2b8042587ca6a347ec761e5d7164d49d93c474a38744f2cfc385d3f5bf800cca"
 "sets/robust.tsv" = "31e66d752da114f2a322328293c1a938af45cbc0aeebea5c47fdece2460ca4dd"
 "sets/offtopic.tsv" = "525745e63412d8763d7abebd781da6d8cedf639f7c760ad8732ab026f9b6f1f0"
-"facts.tsv" = "d04f648c5530baa006ca6e2367b235cfe046ace105fdfde718259f3df7fec696"
+"facts.tsv" = "07741ffe53c5adef59fc2b86efb03e4692d8b13ad1bd8489435849dafe73336a"
 
 [sets]
 unseen = "sets/unseen.tsv"

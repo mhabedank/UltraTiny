@@ -58,3 +58,22 @@ def test_fact_kpis_denominators():
     assert k["F2"]["value"] == 40.0 and k["F2"]["n"] == 5
     assert k["F3"]["value"] == 50.0 and k["F4"]["value"] == 25.0
     assert k["F5"]["value"] == 50.0 and k["F6"]["value"] == 1
+
+
+def test_list_answers_need_every_value():
+    """Several facts.tsv rows of one object and property are a list answer (specs/009 chess):
+    the full list is correct, a part of it is no answer, a foreign value is a wrong fact."""
+    suite = load_suite(Path(__file__).parents[2] / "bench" / "suites" / "schach")
+    sc = Scorer(suite)
+    assert suite.values("Leichtfigur", "art<") == ["Läufer", "Springer"]
+
+    def cls(expected: str, answer: str) -> str:
+        exp, kws = _parse_expected(expected, "fact", "t")
+        return sc.score(Item("unseen", "x", "fact", "?", exp, kws), answer)["class"]
+
+    assert cls("art<: Leichtfigur", "Eine Leichtfigur ist: Läufer und Springer.") == "correct"
+    assert cls("art<: Leichtfigur", "Eine Leichtfigur ist: Läufer.") == "no_answer"
+    assert cls("art<: Leichtfigur", "Eine Leichtfigur ist: Läufer und Turm.") == "wrong_fact"
+    assert cls("startfelder: S", "Startfelder von Springer (Weiß): b1 und g1.") == "correct"
+    assert cls("startfelder: S", "Startfelder von Springer (Weiß): b1.") == "no_answer"
+    assert cls("startfelder: K", "Das Startfeld des Königs ist e1.") == "correct"

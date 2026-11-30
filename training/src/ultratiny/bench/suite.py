@@ -90,6 +90,11 @@ class Fact:
     object_name: str
     property: str
     value: str
+    more: tuple[str, ...] = ()  # further rows of the same object and property: a list answer
+
+    @property
+    def values(self) -> list[str]:
+        return [self.value, *self.more]
 
 
 @dataclass
@@ -140,6 +145,11 @@ class Suite:
     def value(self, obj: str, prop: str) -> str | None:
         f = self.facts.get((obj, prop))
         return f.value if f else None
+
+    def values(self, obj: str, prop: str) -> list[str]:
+        """Every value of a fact: one, or the full list of a list answer."""
+        f = self.facts.get((obj, prop))
+        return f.values if f else []
 
     def object_name(self, obj: str) -> str:
         for (o, _), f in self.facts.items():
@@ -319,8 +329,12 @@ def load_suite(path: Path | str, allow_unpinned: bool = False) -> Suite:
             f = Fact(r["object"], r["object_name"], r["property"], r["value"])
             if f.property not in props:
                 raise SuiteError(f"facts.tsv: unknown property {f.property!r}")
-            if (f.object, f.property) in facts:
-                raise SuiteError(f"facts.tsv: duplicate fact {f.object} / {f.property}")
+            old = facts.get((f.object, f.property))
+            if old is not None:  # several rows: a list answer ("b1 und g1", "Läufer und Springer")
+                if f.value in old.values:
+                    raise SuiteError(f"facts.tsv: duplicate fact {f.object} / {f.property}")
+                old.more += (f.value,)
+                continue
             facts[(f.object, f.property)] = f
 
     max_q = int(cfg.get("max_question", MAX_QUESTION_DEFAULT))
