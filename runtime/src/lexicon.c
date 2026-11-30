@@ -704,3 +704,9 @@ int ut_lex_resolve(ut_lex *lx, const ut_kb_view *v, const ut_lex_result *r, int 
                                        : ut_kb_obj_key(lx->kb, pick->target, key, cap);
     return n > 0 ? n : -2;
 }
+
+int ut_lex_mention_fits(ut_lex *lx, const ut_kb_view *v, const ut_lex_mention *m) {
+    int nf = 0;
+    for (int c = 0; c < m->n_cand; c++) nf += fits(lx, v, &m->cand[c]);
+    return nf;
+}

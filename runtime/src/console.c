@@ -106,6 +106,7 @@ void ut_console_init(ut_console *k, ut_ctx *c, const ut_model *m, size_t arena_b
             snprintf(want, sizeof want, "%08lx", (unsigned long)k->io.kb->codes_crc);
             if (!strcmp(codes, want) && m->n_markers == 2 * k->io.kb->n_classes + 1) k->path = 1;
         }
+        k->use_qc = k->path == 1 && k->io.qc && k->io.qc->status == UT_QC_OK;
     }
 }
 
@@ -147,7 +148,10 @@ static void kb_line(ut_console *k) {
             outf(k, "\r\nLexikon: OK, %u Eintr\xC3\xA4ge", (unsigned)k->io.kb->n_lexicon);
         else
             out(k, "\r\nLexikon: fehlt");
-        if (k->path == 1)
+        if (k->path == 1 && k->use_qc)
+            outf(k, "\r\nKlassifikator: OK (Design B), %u Klassen, Schwelle %ld",
+                 (unsigned)k->io.qc->n_classes, (long)k->io.qc->threshold);
+        else if (k->path == 1)
             outf(k, " (Design A, Schwelle %.2f)", (double)k->threshold);
         else if (k->lex.ok)
             out(k, "\r\nWissen: passt nicht zum Modell");
@@ -672,6 +676,50 @@ static void cmd_trace(ut_console *k, int argc, char **argv) {
     outf(k, "\r\nTrace: %s", names[k->trace]);
 }
 
+/* Design B view answer, printed from the image without generating tokens. */
+static void b_answer(ut_console *k) {
+    ut_kb_view v;
+    k->fn_code = k->qc_letter;
+    if (k->qc_margin < k->io.qc->threshold ||
+        !ut_kb_view_by_letter(k->io.kb, k->qc_letter, &v)) {
+        k->fn_unsure = k->qc_margin < k->io.qc->threshold;
+        ut_kb_unknown(k->io.kb, fn_write, k);
+    } else {
+        char key[64];
+        int kl = 0, found = 0;
+        for (int i = 0; i < k->lexr.n && !found; i++) {
+            int nf = ut_lex_mention_fits(&k->lex, &v, &k->lexr.m[i]);
+            if (nf > 1) found = 1; /* ambiguous: unknown key */
+            if (nf == 1) {
+                int n = ut_lex_resolve(&k->lex, &v, &k->lexr, k->lexr.m[i].marker, key, sizeof key);
+                kl = n > 0 ? n : 0;
+                found = 1;
+            }
+        }
+        if (!found && v.kind == 1) { /* reverse view over numbers: the first number in the line */
+            const char *o = k->lexr.out;
+            for (int i = 0; i < k->lexr.out_len && !found;) {
+                int j = i;
+                while (j < k->lexr.out_len && o[j] != ' ') j++;
+                int num = j > i && o[i] >= '0' && o[i] <= '9';
+                for (int t = i; t < j && num; t++)
+                    num = (o[t] >= '0' && o[t] <= '9') ||
+                          (o[t] == ',' && t > i && t + 1 < j && o[t + 1] >= '0' && o[t + 1] <= '9');
+                if (num && j - i < (int)sizeof key) {
+                    memcpy(key, o + i, (size_t)(j - i));
+                    kl = j - i;
+                    found = 1;
+                }
+                i = j + 1;
+            }
+        }
+        int p = ut_kb_prefix(k->io.kb, &v, fn_write, k);
+        ut_kb_finish(k->io.kb, &v, p, key, (size_t)kl, fn_write, k);
+    }
+    k->last_first_ms = now(k) - k->t_enter;
+    finish_answer(k, 0, "eos");
+}
+
 static void on_enter(ut_console *k) {
     if (k->is_command) {
         run_command(k);
@@ -709,6 +757,16 @@ static void on_enter(ut_console *k) {
         uint32_t t0 = now_us(k);
         ut_lex_mark(&k->lex, u, n, &k->lexr);
         k->lex_us = now_us(k) - t0;
+        k->mask_fn = 0;
+        k->qc_letter = 0;
+        if (k->use_qc) { /* design B: the classifier decides (contracts/model-io.md §3) */
+            ut_qc_classify(k->io.qc, k->lexr.out, k->lexr.out_len, &k->qc_letter, &k->qc_margin);
+            if (k->qc_letter) {
+                b_answer(k);
+                return;
+            }
+            k->mask_fn = 1;
+        }
         for (int i = 0; i < k->lexr.n; i++)
             if (k->lexr.m[i].marker < k->m->n_markers && k->c->pos + 2 < k->m->ctx_len)
                 ut_feed(k->c, UT_TOK_MARKER0 + k->lexr.m[i].marker);
@@ -826,6 +884,7 @@ static void fn_finish(ut_console *k) {
 static void generate_step(ut_console *k) {
     ut_ctx *c = k->c;
     const float *lg = ut_logits(c);
+    if (k->mask_fn) ((float *)lg)[UT_TOK_FN] = -INFINITY; /* design B text answer */
     int tok = k->sampling
                   ? ut_sample(lg, k->m->vocab_size, k->temperature, &k->rng, k->scratch)
                   : ut_argmax(lg, k->m->vocab_size);

@@ -68,6 +68,8 @@ int ut_lex_mark(ut_lex *lx, const char *line, size_t n, ut_lex_result *r);
  * 0 = no such mention, -1 = ambiguous (two fitting candidates), -2 = read error. */
 int ut_lex_resolve(ut_lex *lx, const ut_kb_view *v, const ut_lex_result *r, int marker, char *key,
                    int cap);
+/* Number of candidates of mention m that fit view v (contracts/lexicon.md §4). */
+int ut_lex_mention_fits(ut_lex *lx, const ut_kb_view *v, const ut_lex_mention *m);
 /* Normalisation of contracts/lexicon.md §1 (exposed for tests and the console). */
 int ut_lex_norm(const ut_lex *lx, const char *src, size_t n, char *dst, int cap);
 

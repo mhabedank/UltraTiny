@@ -9,6 +9,7 @@
 #include "utiny.h"
 #include "utiny_knowledge.h"
 #include "utiny_lexicon.h"
+#include "utiny_classifier.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -62,6 +63,8 @@ typedef struct {
     /* optional (NULL): knowledge image for function output (UTNY v2) and /wissen,
      * specs/006-hybrid-chemielehrer and specs/008-wissens-compiler */
     ut_kb *kb;
+    /* optional (NULL): question classifier, design B (specs/009 contracts/classifier-format.md) */
+    ut_qc *qc;
 } ut_console_io;
 
 typedef enum { UT_ST_READY, UT_ST_TYPING, UT_ST_GENERATING, UT_ST_HALT_ERROR } ut_console_state;
@@ -121,6 +124,9 @@ typedef struct ut_console {
     float threshold;    /* model meta "margin" */
     float margin;       /* of the current/last <fn> answer */
     int fn_unsure, fn_key_tokens, fn_marker;
+    int use_qc, mask_fn;  /* design B active; <fn> masked for a text answer */
+    char qc_letter;       /* class of the last question (0 = text) */
+    int32_t qc_margin;
     uint32_t lex_us;    /* lexicon time of the last question */
 } ut_console;
 

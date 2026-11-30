@@ -48,15 +48,19 @@ def evaluate(model: Path, image: bytes, data: Path, limit: int | None = None) ->
 
 
 def margin_hex(m) -> str:
-    """float32 bit pattern as 8 hex digits (exact comparison in C), "-" for text answers."""
+    """float32 bit pattern as 8 hex digits (exact comparison in C), "-" for text answers; a
+    design-B classifier margin (int) as "i" + its 32-bit two's complement."""
     if m is None:
         return "-"
+    if isinstance(m, int):
+        return f"i{m & 0xFFFFFFFF:08x}"
     return f"{struct.unpack('<I', struct.pack('<f', np.float32(m)))[0]:08x}"
 
 
-def write_cases(model: Path, image: bytes, questions: list[str], out: Path) -> int:
+def write_cases(model: Path, image: bytes, questions: list[str], out: Path,
+                qc: bytes | None = None) -> int:  # fmt: skip
     """Golden question cases for `utiny-host --q-cases` (question, printed, margin bits)."""
-    ans = Answerer(model, image)
+    ans = Answerer(model, image, qc)
     max_q = ans.ref.cfg.ctx_len - 2 - 32
     rows = ["question\tprinted\tmargin\tdecision"]
     seen = set()

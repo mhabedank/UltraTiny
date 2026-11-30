@@ -135,7 +135,7 @@ Q_PROMPTS = [q for q, _, _ in Q_PAIRS] + [
 ]  # fmt: skip
 
 
-def train_q_tiny(chem: bytes) -> tuple[bytes, bytes]:
+def train_q_tiny(chem: bytes) -> tuple[bytes, bytes, bytes, bytes]:
     """Tiny UTNY v3 model overfitted on Q_PAIRS with the chemistry image, plus its question cases
     from the Python console reference (questions/answer.py)."""
     import tempfile
@@ -186,7 +186,16 @@ def train_q_tiny(chem: bytes) -> tuple[bytes, bytes]:
         write_model(mp, cfg, state, ab, meta)
         cp = Path(d) / "c.tsv"
         write_cases(mp, chem, Q_PROMPTS, cp)
-        return mp.read_bytes(), cp.read_bytes()
+        # design B: a small classifier on the same questions (plus typo variants), its cases
+        from ultratiny.questions.classifier import train_classifier
+
+        cls = [(q, img.view(v).letter if v else "") for q, v, _ in Q_PAIRS]
+        cls += [(q.lower(), c) for q, c in cls]
+        qc, _ = train_classifier(cls * 4, cls, chem, 7, n_buckets=128, dim=8, epochs=30,
+                                 log=lambda *_: None)  # fmt: skip
+        qb = Path(d) / "b.tsv"
+        write_cases(mp, chem, Q_PROMPTS, qb, qc.to_bytes())
+        return mp.read_bytes(), cp.read_bytes(), qc.to_bytes(), qb.read_bytes()
 
 
 def build(train: bool = True) -> dict[str, bytes]:
@@ -209,7 +218,8 @@ def build(train: bool = True) -> dict[str, bytes]:
     golden = make_golden(tmp, prompts, max_len=40, facts_bytes=chem)
     files["tiny_v2.utny"] = tmp.read_bytes()
     tmp.unlink()
-    files["q_tiny.utny"], files["q_tiny_qcases.tsv"] = train_q_tiny(chem)
+    (files["q_tiny.utny"], files["q_tiny_qcases.tsv"], files["q_tiny.utqc"],
+     files["q_tiny_b_qcases.tsv"]) = train_q_tiny(chem)  # fmt: skip
     files["tiny_v2_golden.json"] = (json.dumps(golden, ensure_ascii=False,
                                                separators=(",", ":")) + "\n").encode()  # fmt: skip
     n_fn = sum(c["tokens"][:1] == [FN] for c in golden["cases"])

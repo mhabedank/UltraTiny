@@ -281,6 +281,7 @@ class Gen:
             want = len(fact_lines) * share / d.mix_facts
             return lines * max(1, round(want / len(lines)))
 
+        lines_b: list[tuple[str, str]] = []
         bench = all_questions()
         held_norm = {norm_q(r["prompt"]) for r in held_combo + held_fam + val + held_explain}
         lines = []
@@ -299,9 +300,14 @@ class Gen:
                 self.stats["too_long"] += 1
                 continue
             lines.append((mk, a))
+            # design B (classifier): the typed question and its class (view letter or text)
+            lines_b.append((q, a[1] if a.startswith(FN_CHAR) else ""))
         rng.shuffle(lines)
         (out_dir / "train.txt").write_text("".join(f"{q}\t{a}\n" for q, a in lines),
                                            encoding="utf-8")  # fmt: skip
+        rng.shuffle(lines_b)
+        (out_dir / "train_b.tsv").write_text("".join(f"{q}\t{c}\n" for q, c in lines_b),
+                                             encoding="utf-8")  # fmt: skip
         sets = {"heldout_combo.jsonl": held_combo, "heldout_family.jsonl": held_fam,
                 "val.jsonl": val, "heldout_explain.jsonl": held_explain,
                 "demo.jsonl": [{"prompt": q, "expected": a} for q, a in lines[:200]]}  # fmt: skip

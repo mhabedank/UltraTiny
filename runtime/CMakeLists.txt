@@ -10,7 +10,8 @@ set(UT_SRCS
     src/alphabet.c
     src/console.c
     src/knowledge.c
-    src/lexicon.c)
+    src/lexicon.c
+    src/classifier.c)
 
 # Deterministic float math: no FMA contraction, no fast-math, float literals.
 set(UT_FLAGS -ffp-contract=off -fno-fast-math -fsingle-precision-constant)
@@ -90,6 +91,9 @@ endforeach()
 add_test(NAME q_cases_tiny
          COMMAND utiny-host --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
                  --q-cases ${FIXTURES}/q_tiny_qcases.tsv)
+add_test(NAME q_cases_tiny_b
+         COMMAND utiny-host --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
+                 --qc ${FIXTURES}/q_tiny.utqc --q-cases ${FIXTURES}/q_tiny_b_qcases.tsv)
 file(GLOB Q_CASES ${MODELS}/*_qcases.tsv)
 foreach(cases ${Q_CASES})
     get_filename_component(name ${cases} NAME)
@@ -141,6 +145,9 @@ if(UT_IMAGE_ACCESS_CHECK)
         add_test(NAME lexicon_${topic}_checked
                  COMMAND test_lexicon_checked ${MODELS}/${topic}.utki ${cases})
     endforeach()
+    add_test(NAME q_cases_tiny_b_checked
+             COMMAND utiny-host-checked --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
+                     --qc ${FIXTURES}/q_tiny.utqc --q-cases ${FIXTURES}/q_tiny_b_qcases.tsv)
     add_test(NAME q_cases_tiny_checked
              COMMAND utiny-host-checked --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
                      --q-cases ${FIXTURES}/q_tiny_qcases.tsv)

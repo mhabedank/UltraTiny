@@ -88,6 +88,7 @@ void console_uart_init(ut_console_io *io) {
     io->sys_stats = sys_stats;
     io->board = "ESP32";
     io->kb = NULL; /* legacy board: no knowledge image (specs/006/008 target the NodeMCU) */
+    io->qc = NULL; /* no question classifier either (specs/009) */
     int32_t dummy[2];
     cpu_load(dummy); /* baseline for the first /stats */
 }

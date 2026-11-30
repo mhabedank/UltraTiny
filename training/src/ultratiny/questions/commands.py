@@ -117,8 +117,28 @@ def cmd_cases(a) -> int:
     qs: list[str] = []
     for s in a.set or []:
         qs += [r["question"] for r in read_tsv(Path(s))]
-    n = write_cases(Path(a.model), Path(a.image).read_bytes(), qs, Path(a.out))
+    qc = Path(a.qc).read_bytes() if getattr(a, "qc", None) else None
+    n = write_cases(Path(a.model), Path(a.image).read_bytes(), qs, Path(a.out), qc)
     print(f"questions: wrote {n} question cases to {a.out}")
+    return 0
+
+
+def cmd_train_qc(a) -> int:
+    import json
+
+    from ..datagen import read_jsonl
+    from .classifier import read_pairs, train_classifier
+
+    data = Path(a.data)
+    pairs = read_pairs(data / "train_b.tsv")
+    val = [(r["prompt"], r["letter"]) for r in read_jsonl(data / "val.jsonl")]
+    image = Path(a.image).read_bytes() if a.image else (data / "knowledge.utki").read_bytes()
+    qc, rep = train_classifier(pairs, val, image, a.seed, a.buckets, a.dim)
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(qc.to_bytes())
+    print(json.dumps(rep, indent=1))
+    print(f"questions: wrote {out} ({rep['size']} B of 58,982 B)")
     return 0
 
 
@@ -149,4 +169,13 @@ def add_parser(sub) -> None:
     cs.add_argument("--image", required=True)
     cs.add_argument("--set", action="append", help="question sets (TSV with `question`)")
     cs.add_argument("--out", required=True)
+    cs.add_argument("--qc", help="design-B classifier (UTQC)")
     cs.set_defaults(func=cmd_cases)
+    tq = qs.add_parser("train-qc", help="train and export the design-B classifier (UTQC)")
+    tq.add_argument("--data", required=True, help="datagen output (train_b.tsv, val.jsonl)")
+    tq.add_argument("--image", help="knowledge image (default: DATA/knowledge.utki)")
+    tq.add_argument("--seed", type=int, default=1234)
+    tq.add_argument("--buckets", type=int, default=512)
+    tq.add_argument("--dim", type=int, default=24)
+    tq.add_argument("--out", required=True)
+    tq.set_defaults(func=cmd_train_qc)

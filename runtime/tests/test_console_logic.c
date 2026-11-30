@@ -132,7 +132,7 @@ static void test_fn_console(const char *dir, const char *models) {
     CHECK(ut_ctx_init(&c, &m, arena, need) == UT_OK);
     static fake_io f;
     memset(&f, 0, sizeof f);
-    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, &facts};
+    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, &facts, NULL};
     static ut_console k;
     ut_console_init(&k, &c, &m, need, &io, UT_OK);
 
@@ -262,7 +262,7 @@ static void test_q_console(const char *dir, const char *models) {
     CHECK(ut_ctx_init(&c, &m, arena, need) == UT_OK);
     static fake_io f;
     memset(&f, 0, sizeof f);
-    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, &facts};
+    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, &facts, NULL};
     static ut_console k;
     ut_console_init(&k, &c, &m, need, &io, UT_OK);
     CHECK(k.path == 1 && k.lex.ok);
@@ -327,7 +327,7 @@ int main(int argc, char **argv) {
     ut_ctx c;
     CHECK(ut_ctx_init(&c, &m, arena, need) == UT_OK);
     fake_io f = {0};
-    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, NULL};
+    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, NULL, NULL};
     static ut_console k;
     ut_console_init(&k, &c, &m, need, &io, UT_OK);
     CHECK(k.max_answer == m.ctx_len - 3); /* default answer cap fits the context */
@@ -464,7 +464,7 @@ int main(int argc, char **argv) {
 
     /* Trace off: the answer output is exactly "\r\n" + answer + "\r\n> " (unchanged). */
     static ut_console o;
-    ut_console_io io2 = {f_read, f_write, f_millis, NULL, &f, f_micros, f_sys, "Testboard", NULL};
+    ut_console_io io2 = {f_read, f_write, f_millis, NULL, &f, f_micros, f_sys, "Testboard", NULL, NULL};
     ut_console_init(&o, &c, &m, need, &io2, UT_OK);
     o.arena_cap = 96 * 1024;
     c.clock_us = fake_clock;

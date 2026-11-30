@@ -186,8 +186,10 @@ class Reference:
         temperature: float | None = None,
         seed: int = 1,
         record_logits: bool = False,
+        mask: int | None = None,
     ) -> dict:
-        """As generate(), from given prompt token ids (<bos> … <sep>), e.g. with slot markers."""
+        """As generate(), from given prompt token ids (<bos> … <sep>), e.g. with slot markers;
+        `mask` is a token id that is never generated (design B text answers, specs/009)."""
         self.reset()
         ab = self.m.alphabet
         if len(prompt_ids) >= self.cfg.ctx_len:
@@ -198,6 +200,9 @@ class Reference:
         while True:
             if record_logits:
                 all_logits.append(logits.copy())
+            if mask is not None:
+                logits = logits.copy()
+                logits[mask] = -np.inf
             if temperature is None:
                 tok = int(np.argmax(logits))
             else:
