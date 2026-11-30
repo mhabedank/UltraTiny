@@ -1,14 +1,16 @@
 # Question understanding for the chess topic on CPU (specs/009 research R12, task T034): proves
-# that a new topic gets a question side from its data alone.
+# that a new topic gets a question side from its data alone. 4 × 128 instead of R12's 2 × 64: the
+# small model refused half of the unseen questions (F1 43.9 against 70.7, measurements.md); CPU
+# time about 20 min on 4 cores (< 30 min), arena 35.5 of 40 KB.
 #   cd training && uv run ut pipeline --config configs/schach-009.toml --out runs/schach-009 --device cpu
 name = "schach-009"
 
 [model]
-d_model = 64
-n_layers = 2
+d_model = 128
+n_layers = 4
 n_heads = 4
 n_kv_heads = 1
-d_ff = 192
+d_ff = 384
 ctx_len = 104
 
 [data]
@@ -27,7 +29,7 @@ mix_facts = 0.70
 mix_explain = 0.0
 
 [train]
-steps = 3000
+steps = 6000
 batch_size = 64
 lr = 3e-3
 min_lr = 2e-4
