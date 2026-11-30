@@ -369,7 +369,7 @@ static int min_dist(const char *w, int wl, int wsl, const char *f, int fl, int k
 }
 
 /* One-word entries within the typo limit of w (or of w without its longest suffix, if ≥ 4 bytes
- * remain), rank 2 + edits. Nothing when w is a known question word or as close to one as to any
+ * remain), rank 2 + edits. Nothing when w is a known question word or closer to one than to any
  * entry (lexicon.py _typo). Returns 0, or -1 on a read error. */
 static int typo(ut_lex *lx, const char *w, int wl, hits_t *hs) {
     hs->n = 0;
@@ -420,7 +420,7 @@ static int typo(ut_lex *lx, const char *w, int wl, hits_t *hs) {
         if (rd16(lx, lx->off_vocab + 2u * i, &so) != 0) return -1;
         int fl = ut_kb_str(lx->kb, so, f, sizeof f);
         if (fl < 0) return -1;
-        if (min_dist(w, wl, wsl, f, fl, k) <= best) {
+        if (min_dist(w, wl, wsl, f, fl, k) < best) { /* a tie goes to the name */
             hs->n = 0;
             return 0;
         }

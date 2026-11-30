@@ -319,7 +319,7 @@ def write_image(
         o_lex = off + len(data_b)
         data_b += lex_b
         o_lang = off + len(data_b)
-        lang_b = pack_lang(qd, strings)
+        lang_b = pack_lang(qd, strings, {e.form for e in entries})
         data_b += lang_b
         sizes["lexicon"] = len(lex_b) + len(lang_b)
         crc = codes_crc([(v.name, letters[v.name]) for v in topic.views.values()])

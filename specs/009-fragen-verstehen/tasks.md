@@ -77,7 +77,7 @@ generator and console path A. Every story builds on them.
 - [X] T017 Golden question cases: `ut questions cases` writes question → marked ids, decision, margin bits, printed answer (research R14) from `Reference.answer`; CTest runs `utiny-host --q-cases` on every `models/*_qcases.tsv` and on a fixture case file, normal and checked builds (runtime/CMakeLists.txt).
 - [X] T018 Chemistry question data, legacy views: topics/chemie/questions.toml with the 006 forms of training/data/templates/hybrid.toml moved to their 26 views (placeholders `{name}`/`{key}` as in contracts/topic-questions.md), topics/chemie/synonyms.tsv from training/data/facts/chemie_aliase.tsv, `language`/`questions`/`synonyms` in topics/chemie/topic.toml; rebuild models/chemie.utki (v2) and models/chemie_cases.tsv; `ut knowledge check --compat` still 3,169 of 3,169.
 - [X] T019 CPU smoke run per quickstart §3–4: training/configs/q-smoke.toml (small dims, few steps, chemistry legacy views only), `ut pipeline` exports UTNY v3, cases A pass on the host; commit runtime/tests/fixtures/q_smoke.utny and its case file for CTest.
-- [ ] T020 [P] tools/device_questions.py (contracts/cli.md) on top of tools/devlib.py: runs a question case file on the board through `/verstehen` and normal answers, compares printed answers, reports lexicon time and total time per question.
+- [X] T020 [P] tools/device_questions.py (contracts/cli.md) on top of tools/devlib.py: runs a question case file on the board through `/verstehen` and normal answers, compares printed answers, reports lexicon time and total time per question.
 
 **Checkpoint**: an exact-match question round trip works on the host: typed question → lexicon → v3 model → `<fn>` letter marker → resolved key → answer, identical in C and Python.
 

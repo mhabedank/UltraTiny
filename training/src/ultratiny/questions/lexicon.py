@@ -83,9 +83,10 @@ def build_entries(topic, qd: QuestionData, lay, rel_vids: dict[str, dict[str, in
     return sorted(out, key=lambda e: (e.form, e.kind, e.rel, e.target, e.synonym))
 
 
-def vocabulary(qd: QuestionData) -> list[bytes]:
+def vocabulary(qd: QuestionData, forms: set[bytes] | None = None) -> list[bytes]:
     """Known question words: the normalised words of every form (slots removed), ≥ 4 bytes, not
-    stop words or numbers; sorted. They are never read as a misspelled name (research R4)."""
+    stop words or numbers, and not (inflected) entry forms themselves; sorted. A typed word that is
+    one of them, or closer to one than to any entry, is never read as a misspelled name (R4)."""
     from .forms import SLOT_RE
 
     fold = qd.lang.fold_bytes
@@ -96,6 +97,17 @@ def vocabulary(qd: QuestionData) -> list[bytes]:
             for w in norm_bytes(SLOT_RE.sub(" ", f.text).encode(), fold).split(b" "):
                 if len(w) >= 4 and w not in stop and not w.isdigit():
                     out.add(w)
+    if forms:
+        suf = [s.encode() for s in qd.lang.suffixes]
+
+        def entry_like(w: bytes) -> bool:
+            if w in forms:
+                return True
+            if any(w.endswith(s) and len(w) - len(s) >= 3 and w[: -len(s)] in forms for s in suf):
+                return True
+            return any(w + s in forms for s in suf)
+
+        out = {w for w in out if not entry_like(w)}
     return sorted(out)
 
 
@@ -107,7 +119,7 @@ def pack_entries(entries: list[Entry], strings) -> bytes:
     return bytes(b)
 
 
-def pack_lang(qd: QuestionData, strings) -> bytes:
+def pack_lang(qd: QuestionData, strings, forms: set[bytes] | None = None) -> bytes:
     """Language section (contracts/lexicon.md §5): fold pairs, suffixes, stop words, numbers,
     topic inflections; strings in the image's string area; padded to 4 bytes."""
     lang = qd.lang
@@ -140,7 +152,7 @@ def pack_lang(qd: QuestionData, strings) -> bytes:
     b.append(len(infl))
     for t, e in infl:
         b += struct.pack("<HH", strings.add(t), strings.add(e))
-    voc = vocabulary(qd)
+    voc = vocabulary(qd, forms)
     b += struct.pack("<H", len(voc))
     for w in voc:
         b += struct.pack("<H", strings.add(w))
@@ -325,7 +337,7 @@ class Lexicon:
 
     def _typo(self, w: bytes) -> list[tuple[int, int]]:
         """(2 + edits, entry index) hits within the typo limit; none when w is a known question
-        word or as close to one as to any entry (data-model.md Language data, vocabulary)."""
+        word or closer to one than to any entry (data-model.md Language data, vocabulary)."""
         k = typo_limit(len(w))
         if not k or w in self.vocab:
             return []
@@ -345,7 +357,7 @@ class Lexicon:
                 hits.append(i)
         if best > k:
             return []
-        if any(self._min_dist(w, ws, v, k) <= best for v in self.vocab):
+        if any(self._min_dist(w, ws, v, k) < best for v in self.vocab):  # a tie goes to the name
             return []
         return [(2 + best, h) for h in hits]
 
