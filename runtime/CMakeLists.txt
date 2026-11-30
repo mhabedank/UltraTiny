@@ -103,6 +103,16 @@ foreach(cases ${Q_CASES})
              COMMAND utiny-host --model ${MODELS}/${name}.utny --facts ${MODELS}/${qtopic}.utki
                      --q-cases ${cases})
 endforeach()
+# Design B: models/<model>_bqcases.tsv runs with the classifier models/<model>.utqc.
+file(GLOB QB_CASES ${MODELS}/*_bqcases.tsv)
+foreach(cases ${QB_CASES})
+    get_filename_component(name ${cases} NAME)
+    string(REPLACE "_bqcases.tsv" "" name ${name})
+    string(REGEX REPLACE "-.*" "" qtopic ${name})
+    add_test(NAME qb_cases_${name}
+             COMMAND utiny-host --model ${MODELS}/${name}.utny --facts ${MODELS}/${qtopic}.utki
+                     --qc ${MODELS}/${name}.utqc --q-cases ${cases})
+endforeach()
 add_test(NAME parity_tiny_v2
          COMMAND utiny-host --model ${FIXTURES}/tiny_v2.utny --facts ${MODELS}/chemie.utki
                  --golden ${FIXTURES}/tiny_v2_golden.json)

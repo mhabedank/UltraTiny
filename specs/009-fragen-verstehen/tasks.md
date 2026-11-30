@@ -166,7 +166,7 @@ generator and console path A. Every story builds on them.
 
 - [ ] T045 🔌 Board run of the chosen design: firmware, model, image, classifier (if B); boot lines; `device_questions.py` with models/chemie-009_qcases.tsv (all identical, SC-009); lexicon ≤ 20 ms; `tools/bench.py board` on the chemistry suite (T1 ≤ 2 s, T2 ≥ 5 chars/s, SC-007); budgets with `budget_report.py --qc` (SC-008); record in measurements.md.
 - [ ] T046 🔌 Demo bench/demo/009.tsv (FR-019: 10–15 items, ≥ 2 typo/inflection, ≥ 2 reverse/list, 1 synonym, 1 unknown object, 1 off-topic) next to `chemie-nodemcu` with tools/bench_demo.py; commit bench/results/demo_009.md.
-- [ ] T047 [P] CI: question cases of committed models in the runtime-host job, competency check through the lexicon (T029), classifier budget (T039) in .github/workflows/ci.yml; Makefile target `questions` (build topics, cases).
+- [X] T047 [P] CI: question cases of committed models in the runtime-host job, competency check through the lexicon (T029), classifier budget (T039) in .github/workflows/ci.yml; Makefile target `questions` (build topics, cases).
 - [ ] T048 [P] Docs: specs/ROADMAP.md (step 4 status, KPIs F8/F9, decision A/B), README.md, training/README.md, training/SPARK.md (chemie-009 runs), DATA_LICENSES.md (synonym sources), topics/README.md (questions.toml, synonyms.tsv).
 - [ ] T049 Final check: `make budget BOARD=nodemcu`, full CTest suite (incl. checked builds), pytest, ruff; CI green; walk through quickstart.md; tick specs/009-fragen-verstehen/checklists/requirements.md and the spec's success criteria in measurements.md.
 

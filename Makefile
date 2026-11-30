@@ -21,7 +21,7 @@ BOARD              ?= nodemcu
 
 .PHONY: test test-python test-runtime flash-model monitor budget starter nodemcu qemu observe \
 	observe-host nodemcu-build nodemcu-flash nodemcu-flash-model nodemcu-flash-facts nodemcu-monitor \
-	spark-loss hybrid-smoke knowledge
+	spark-loss hybrid-smoke knowledge questions
 
 test: test-python test-runtime
 
@@ -41,6 +41,32 @@ knowledge:
 		id=$$(basename $$t); \
 		uv run ut knowledge build --topic $$t --out ../models/$$id.utki && \
 		uv run ut knowledge cases --image ../models/$$id.utki --out ../models/$${id}_cases.tsv || exit 1; \
+	done
+
+# Question side (specs/009-fragen-verstehen): images, lexicon cases of every topic with a
+# questions.toml (forms + the suite's robust/reverse/unseen sets; chemistry also the short test),
+# and question cases of every committed model models/<topic>-<run>.utny that has a cases file
+# (all sets of bench/suites/<topic>; design B as <run>_bqcases.tsv with <run>.utqc).
+questions: knowledge
+	cd training && for t in ../topics/*/; do \
+		id=$$(basename $$t); \
+		[ -f $$t/questions.toml ] || continue; \
+		sets=""; for s in robust reverse unseen; do \
+			f=../bench/suites/$$id/sets/$$s.tsv; [ -f $$f ] && sets="$$sets --set $$f"; \
+		done; \
+		[ $$id = chemie ] && sets="$$sets --set data/eval/kurzarbeit.tsv"; \
+		uv run ut questions lexcases --topic $$t --image ../models/$$id.utki $$sets \
+			--out ../models/$${id}_lexcases.tsv || exit 1; \
+	done; \
+	for m in ../models/*-*.utny; do \
+		n=$$(basename $$m .utny); topic=$${n%%-*}; \
+		[ -f ../models/$$topic.utki ] && [ -f ../models/$${n}_qcases.tsv ] || continue; \
+		sets=""; for f in ../bench/suites/$$topic/sets/*.tsv; do sets="$$sets --set $$f"; done; \
+		uv run ut questions cases --model $$m --image ../models/$$topic.utki $$sets \
+			--out ../models/$${n}_qcases.tsv || exit 1; \
+		[ -f ../models/$$n.utqc ] || continue; \
+		uv run ut questions cases --model $$m --image ../models/$$topic.utki $$sets \
+			--qc ../models/$$n.utqc --out ../models/$${n}_bqcases.tsv || exit 1; \
 	done
 
 # Hybrid pipeline smoke run on CPU (specs/006-hybrid-chemielehrer quickstart §4).
