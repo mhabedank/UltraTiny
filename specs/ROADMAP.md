@@ -155,7 +155,9 @@ Entscheidungen für 012 und 013 liefert.
   Lexikon allein: **97,0 %** der Tippfehler- und Beugungsfälle (Ziel 95 %). Zwei Varianten:
   (A) das Sprachmodell schreibt `<fn>` + Ansicht + Platzhalter, (B) ein eigener Klassifikator
   (13,7 KB, nur Ganzzahlen) wählt die Ansicht. C = Python für Lexikon, Klassifikator und Konsole.
-  Schach bekommt seine Fragen-Seite ohne Codeänderung. Offen: `chemie-hybrid` und `chemie-009`
+  Schach bekommt seine Fragen-Seite ohne Codeänderung (4 × 128, 16 min auf der CPU): F1 **70,7 %**,
+  F8 82,4 % – das Ziel von 85 % (SC-006) ist noch verfehlt; mehr Frageformen sind der nächste
+  Schritt. Offen: `chemie-hybrid` und `chemie-009`
   mit je 3 Seeds auf dem Spark, Vergleich und Wahl, Board-Messung, Demo neben `chemie-nodemcu`.
   Messprotokoll: [`specs/009-fragen-verstehen/measurements.md`](009-fragen-verstehen/measurements.md).
 

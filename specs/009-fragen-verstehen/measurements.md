@@ -86,3 +86,46 @@ with an early name. Design B keeps the in-place marked line (it runs only at Ent
 Parity of path B: 390 question cases from the chemistry classifier (`utiny-host --qc --q-cases`)
 and the tiny B fixture (`q_tiny_b_qcases.tsv`): 0 different, normal and checked builds. CTest:
 27 of 27 (committed `models/<model>_bqcases.tsv` run with `models/<model>.utqc`).
+
+## Chess (T033, T034, T041, SC-006)
+
+Topic data only (`topics/schach/questions.toml`: 14 views, 10–11 forms each; `synonyms.tsv`: 4
+synonyms; `texts.tsv`), `models/schach.utki` v2 (3,832 B, codes CRC `1e9dd6fa`), no code change in
+the chess commits (95f9a0b, 3016fec touch only `topics/schach/`, `models/schach*`,
+`training/configs/schach-009.toml`). Generator: 7,580 training lines, 345 validation, 69 held-back
+family questions; 54 lines dropped as benchmark questions.
+
+| Model | CPU (4 cores) | val | held-back families | Size / arena |
+|-------|---------------|-----|--------------------|--------------|
+| 2 × 64, 3,000 steps (R12) | 2 min 39 s | 88.1 % | 39.1 % | 88,664 B / 11.5 KB |
+| **4 × 128, 6,000 steps (committed)** | 15 min 56 s | 95.9 % | 68.1 % | 602,328 B / 35.5 of 40 KB |
+
+Threshold of the committed model 5.11 (1.2 % of `val` answers turned into unknown). Classifier
+(design B): 12,788 B, the same file for both models (same data).
+
+`tools/bench.py pc --suite ../bench/suites/schach` (41 unseen, 17 robust, 7 off-topic):
+
+| Model | Design | F1 | F2 | F3 | F4 | F8 |
+|-------|--------|----|----|----|----|----|
+| 2 × 64 | A | 43.9 | 2.4 | 85.7 | 51.2 | 35.3 |
+| 2 × 64 | B | 70.7 | 4.9 | 100.0 | 7.3 | 76.5 |
+| 4 × 128 | A | **70.7** | 7.3 | 85.7 | 17.1 | **82.4** |
+| 4 × 128 | B | 68.3 | 2.4 | 100.0 | 7.3 | 76.5 |
+
+**SC-006 (≥ 85 % of the chess acceptance questions) is not met**: 70.7 % with either design.
+Lexicon alone finds 38 of 41 unseen questions and 15 of 15 robust fact items, so the gap is the
+view choice. Remaining misses of the committed model (A): "Wie bewegt sich …?" / "In welche
+Richtungen zieht …?" refused (move view, phrasings outside the forms), start-square questions with
+"Wo steht/starten …" refused, profile questions ("Was weißt du über …?") answered with another
+view, "Gehört der Turm zu den Leichtfiguren?" answered with the list view, and two objects of the
+same class in one question ("Wie viele Bauern ist ein Turm wert?": the first mention wins, a known
+limit of the lexicon resolution). More forms per view (written without looking at the test sets,
+user review T027) are the next step; they need no code change.
+
+Scoring fix found while measuring (94d2888, before any result was committed): the chess suite
+expected only the first value of list answers (`art< Leichtfigur` → "Läufer"), so the full answer
+"Läufer und Springer" counted as a wrong fact. `facts.tsv` now has one row per list value and an
+answer is correct only with the whole list; chemistry and allgemein are unchanged (one row per fact).
+
+Parity: `q_cases_schach-009` (65 cases, A) and `qb_cases_schach-009` (65 cases, B), 0 different;
+`lexicon_schach` 265 cases, 0 different (normal and checked builds). CTest: 31 of 31.
