@@ -27,6 +27,14 @@ only *propose* missing facts (`ut knowledge propose`, written to `topics/<id>/pr
 accepts each row and enters its real, allowed source before `ut knowledge accept` copies it into
 `facts/accepted.tsv`. The chess topic (`topics/schach/`) is written by the project (`own`).
 
+Question side (specs/009-fragen-verstehen): question forms (`topics/<id>/questions.toml`),
+synonyms (`topics/<id>/synonyms.tsv`) and the German language data (`training/data/lang/de.toml`:
+fold pairs, endings, stop words, number words) are written for this project (`own`; chemistry
+synonyms reuse the spec 006 aliases in `training/data/facts/chemie_aliase.tsv`, also `own`).
+Every synonym row carries a `source`, checked against the prefixes above. Forms and synonyms were
+drafted in the project's coding sessions, like the topic facts, and are reviewed by a person
+(specs/009 T027); none is copied from a dictionary or a third-party corpus.
+
 Benchmark data (specs/007-benchmark-kpi-bericht): everything under `bench/` is evaluation-only and
 never used for training (the data generators drop benchmark questions). Its questions and topic
 texts are proposed by one of the local models listed under `llm` (`llm:<model>` per row in

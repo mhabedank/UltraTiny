@@ -13,13 +13,15 @@ NODEMCU_MODEL_MAX  := 688128
 FACTS              ?= models/chemie.utki
 NODEMCU_FACTS_ADDR := 0x100000
 NODEMCU_FACTS_MAX  := 58982
+NODEMCU_QC_ADDR    := 0x110000
+NODEMCU_QC_MAX     := 58982
 ESPTOOL            ?= esptool.py
 PIO_BUILD          := firmware-nodemcu/.pio/build/nodemcuv2
 BOARD              ?= nodemcu
 
 .PHONY: test test-python test-runtime flash-model monitor budget starter nodemcu qemu observe \
 	observe-host nodemcu-build nodemcu-flash nodemcu-flash-model nodemcu-flash-facts nodemcu-monitor \
-	spark-loss hybrid-smoke knowledge
+	spark-loss hybrid-smoke knowledge questions
 
 test: test-python test-runtime
 
@@ -39,6 +41,32 @@ knowledge:
 		id=$$(basename $$t); \
 		uv run ut knowledge build --topic $$t --out ../models/$$id.utki && \
 		uv run ut knowledge cases --image ../models/$$id.utki --out ../models/$${id}_cases.tsv || exit 1; \
+	done
+
+# Question side (specs/009-fragen-verstehen): images, lexicon cases of every topic with a
+# questions.toml (forms + the suite's robust/reverse/unseen sets; chemistry also the short test),
+# and question cases of every committed model models/<topic>-<run>.utny that has a cases file
+# (all sets of bench/suites/<topic>; design B as <run>_bqcases.tsv with <run>.utqc).
+questions: knowledge
+	cd training && for t in ../topics/*/; do \
+		id=$$(basename $$t); \
+		[ -f $$t/questions.toml ] || continue; \
+		sets=""; for s in robust reverse unseen; do \
+			f=../bench/suites/$$id/sets/$$s.tsv; [ -f $$f ] && sets="$$sets --set $$f"; \
+		done; \
+		[ $$id = chemie ] && sets="$$sets --set data/eval/kurzarbeit.tsv"; \
+		uv run ut questions lexcases --topic $$t --image ../models/$$id.utki $$sets \
+			--out ../models/$${id}_lexcases.tsv || exit 1; \
+	done; \
+	for m in ../models/*-*.utny; do \
+		n=$$(basename $$m .utny); topic=$${n%%-*}; \
+		[ -f ../models/$$topic.utki ] && [ -f ../models/$${n}_qcases.tsv ] || continue; \
+		sets=""; for f in ../bench/suites/$$topic/sets/*.tsv; do sets="$$sets --set $$f"; done; \
+		uv run ut questions cases --model $$m --image ../models/$$topic.utki $$sets \
+			--out ../models/$${n}_qcases.tsv || exit 1; \
+		[ -f ../models/$$n.utqc ] || continue; \
+		uv run ut questions cases --model $$m --image ../models/$$topic.utki $$sets \
+			--qc ../models/$$n.utqc --out ../models/$${n}_bqcases.tsv || exit 1; \
 	done
 
 # Hybrid pipeline smoke run on CPU (specs/006-hybrid-chemielehrer quickstart §4).
@@ -80,6 +108,19 @@ nodemcu-flash-facts:
 	@magic=$$(head -c 4 "$(FACTS)"); if [ "$$magic" != "UTKI" ]; then \
 		echo "Not a UTKI knowledge image: $(FACTS)"; exit 1; fi
 	$(ESPTOOL) --port $(PORT) write_flash $(NODEMCU_FACTS_ADDR) "$(FACTS)"
+
+# Flash only the question classifier (design B, specs/009) to 0x110000. QC=... picks the file.
+nodemcu-flash-qc:
+	@test -f "$(QC)" || { echo "Classifier not found: $(QC)"; exit 1; }
+	@size=$$(wc -c < "$(QC)"); if [ $$size -gt $(NODEMCU_QC_MAX) ]; then \
+		echo "Classifier too large: $$size > $(NODEMCU_QC_MAX) bytes"; exit 1; fi
+	@magic=$$(head -c 4 "$(QC)"); if [ "$$magic" != "UTQC" ]; then \
+		echo "Not a UTQC classifier: $(QC)"; exit 1; fi
+	$(ESPTOOL) --port $(PORT) write_flash $(NODEMCU_QC_ADDR) "$(QC)"
+
+# Clear the classifier area: the board answers with design A again.
+nodemcu-erase-qc:
+	$(ESPTOOL) --port $(PORT) erase_region $(NODEMCU_QC_ADDR) 0x10000
 
 nodemcu-monitor:
 	cd firmware-nodemcu && pio device monitor -p $(PORT) -b 115200

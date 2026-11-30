@@ -95,13 +95,47 @@ void ut_console_init(ut_console *k, ut_ctx *c, const ut_model *m, size_t arena_b
         meta_str(m->meta, "topic", k->model_topic, sizeof k->model_topic);
         ut_kb_check_topic(k->io.kb, k->model_topic);
     }
+    if (k->state != UT_ST_HALT_ERROR && m && m->n_markers) {
+        /* specs/009: a v3 model needs the lexicon and the image its codes were trained with */
+        char codes[16], want[16], mg[16];
+        meta_str(m->meta, "codes", codes, sizeof codes);
+        meta_str(m->meta, "margin", mg, sizeof mg);
+        k->threshold = mg[0] ? (float)atof(mg) : 0.0f;
+        k->path = 2;
+        if (k->io.kb && ut_lex_open(&k->lex, k->io.kb)) {
+            snprintf(want, sizeof want, "%08lx", (unsigned long)k->io.kb->codes_crc);
+            if (!strcmp(codes, want) && m->n_markers == 2 * k->io.kb->n_classes + 1) k->path = 1;
+        }
+        k->use_qc = k->path == 1 && k->io.qc && k->io.qc->status == UT_QC_OK;
+    }
+}
+
+/* top1 - top2 of the logits (specs/009 research R7). */
+static float lg_margin(const float *lg, int n) {
+    float a = -INFINITY, b = -INFINITY;
+    for (int i = 0; i < n; i++) {
+        if (lg[i] > a) {
+            b = a;
+            a = lg[i];
+        } else if (lg[i] > b) {
+            b = lg[i];
+        }
+    }
+    return a - b;
+}
+
+/* Typed line as UTF-8 for the lexicon. */
+static size_t line_utf8(const ut_console *k, char *dst, size_t cap) {
+    size_t n = 0;
+    for (int i = 0; i < k->line_len && n + 4 < cap; i++) n += (size_t)ut_utf8_encode(k->line[i], dst + n);
+    return n;
 }
 
 /* "Wissen: ..." status line for the banner and /info (specs/008 contracts/query.md). */
 static void kb_line(ut_console *k) {
     const ut_kb *kb = k->io.kb;
     if (kb && kb->status == UT_KB_OK)
-        outf(k, "Wissen: OK v%d, Thema %s (Schema %u), %u Fakten, data %08lx%s", UT_KB_VERSION,
+        outf(k, "Wissen: OK v%d, Thema %s (Schema %u), %u Fakten, data %08lx%s", (int)kb->version,
              kb->topic, (unsigned)kb->schema_version, (unsigned)kb->n_answerable,
              (unsigned long)kb->sha4, k->model_topic[0] ? "" : ", Thema nicht gepr\xC3\xBC" "ft");
     else if (kb && kb->status == UT_KB_WRONG_TOPIC)
@@ -109,6 +143,19 @@ static void kb_line(ut_console *k) {
     else
         outf(k, "Wissen: %s%s", ut_kb_status_str(kb ? kb->status : UT_KB_MISSING),
              kb && kb->status == UT_KB_MISSING ? " (make nodemcu-flash-facts)" : "");
+    if (k->m && k->m->n_markers) { /* specs/009 */
+        if (k->lex.ok)
+            outf(k, "\r\nLexikon: OK, %u Eintr\xC3\xA4ge", (unsigned)k->io.kb->n_lexicon);
+        else
+            out(k, "\r\nLexikon: fehlt");
+        if (k->path == 1 && k->use_qc)
+            outf(k, "\r\nKlassifikator: OK (Design B), %u Klassen, Schwelle %ld",
+                 (unsigned)k->io.qc->n_classes, (long)k->io.qc->threshold);
+        else if (k->path == 1)
+            outf(k, " (Design A, Schwelle %.2f)", (double)k->threshold);
+        else if (k->lex.ok)
+            out(k, "\r\nWissen: passt nicht zum Modell");
+    }
 }
 
 void ut_console_banner(ut_console *k) {
@@ -124,7 +171,8 @@ void ut_console_banner(ut_console *k) {
     char name[48];
     meta_str(k->m->meta, "name", name, sizeof name);
     outf(k, "Modell: %s | Format v%d | %lu Parameter | %lu KB Flash | %lu KB RAM\r\n",
-         name[0] ? name : "?", k->m->has_fn ? 2 : 1, (unsigned long)k->m->n_params,
+         name[0] ? name : "?", k->m->n_markers ? 3 : (k->m->has_fn ? 2 : 1),
+         (unsigned long)k->m->n_params,
          (unsigned long)((k->m->size + 1023) / 1024), (unsigned long)((k->arena_bytes + 1023) / 1024));
     if (k->m->has_fn || k->io.kb) {
         kb_line(k);
@@ -145,6 +193,7 @@ static void cmd_help(ut_console *k) {
            "  /trace aus|an|json           Modell-Trace nach jeder Antwort (Standard aus)\r\n"
            "  /raw an|aus                  Funktionsausgabe zus\xC3\xA4tzlich roh zeigen\r\n"
            "  /wissen [ansicht schl\xC3\xBCssel] Wissens-Abfrage ohne Modell, z. B. /wissen O Cu\r\n"
+           "  /verstehen [frage]           wie das Lexikon eine Frage liest; ohne Frage: letzte Antwort\r\n"
            "Strg-C bricht eine Antwort ab.");
 }
 
@@ -203,9 +252,56 @@ static int cmd_wissen(ut_console *k) {
     return 1;
 }
 
+/* /verstehen [question] (specs/009 FR-022, contracts/model-io.md §4). */
+static int cmd_verstehen(ut_console *k) {
+    static const char kw[] = "/verstehen";
+    const size_t n_kw = sizeof kw - 1;
+    if (strncmp(k->cmd, kw, n_kw) != 0 || (k->cmd[n_kw] != 0 && k->cmd[n_kw] != ' ')) return 0;
+    const char *arg = k->cmd + n_kw;
+    while (*arg == ' ') arg++;
+    if (!k->lex.ok) {
+        out(k, "\r\nLexikon: fehlt");
+        return 1;
+    }
+    static const char *const kinds[] = {"Schl\xC3\xBCssel", "Name", "Wert"};
+    if (*arg) {
+        uint32_t t0 = now_us(k);
+        ut_lex_mark(&k->lex, arg, strlen(arg), &k->lexr);
+        k->lex_us = now_us(k) - t0;
+    }
+    const ut_lex_result *r = &k->lexr;
+    out(k, "\r\nLexikon:");
+    if (r->n == 0) out(k, " nichts gefunden");
+    for (int i = 0; i < r->n; i++) {
+        const ut_lex_mention *mm = &r->m[i];
+        char key[64];
+        int kl = mm->cand[0].kind == UT_LEX_VALUE
+                     ? ut_kb_value_key(k->io.kb, mm->cand[0].rel, mm->cand[0].target, key, sizeof key)
+                     : ut_kb_obj_key(k->io.kb, mm->cand[0].target, key, sizeof key);
+        outf(k, " <%d>=%.*s (%s, %s%d)", mm->marker, kl > 0 ? kl : 0, key, kinds[mm->cand[0].kind],
+             mm->rank == 0 ? "genau" : (mm->rank == 1 ? "gebeugt" : "Tippfehler "),
+             mm->rank >= 2 ? mm->rank - 2 : 0);
+    }
+    out(k, "\r\nZeile: ");
+    for (int i = 0; i < r->out_len; i++) {
+        unsigned char c = (unsigned char)r->out[i];
+        if (c >= UT_LEX_MARK0 && c < UT_LEX_MARK0 + 2 * k->lex.n_classes + 1)
+            outf(k, "<%d>", c - UT_LEX_MARK0);
+        else
+            k->io.write(k->io.user, (const char *)&r->out[i], 1);
+    }
+    outf(k, "\r\nLexikon-Zeit: %lu us", (unsigned long)k->lex_us);
+    if (!*arg && k->has_last)
+        outf(k, "\r\nEntscheidung: %s, Abstand %.2f, Schwelle %.2f",
+             k->fn_code ? (k->fn_unsure ? "unsicher" : "Ansicht") : "Text", (double)k->margin,
+             (double)k->threshold);
+    return 1;
+}
+
 static void run_command(ut_console *k) {
     k->cmd[k->cmd_len] = 0;
     if (cmd_wissen(k)) return;
+    if (cmd_verstehen(k)) return;
     char *argv[4] = {0};
     int argc = 0;
     for (char *tok = strtok(k->cmd, " "); tok && argc < 4; tok = strtok(NULL, " "))
@@ -580,6 +676,50 @@ static void cmd_trace(ut_console *k, int argc, char **argv) {
     outf(k, "\r\nTrace: %s", names[k->trace]);
 }
 
+/* Design B view answer, printed from the image without generating tokens. */
+static void b_answer(ut_console *k) {
+    ut_kb_view v;
+    k->fn_code = k->qc_letter;
+    if (k->qc_margin < k->io.qc->threshold ||
+        !ut_kb_view_by_letter(k->io.kb, k->qc_letter, &v)) {
+        k->fn_unsure = k->qc_margin < k->io.qc->threshold;
+        ut_kb_unknown(k->io.kb, fn_write, k);
+    } else {
+        char key[64];
+        int kl = 0, found = 0;
+        for (int i = 0; i < k->lexr.n && !found; i++) {
+            int nf = ut_lex_mention_fits(&k->lex, &v, &k->lexr.m[i]);
+            if (nf > 1) found = 1; /* ambiguous: unknown key */
+            if (nf == 1) {
+                int n = ut_lex_resolve(&k->lex, &v, &k->lexr, k->lexr.m[i].marker, key, sizeof key);
+                kl = n > 0 ? n : 0;
+                found = 1;
+            }
+        }
+        if (!found && v.kind == 1) { /* reverse view over numbers: the first number in the line */
+            const char *o = k->lexr.out;
+            for (int i = 0; i < k->lexr.out_len && !found;) {
+                int j = i;
+                while (j < k->lexr.out_len && o[j] != ' ') j++;
+                int num = j > i && o[i] >= '0' && o[i] <= '9';
+                for (int t = i; t < j && num; t++)
+                    num = (o[t] >= '0' && o[t] <= '9') ||
+                          (o[t] == ',' && t > i && t + 1 < j && o[t + 1] >= '0' && o[t + 1] <= '9');
+                if (num && j - i < (int)sizeof key) {
+                    memcpy(key, o + i, (size_t)(j - i));
+                    kl = j - i;
+                    found = 1;
+                }
+                i = j + 1;
+            }
+        }
+        int p = ut_kb_prefix(k->io.kb, &v, fn_write, k);
+        ut_kb_finish(k->io.kb, &v, p, key, (size_t)kl, fn_write, k);
+    }
+    k->last_first_ms = now(k) - k->t_enter;
+    finish_answer(k, 0, "eos");
+}
+
 static void on_enter(ut_console *k) {
     if (k->is_command) {
         run_command(k);
@@ -603,8 +743,34 @@ static void on_enter(ut_console *k) {
     k->fn_prefix = 0;
     k->fn_key_len = 0;
     k->fn_code = 0;
+    k->fn_unsure = 0;
+    k->fn_key_tokens = 0;
+    k->fn_marker = -1;
+    k->margin = 0.0f;
     k->rng = k->seed;
     ut_prof_reset(k->c); /* profile covers <sep> + the answer, not typing-time prefill */
+    k->lexr.n = 0;
+    if (k->path == 1) {
+        /* path A (specs/009 contracts/model-io.md §3): one marker per mention, then <sep> */
+        char u[256];
+        size_t n = line_utf8(k, u, sizeof u);
+        uint32_t t0 = now_us(k);
+        ut_lex_mark(&k->lex, u, n, &k->lexr);
+        k->lex_us = now_us(k) - t0;
+        k->mask_fn = 0;
+        k->qc_letter = 0;
+        if (k->use_qc) { /* design B: the classifier decides (contracts/model-io.md §3) */
+            ut_qc_classify(k->io.qc, k->lexr.out, k->lexr.out_len, &k->qc_letter, &k->qc_margin);
+            if (k->qc_letter) {
+                b_answer(k);
+                return;
+            }
+            k->mask_fn = 1;
+        }
+        for (int i = 0; i < k->lexr.n; i++)
+            if (k->lexr.m[i].marker < k->m->n_markers && k->c->pos + 2 < k->m->ctx_len)
+                ut_feed(k->c, UT_TOK_MARKER0 + k->lexr.m[i].marker);
+    }
     ut_feed(k->c, UT_TOK_SEP);
     k->prefill = k->c->pos;
     k->state = UT_ST_GENERATING;
@@ -699,6 +865,11 @@ static void fn_write(void *u, const char *s, size_t n) {
 
 /* End of a function answer: lookup and print the rest (contracts/function-output.md). */
 static void fn_finish(ut_console *k) {
+    if (k->path == 2) { /* v3 without a usable lexicon (specs/009 model-io.md §3) */
+        out(k, UT_KB_TXT_MISSING);
+        return;
+    }
+    if (k->fn_unsure) return; /* the unknown text is already printed */
     ut_kb_finish(k->io.kb, k->fn_has_type ? &k->fn_view : NULL, k->fn_prefix, k->fn_key,
                  (size_t)k->fn_key_len, fn_write, k);
     if (k->raw) {
@@ -713,6 +884,7 @@ static void fn_finish(ut_console *k) {
 static void generate_step(ut_console *k) {
     ut_ctx *c = k->c;
     const float *lg = ut_logits(c);
+    if (k->mask_fn) ((float *)lg)[UT_TOK_FN] = -INFINITY; /* design B text answer */
     int tok = k->sampling
                   ? ut_sample(lg, k->m->vocab_size, k->temperature, &k->rng, k->scratch)
                   : ut_argmax(lg, k->m->vocab_size);
@@ -729,15 +901,35 @@ static void generate_step(ut_console *k) {
     uint32_t cp = ut_codepoint_from_token(k->m, tok);
     if (is_fn) {
         k->fn_mode = 1;
+        if (k->path) k->margin = lg_margin(lg, k->m->vocab_size);
     } else if (k->fn_mode == 1) {
         char code = (cp >= 'A' && cp <= 'Z') || (cp >= 'a' && cp <= 'z') ? (char)cp : 0;
         k->fn_code = code;
-        k->fn_has_type = code && ut_kb_view_by_letter(k->io.kb, code, &k->fn_view);
+        if (k->path == 1) {
+            float m2 = lg_margin(lg, k->m->vocab_size);
+            if (m2 < k->margin) k->margin = m2;
+            if (k->margin < k->threshold) { /* unsure: unknown text, keep generating silently */
+                k->fn_unsure = 1;
+                ut_kb_unknown(k->io.kb, fn_write, k);
+            }
+        }
+        k->fn_has_type = code && !k->fn_unsure && k->path != 2 &&
+                         ut_kb_view_by_letter(k->io.kb, code, &k->fn_view);
         if (k->fn_has_type) k->fn_prefix = ut_kb_prefix(k->io.kb, &k->fn_view, fn_write, k);
         k->fn_mode = 2;
     } else if (k->fn_mode == 2) {
-        if (cp && k->fn_key_len + 4 <= (int)sizeof k->fn_key)
+        int marker = tok - UT_TOK_MARKER0;
+        if (k->fn_key_tokens == 0 && k->path == 1 && marker >= 0 && marker < k->m->n_markers) {
+            k->fn_marker = marker; /* resolved through the lexicon (contracts/lexicon.md §4) */
+            if (k->fn_has_type) {
+                int n = ut_lex_resolve(&k->lex, &k->fn_view, &k->lexr, marker, k->fn_key,
+                                       (int)sizeof k->fn_key);
+                k->fn_key_len = n > 0 ? n : 0;
+            }
+        } else if (k->fn_marker < 0 && cp && k->fn_key_len + 4 <= (int)sizeof k->fn_key) {
             k->fn_key_len += ut_utf8_encode(cp, k->fn_key + k->fn_key_len);
+        }
+        k->fn_key_tokens++;
     } else if (cp) {
         out_cp(k, cp);
     }

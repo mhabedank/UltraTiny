@@ -474,7 +474,7 @@ kind = "reverse"
 relation = "wertigkeit"
 template = "Die Wertigkeit {key} haben: {v}."
 more = " und {n} weitere"
-questions = [{ question = "Welche Elemente sind vierwertig?", key = "4", expect = "Die Wertigkeit 4 haben: Kohlenstoff, Silicium, Germanium, Zinn und Blei." }]
+questions = [{ question = "Welche Elemente haben die Wertigkeit 4?", key = "4", expect = "Die Wertigkeit 4 haben: Kohlenstoff, Silicium, Germanium, Zinn und Blei." }]
 
 [views."bindung<"]
 kind = "reverse"

@@ -5,3 +5,6 @@ schema_version = 3
 title = "Testthema"
 object_files = ["objects.tsv", "objects_lang.tsv"]
 fact_files = ["facts/*.tsv"]
+language = "de"
+questions = "questions.toml"
+synonyms = ["synonyms.tsv"]

@@ -55,6 +55,8 @@ Spec 007 hat Definition, Testmenge und Messverfahren jeder Kennzahl festgelegt (
 | | **S3** Fließtext-Stichprobe: 20 Antworten, von Hand bewertet (Grammatik ok ja/nein) | PC | ↑ |
 | Wissens-Image (Spec 008) | **F7** im Image beantwortbare Fakten (Ansicht × Schlüssel), ohne Modell | Build | ↑ |
 | | **R5** Bytes pro beantwortbarem Fakt im Image (R3 / F7) | Build | ↓ |
+| Fragen verstehen (Spec 009) | **F8** richtig trotz Tippfehler, Beugung, Synonym, Umlaut-Schreibung (`robust.tsv`) | PC | ↑ |
+| | **F9** richtig bei Rückfragen und Listen (`reverse.tsv`) | PC | ↑ |
 
 ## Die Schritte
 
@@ -146,6 +148,18 @@ Entscheidungen für 012 und 013 liefert.
   - Vergleich: bisheriges Sprachmodell mit Funktions-Token gegen einen separaten winzigen
     Vorlagen-Klassifikator.
 - **Demo:** F1 und F3 rauf, F4 nicht schlechter, gleiches Tempo.
+- **Stand (2026-11-30): Code, Lexikon und beide Varianten fertig; Spark- und Board-Läufe offen.**
+  Spec: [`specs/009-fragen-verstehen/`](009-fragen-verstehen/spec.md). Ein Lexikon pro Thema
+  (im Wissens-Image, UTKI v2) findet Objekte und Werte auch bei Tippfehlern, Beugung, Synonymen und
+  Umlaut-Schreibung; das Netz sieht dafür Platzhalter-Tokens (UTNY v3) und wählt nur die Ansicht.
+  Lexikon allein: **97,0 %** der Tippfehler- und Beugungsfälle (Ziel 95 %). Zwei Varianten:
+  (A) das Sprachmodell schreibt `<fn>` + Ansicht + Platzhalter, (B) ein eigener Klassifikator
+  (13,7 KB, nur Ganzzahlen) wählt die Ansicht. C = Python für Lexikon, Klassifikator und Konsole.
+  Schach bekommt seine Fragen-Seite ohne Codeänderung (4 × 128, 16 min auf der CPU): F1 **70,7 %**,
+  F8 82,4 % – das Ziel von 85 % (SC-006) ist noch verfehlt; mehr Frageformen sind der nächste
+  Schritt. Offen: `chemie-hybrid` und `chemie-009`
+  mit je 3 Seeds auf dem Spark, Vergleich und Wahl, Board-Messung, Demo neben `chemie-nodemcu`.
+  Messprotokoll: [`specs/009-fragen-verstehen/measurements.md`](009-fragen-verstehen/measurements.md).
 
 ### Schritt 5 · Spec 010: Antworten bauen
 

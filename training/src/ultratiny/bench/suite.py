@@ -18,7 +18,14 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 SUITES_DIR = REPO_ROOT / "bench" / "suites"
 
 KINDS = ("fact", "multi", "explain", "refuse", "unknown")
-QUESTION_ROLES = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3")
+QUESTION_ROLES = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3", "robust", "reverse")
+# Sets scored against the knowledge image (specs/009 research R13): `expected` = "<view>: <key>"
+# (view name of the topic), or empty for an `unknown` item; the answer is correct when it equals
+# the image answer of that view and key (unknown items: when it is a refusal).
+VIEW_ROLES = ("robust", "reverse")
+VIEW_KINDS = (
+    "typo", "inflect", "synonym", "umlaut", "lower", "nopunct", "unknown", "reverse", "fact",
+)  # fmt: skip
 TEXT_ROLES = ("s1", "s2")
 KPI_IDS = (
     "F1",
@@ -28,6 +35,8 @@ KPI_IDS = (
     "F5",
     "F6",
     "F7",
+    "F8",
+    "F9",
     "T1",
     "T2",
     "T3",
@@ -81,6 +90,11 @@ class Fact:
     object_name: str
     property: str
     value: str
+    more: tuple[str, ...] = ()  # further rows of the same object and property: a list answer
+
+    @property
+    def values(self) -> list[str]:
+        return [self.value, *self.more]
 
 
 @dataclass
@@ -131,6 +145,11 @@ class Suite:
     def value(self, obj: str, prop: str) -> str | None:
         f = self.facts.get((obj, prop))
         return f.value if f else None
+
+    def values(self, obj: str, prop: str) -> list[str]:
+        """Every value of a fact: one, or the full list of a list answer."""
+        f = self.facts.get((obj, prop))
+        return f.values if f else []
 
     def object_name(self, obj: str) -> str:
         for (o, _), f in self.facts.items():
@@ -203,12 +222,25 @@ def _parse_expected(raw: str, kind: str, where: str) -> tuple[list[tuple[str, st
     return [], []
 
 
+def _parse_view_expected(raw: str, kind: str, where: str) -> list[tuple[str, str]]:
+    raw = raw.strip()
+    if not raw:
+        if kind != "unknown":
+            raise SuiteError(f"{where}: only unknown items may have an empty expected answer")
+        return []
+    view, sep, key = (s.strip() for s in raw.partition(":"))
+    if not sep or not view or not key or kind == "unknown":
+        raise SuiteError(f"{where}: expected must be '<view>: <key>' (empty for unknown items)")
+    return [(view, key)]
+
+
 def load_items(path: Path, role: str, max_question: int) -> list[Item]:
     items, seen = [], set()
+    view_role = role in VIEW_ROLES
     for r in read_tsv(path):
         where = f"{path.name} {r.get('id', '?')}"
         kind = r.get("kind", "").strip()
-        if kind not in KINDS:
+        if kind not in (VIEW_KINDS if view_role else KINDS):
             raise SuiteError(f"{where}: unknown kind {kind!r}")
         if r["id"] in seen:
             raise SuiteError(f"{where}: duplicate id")
@@ -216,7 +248,10 @@ def load_items(path: Path, role: str, max_question: int) -> list[Item]:
         q = r["question"].strip()
         if not q or len(q) > max_question:
             raise SuiteError(f"{where}: question empty or longer than {max_question} characters")
-        exp, kws = _parse_expected(r.get("expected", ""), kind, where)
+        if view_role:
+            exp, kws = _parse_view_expected(r.get("expected", ""), kind, where), []
+        else:
+            exp, kws = _parse_expected(r.get("expected", ""), kind, where)
         items.append(Item(role, r["id"], kind, q, exp, kws, r.get("grade", "-") or "-"))
     return items
 
@@ -294,8 +329,12 @@ def load_suite(path: Path | str, allow_unpinned: bool = False) -> Suite:
             f = Fact(r["object"], r["object_name"], r["property"], r["value"])
             if f.property not in props:
                 raise SuiteError(f"facts.tsv: unknown property {f.property!r}")
-            if (f.object, f.property) in facts:
-                raise SuiteError(f"facts.tsv: duplicate fact {f.object} / {f.property}")
+            old = facts.get((f.object, f.property))
+            if old is not None:  # several rows: a list answer ("b1 und g1", "Läufer und Springer")
+                if f.value in old.values:
+                    raise SuiteError(f"facts.tsv: duplicate fact {f.object} / {f.property}")
+                old.more += (f.value,)
+                continue
             facts[(f.object, f.property)] = f
 
     max_q = int(cfg.get("max_question", MAX_QUESTION_DEFAULT))
@@ -314,7 +353,9 @@ def load_suite(path: Path | str, allow_unpinned: bool = False) -> Suite:
         else:
             raise SuiteError(f"[sets]: unknown role {role!r}")
     objects = {o for o, _ in facts}
-    for items in sets.values():
+    for role, items in sets.items():
+        if role in VIEW_ROLES:
+            continue  # checked against the image when scored (expected = view and key)
         for it in items:
             for prop, obj in it.expected:
                 if prop not in props:

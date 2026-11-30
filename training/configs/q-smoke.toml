@@ -1,0 +1,42 @@
+# CPU smoke run of the spec 009 pipeline (tiny dims, few steps; tasks T019).
+#   CPU: uv run ut pipeline --config configs/chemie-009.toml --out runs/chemie-009 --device cpu
+name = "q-smoke"
+
+[model]
+d_model = 32
+n_layers = 1
+n_heads = 4
+n_kv_heads = 1
+d_ff = 64
+ctx_len = 104
+
+[data]
+questions = true
+knowledge_topic = "../topics/chemie"
+explanations = ["data/facts/chemie_kurz.tsv"]
+free_facts = ["data/facts/chemie_persona_nodemcu.tsv", "data/facts/abweisen.tsv"]
+augment_refusals = ["data/augment/abweisen.tsv"]
+kurzarbeit = "data/eval/kurzarbeit.tsv"
+kurzarbeit_sha256 = "cd2a36bfba2b0a267831dba497ad1f0197675a9d3ff39d6c86e87711bcf60aaa"
+noisy_copies = 0
+max_answer_len = 60
+forms_per_combo = 1
+combo_holdout = 0.10
+explain_holdout = 0.10
+typo_rate = 0.15
+inflect_rate = 0.15
+val_share = 0.05
+mix_facts = 0.55
+mix_explain = 0.30
+
+[train]
+steps = 300
+batch_size = 64
+lr = 2e-3
+min_lr = 1e-4
+warmup_steps = 20
+dropout = 0.1
+qat_steps = 0
+
+[eval]
+golden_cases = 32

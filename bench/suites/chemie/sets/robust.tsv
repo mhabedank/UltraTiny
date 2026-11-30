@@ -1,0 +1,150 @@
+id	grade	kind	question	expected
+rb/001	-	typo	Welche Ordnungszahl hat Alumnium?	ordnungszahl: Al
+rb/002	-	typo	Wie viele Protonen hat Sauerstof?	protonen: O
+rb/003	-	typo	Wie viele Elektronen hat Kalim?	elektronen: K
+rb/004	-	typo	Welches Symbol hat Schwefle?	symbol: S
+rb/005	-	typo	Welche Atommasse hat Kupfr?	atommasse: Cu
+rb/006	-	typo	In welcher Periode liegt Natirum?	periode: Na
+rb/007	-	typo	Wie viele Neutronen hat Lithuim?	neutronen: Li
+rb/008	-	typo	Wie viele Außenelektronen hat Stickstof?	aussenelektronen: N
+rb/009	-	typo	Wie viele Schalen hat Chlorr?	schalen: Cl
+rb/010	-	typo	Wie sind die Elektronen beim Phosphur verteilt?	elektronenverteilung: P
+rb/011	-	typo	Welches Ion bildet Flour?	ion: F
+rb/012	-	typo	Welche Wertigkeit hat Wasserstof?	wertigkeit: H
+rb/013	-	typo	Ist Germanum ein Metall oder ein Nichtmetall?	kategorie: Ge
+rb/014	-	typo	Ist Bromm bei Raumtemperatur flüssig?	zustand: Br
+rb/015	-	typo	Zu welcher Elementfamilie gehört Kripton?	familie: Kr
+rb/016	-	typo	Zu welcher Familie zählt Bariun?	familie: Ba
+rb/017	-	typo	Steht Galllium in einer Haupt- oder Nebengruppe?	gruppe: Ga
+rb/018	-	typo	Was ist Magnesum?	profil: Mg
+rb/019	-	typo	Welche Formel hat Ammoniack?	formel: NH3
+rb/020	-	typo	Wie lautet die Formel von Schwefelsäre?	formel: H2SO4
+rb/021	-	typo	Welche molare Masse hat Methanoll?	molare_masse: CH3OH
+rb/022	-	typo	Welche Bindung liegt in Kohelnstoffdioxid vor?	bindung: CO2
+rb/023	-	typo	Ist Salpetresäure eine Säure oder eine Lauge?	saeure_base: HNO3
+rb/024	-	typo	Wie weist man Wassrstoff nach?	nachweis: wasserstoff
+rb/025	-	typo	Gleichung für die Verbrennung von Magensium?	gleichung: mgbrand
+rb/026	-	typo	Welches Elemnt hat das Symbol Ag?	symbol_bedeutung: Ag
+rb/027	-	typo	Wofür steht die Formle NaOH?	formel_bedeutung: NaOH
+rb/028	-	typo	Welche Ordnungszahl hat Quecksliber?	ordnungszahl: Hg
+rb/029	-	typo	Wie viele Protonen hat Uarn?	protonen: U
+rb/030	-	typo	Welche Gruppennummer hat Tittan?	gruppe_nr: Ti
+rb/031	-	typo	In welcher Hauptgruppe steht Arsn?	hauptgruppe: As
+rb/032	-	typo	Wie viele Elektronen hat Wolfarm?	elektronen: W
+rb/033	-	typo	Wie groß ist die Atommasse von Platinn?	atommasse: Pt
+rb/034	-	typo	Welche Formel hat Traubenzuker?	formel: C6H12O6
+rb/035	-	typo	Wie viele Neutronen hat Kohlenstof?	neutronen: C
+rb/036	-	inflect	Wie groß ist die Ordnungszahl des Kaliums?	ordnungszahl: K
+rb/037	-	inflect	Nenn mir das Symbol des Eisens.	symbol: Fe
+rb/038	-	inflect	Wie viele Protonen stecken im Kern des Kohlenstoffs?	protonen: C
+rb/039	-	inflect	Welche Atommasse hat ein Atom des Goldes?	atommasse: Au
+rb/040	-	inflect	Wie lautet die Periode des Zinks?	periode: Zn
+rb/041	-	inflect	Wie heißt die Elementfamilie des Lithiums?	familie: Li
+rb/042	-	inflect	Was ist der Aggregatzustand des Quecksilbers?	zustand: Hg
+rb/043	-	inflect	Wie viele Neutronen hat ein Atom des Urans?	neutronen: U
+rb/044	-	inflect	Wie viele Außenelektronen hat ein Atom des Schwefels?	aussenelektronen: S
+rb/045	-	inflect	Welches Ion entsteht aus dem Magnesium?	ion: Mg
+rb/046	-	inflect	Welche Wertigkeit hat ein Atom des Aluminiums?	wertigkeit: Al
+rb/047	-	inflect	Wie viele Schalen hat ein Atom des Bariums?	schalen: Ba
+rb/048	-	inflect	Wie lautet die Formel des Ammoniaks?	formel: NH3
+rb/049	-	inflect	Was ist die chemische Formel des Methans?	formel: CH4
+rb/050	-	inflect	Wie groß ist die molare Masse des Ethanols?	molare_masse: C2H5OH
+rb/051	-	inflect	Welche Bindung haben die Teilchen des Natriumchlorids?	bindung: NaCl
+rb/052	-	inflect	Ist die Lösung des Natriumhydroxids sauer oder basisch?	saeure_base: NaOH
+rb/053	-	inflect	Wie erkennt man eine Lauge?	nachweis: lauge
+rb/054	-	inflect	Wie weist man eine Säure nach?	nachweis: saeure
+rb/055	-	inflect	Wie weist man Sulfat nach?	nachweis: sulfat
+rb/056	-	inflect	Wie lautet die Gleichung der Verbrennung des Methans?	gleichung: methanbrand
+rb/057	-	inflect	Wie lautet die Gruppennummer des Calciums?	gruppe_nr: Ca
+rb/058	-	inflect	Wie heißt die Hauptgruppe des Stickstoffs?	hauptgruppe: N
+rb/059	-	inflect	Gib mir einen kurzen Steckbrief des Natriums.	profil: Na
+rb/060	-	inflect	Welche Ordnungszahl gehört zum Kupfer?	ordnungszahl: Cu
+rb/061	-	inflect	Wie viele Neutronen sind im Kern vom Sauerstoff?	neutronen: O
+rb/062	-	inflect	Was ist die molare Masse des Wassers?	molare_masse: H2O
+rb/063	-	inflect	Welche Formel hat das Molekül des Ozons?	formel: O3
+rb/064	-	inflect	Wie groß ist die Atommasse des Heliums?	atommasse: He
+rb/065	-	inflect	Wie sind die Elektronen des Siliciums auf die Schalen verteilt?	elektronenverteilung: Si
+rb/066	-	inflect	Wie viele Elektronen hat ein Atom des Bleis?	elektronen: Pb
+rb/067	-	synonym	Wie lautet die Formel für Kochsalz?	formel: NaCl
+rb/068	-	synonym	Welche molare Masse hat Kalk?	molare_masse: CaCO3
+rb/069	-	synonym	Welche Formel hat Natron?	formel: NaHCO3
+rb/070	-	synonym	Welche Bindung hat Quarz?	bindung: SiO2
+rb/071	-	synonym	Was ist die Formel von Gips?	formel: CaSO4
+rb/072	-	synonym	Welche molare Masse hat Haushaltszucker?	molare_masse: C12H22O11
+rb/073	-	synonym	Welche Formel hat Kohlendioxid?	formel: CO2
+rb/074	-	synonym	Ist Essig sauer oder basisch?	saeure_base: CH3COOH
+rb/075	-	synonym	Wie lautet die Summenformel von Alkohol?	formel: C2H5OH
+rb/076	-	synonym	Welche Gleichung beschreibt die Photosynthese?	gleichung: fotosynthese
+rb/077	-	synonym	Wie viel wiegt ein Mol Soda?	molare_masse: Na2CO3
+rb/078	-	synonym	Ist Löschkalk eine Lauge?	saeure_base: Ca(OH)2
+rb/079	-	synonym	Welche Formel hat Branntkalk?	formel: CaO
+rb/080	-	synonym	Welche Bindungsart hat Salmiak?	bindung: NH4Cl
+rb/081	-	synonym	Was ist die Formel von Kohlenmonoxid?	formel: CO
+rb/082	-	synonym	Welche Formel steckt hinter Pottasche?	formel: K2CO3
+rb/083	-	umlaut	Wie viele Aussenelektronen hat Calcium?	aussenelektronen: Ca
+rb/084	-	umlaut	Ist Schwefelsaeure eine Saeure oder eine Lauge?	saeure_base: H2SO4
+rb/085	-	umlaut	Welche Formel hat Essigsaeure?	formel: CH3COOH
+rb/086	-	umlaut	Wie lautet die Gleichung fuer das Kalkloeschen?	gleichung: kalkloeschen
+rb/087	-	umlaut	Wie gross ist die Atommasse von Molybdaen?	atommasse: Mo
+rb/088	-	umlaut	Wie weist man Staerke nach?	nachweis: staerke
+rb/089	-	umlaut	Wie kann man Eiweiss nachweisen?	nachweis: eiweiss
+rb/090	-	umlaut	Welche Formel hat Salpetersaeure?	formel: HNO3
+rb/091	-	umlaut	Ist Chlor bei Raumtemperatur gasfoermig?	zustand: Cl
+rb/092	-	umlaut	Wofuer steht das Symbol Pb?	symbol_bedeutung: Pb
+rb/093	-	umlaut	Welches Ion bildet Barium gewoehnlich?	ion: Ba
+rb/094	-	umlaut	Welche molare Masse hat Ameisensaeure?	molare_masse: HCOOH
+rb/095	-	umlaut	Gehoert Fluor zu den Halogenen?	familie: F
+rb/096	-	umlaut	Wie viele Aussenelektronen hat Phosphor?	aussenelektronen: P
+rb/097	-	lower	welche ordnungszahl hat zink?	ordnungszahl: Zn
+rb/098	-	lower	wie viele protonen hat neon?	protonen: Ne
+rb/099	-	lower	welches symbol hat kalium?	symbol: K
+rb/100	-	lower	was bedeutet das symbol Sn?	symbol_bedeutung: Sn
+rb/101	-	lower	in welcher periode steht barium?	periode: Ba
+rb/102	-	lower	wie viele neutronen hat chlor?	neutronen: Cl
+rb/103	-	lower	welche atommasse hat schwefel?	atommasse: S
+rb/104	-	lower	ist kohlenstoff ein metall?	kategorie: C
+rb/105	-	lower	ist brom fest, flüssig oder gasförmig?	zustand: Br
+rb/106	-	lower	wie viele außenelektronen hat aluminium?	aussenelektronen: Al
+rb/107	-	lower	wie viele schalen hat kalium?	schalen: K
+rb/108	-	lower	welche elektronenverteilung hat argon?	elektronenverteilung: Ar
+rb/109	-	lower	welche wertigkeit hat stickstoff?	wertigkeit: N
+rb/110	-	lower	welche formel hat wasser?	formel: H2O
+rb/111	-	lower	wofür steht NH3?	formel_bedeutung: NH3
+rb/112	-	lower	welche molare masse hat methan?	molare_masse: CH4
+rb/113	-	lower	welche bindung gibt es im wasser?	bindung: H2O
+rb/114	-	lower	ist salzsäure sauer oder basisch?	saeure_base: HCl
+rb/115	-	lower	wie weist man kohlenstoffdioxid nach?	nachweis: co2
+rb/116	-	lower	welche gruppennummer hat silber?	gruppe_nr: Ag
+rb/117	-	lower	zu welcher familie gehört radon?	familie: Rn
+rb/118	-	nopunct	Welches Ion bildet Chlor	ion: Cl
+rb/119	-	nopunct	Wie viele Elektronen hat Silber	elektronen: Ag
+rb/120	-	nopunct	Welches Element hat die Ordnungszahl 8	ordnungszahl<: 8
+rb/121	-	nopunct	Atommasse von Natrium bitte	atommasse: Na
+rb/122	-	nopunct	Sag mir das Symbol von Wolfram	symbol: W
+rb/123	-	nopunct	Was ist Ca	symbol_bedeutung: Ca
+rb/124	-	nopunct	In welcher Periode steht Zinn	periode: Sn
+rb/125	-	nopunct	Ist Eisen ein Metall oder ein Nichtmetall	kategorie: Fe
+rb/126	-	nopunct	Welche Formel hat Glucose	formel: C6H12O6
+rb/127	-	nopunct	Hauptgruppe von Kohlenstoff	hauptgruppe: C
+rb/128	-	nopunct	Wie viele Neutronen hat Gold	neutronen: Au
+rb/129	-	nopunct	Erzähl mir was über Helium	profil: He
+rb/130	-	nopunct	Wie weist man Glucose nach	nachweis: glucose
+rb/131	-	fact	Was bedeutet Co?	symbol_bedeutung: Co
+rb/132	-	fact	Was bedeutet CO?	formel_bedeutung: CO
+rb/133	-	fact	In welcher Periode steht Indium?	periode: In
+rb/134	-	fact	Wie lautet die Gleichung der Reduktion von Kupferoxid?	gleichung: cuoreduktion
+rb/135	-	fact	Welche molare Masse hat Natriumchlorid?	molare_masse: NaCl
+rb/136	-	fact	Welches Ion bildet Iod?	ion: I
+rb/137	-	fact	Was bedeutet das Symbol K?	symbol_bedeutung: K
+rb/138	-	unknown	Welche Ordnungszahl hat Glorbium?	
+rb/139	-	unknown	Wie viele Protonen hat Fantasium?	
+rb/140	-	unknown	Welches Symbol hat Zephyrit?	
+rb/141	-	unknown	Was bedeutet das Symbol Xy?	
+rb/142	-	unknown	Wie viele Elektronen hat Wumbium?	
+rb/143	-	unknown	Welche molare Masse hat Blubberoxid?	
+rb/144	-	unknown	Ist Morbidium ein Metall oder ein Nichtmetall?	
+rb/145	-	unknown	Was ist Zq?	
+rb/146	-	unknown	In welcher Periode steht Xanthorium?	
+rb/147	-	unknown	Wie viele Neutronen hat Plasmorium?	
+rb/148	-	unknown	Zu welcher Familie gehört Verdurium?	
+rb/149	-	unknown	Welche Formel hat Quarkolin?	

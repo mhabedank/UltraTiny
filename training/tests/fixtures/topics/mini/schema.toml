@@ -105,7 +105,7 @@ template = "Einwohner von {name}: {v} Tsd."
 not_applicable = "{name} ({key}) zählt niemand."
 questions = [
   { question = "Einwohner Aastadt?", key = "Aa", expect = "Einwohner von Aastadt: 12,5 Tsd." },
-  { question = "Einwohner Zett?", key = "Zz", expect = "Einwohner von Zettstadt (Zz) zählt niemand." },
+  { question = "Einwohner Zettstadt?", key = "Zz", expect = "Einwohner von Zettstadt (Zz) zählt niemand." },
 ]
 
 [views.land]

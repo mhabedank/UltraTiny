@@ -104,7 +104,7 @@ kind = "reverse"
 relation = "anzahl"
 template = "Je Seite {key}-mal vorhanden: {v}."
 more = " und {n} weitere"
-questions = [{ question = "Welche Figuren gibt es zweimal?", key = "2", expect = "Je Seite 2-mal vorhanden: Turm, Läufer und Springer." }]
+questions = [{ question = "Welche Figuren gibt es 2-mal?", key = "2", expect = "Je Seite 2-mal vorhanden: Turm, Läufer und Springer." }]
 
 [views.zug]
 kind = "forward"
@@ -164,4 +164,4 @@ questions = [{ question = "Wessen Grundreihe ist Reihe 1?", key = "1", expect = 
 kind = "forward"
 relation = "zieht_zuerst"
 template = "Zieht {name} zuerst? {v}."
-questions = [{ question = "Wer beginnt eine Partie?", key = "w", expect = "Zieht Weiß zuerst? ja." }]
+questions = [{ question = "Beginnt Weiß die Partie?", key = "w", expect = "Zieht Weiß zuerst? ja." }]

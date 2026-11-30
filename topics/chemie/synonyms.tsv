@@ -1,0 +1,31 @@
+target	synonym	source
+# Other words for objects and values (specs/009 contracts/topic-questions.md).
+# Object aliases from training/data/facts/chemie_aliase.tsv (spec 006), value words are new.
+NaCl	Kochsalz	own
+CaCO3	Kalk	own
+CaCO3	Kalkstein	own
+NaHCO3	Natron	own
+CaO	Branntkalk	own
+Ca(OH)2	Löschkalk	own
+C6H12O6	Traubenzucker	own
+C12H22O11	Haushaltszucker	own
+SiO2	Quarz	own
+CaSO4	Gips	own
+K2CO3	Pottasche	own
+Na2CO3	Soda	own
+NH4Cl	Salmiak	own
+CO2	Kohlendioxid	own
+CO	Kohlenmonoxid	own
+CH3COOH	Essig	own
+C2H5OH	Alkohol	own
+fotosynthese	Photosynthese	own
+saeure_base=Säure (pH unter 7)	Säure	own
+saeure_base=schwache Säure (pH unter 7)	schwache Säure	own
+saeure_base=schwache Lauge (pH über 7)	schwache Lauge	own
+sulfat	Sulfat	own
+chlorid	Chlorid	own
+carbonat	Carbonat	own
+saeure_base=Lauge (pH über 7), gelöst Natronlauge	gelöst Natronlauge	own
+saeure_base=Lauge (pH über 7), gelöst Kalilauge	gelöst Kalilauge	own
+saeure_base=Lauge (pH über 7), gelöst Kalkwasser	gelöst Kalkwasser	own
+saeure_base=Lauge (pH über 7), gelöst Ammoniakwasser	gelöst Ammoniakwasser	own

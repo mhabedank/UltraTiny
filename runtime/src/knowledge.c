@@ -1,4 +1,4 @@
-/* UTKI v1 knowledge image reader (specs/008-wissens-compiler/contracts/image-format.md, query.md).
+/* UTKI v1/v2 knowledge image reader (specs/008-wissens-compiler/contracts/image-format.md, query.md).
  * Mirrors training/src/ultratiny/knowledge/image.py byte for byte. No heap, no float. */
 #include <stdio.h>
 #include <string.h>
@@ -116,7 +116,8 @@ ut_kb_status ut_kb_open(ut_kb *kb, ut_kb_read_fn read, void *user, uint32_t area
     if (area_size < UT_KB_HEADER || read_at(kb, 0, h, UT_KB_HEADER) != 0) return kb->status;
     if (memcmp(h, "UTKI", 4) != 0) return kb->status;
     kb->status = UT_KB_CORRUPT;
-    if (le16(h + 4) != UT_KB_VERSION || le16(h + 6) != UT_KB_HEADER) return kb->status;
+    uint32_t version = le16(h + 4);
+    if (version < 1 || version > UT_KB_VERSION || le16(h + 6) != UT_KB_HEADER) return kb->status;
     if (ut_crc32(h, 76) != le32(h + 76)) return kb->status;
     uint32_t nc = le16(h + 26), no = le16(h + 28), nr = le16(h + 30), nv = le16(h + 32);
     uint32_t p_size = le32(h + 52), end = UT_KB_HEADER + p_size;
@@ -131,6 +132,21 @@ ut_kb_status ut_kb_open(ut_kb *kb, ut_kb_read_fn read, void *user, uint32_t area
     for (int i = 0; i < 7; i++)
         if (secs[i][0] < UT_KB_HEADER || (secs[i][0] & 3u) || secs[i][0] + secs[i][1] > end)
             return kb->status;
+    kb->off_lexicon = NONE16;
+    kb->off_lang = NONE16;
+    if (version == 2) { /* specs/009 contracts/lexicon.md §5 */
+        uint32_t ol = le16(h + 64), nl = le16(h + 66), og = le16(h + 68);
+        if (ol != NONE16) {
+            if (ol < UT_KB_HEADER || (ol & 3u) || ol + 8u * nl > end || og < UT_KB_HEADER ||
+                (og & 3u) || og + 4u > end)
+                return kb->status;
+            kb->off_lexicon = (uint16_t)ol;
+            kb->n_lexicon = (uint16_t)nl;
+            kb->off_lang = (uint16_t)og;
+        }
+        kb->codes_crc = le32(h + 70);
+    }
+    kb->version = (uint16_t)version;
     kb->n_bytes = end;
     uint32_t crc = 0xFFFFFFFFu;
     for (uint32_t off = UT_KB_HEADER; off < end; off += UT_KB_BUF) {
@@ -627,4 +643,53 @@ void ut_kb_overview(ut_kb *kb, ut_kb_write_fn w, void *u) {
             w(u, b, 4);
         }
     }
+}
+
+/* ---- primitives shared with the lexicon ------------------------------------------------- */
+
+int ut_kb_read(ut_kb *kb, uint32_t off, void *dst, uint32_t n) { return read_at(kb, off, dst, n); }
+
+int ut_kb_str(ut_kb *kb, uint32_t so, char *dst, int cap) { return read_str(kb, so, dst, cap); }
+
+int ut_kb_find_object(ut_kb *kb, const char *key, size_t len, uint32_t *out) {
+    return find_object(kb, key, len, out);
+}
+
+int ut_kb_obj_class(const ut_kb *kb, uint32_t n) { return obj_class(kb, n); }
+
+int ut_kb_obj_key(ut_kb *kb, uint32_t n, char *dst, int cap) {
+    uint32_t so = obj_key(kb, n);
+    return so == BAD ? -1 : read_str(kb, so, dst, cap);
+}
+
+int ut_kb_value_key(ut_kb *kb, uint32_t rel, uint32_t vid, char *dst, int cap) {
+    rel_t r;
+    if (read_rel(kb, rel, &r) != 0 || vid >= r.n_values) return -1;
+    uint32_t so = value_key(kb, &r, vid);
+    return so == BAD ? -1 : read_str(kb, so, dst, cap);
+}
+
+int ut_kb_rel_type(ut_kb *kb, uint32_t rel, uint8_t *type, uint8_t *target) {
+    rel_t r;
+    if (read_rel(kb, rel, &r) != 0) return -1;
+    *type = r.type;
+    *target = r.target;
+    return 0;
+}
+
+int ut_kb_view_at(ut_kb *kb, uint32_t i, ut_kb_view *v) {
+    uint8_t e[12];
+    if (kb == NULL || kb->status != UT_KB_OK || i >= kb->n_views ||
+        read_at(kb, kb->off_views + 12u * i, e, 12) != 0)
+        return 0;
+    read_view(i, e, v);
+    return 1;
+}
+
+void ut_kb_unknown(ut_kb *kb, ut_kb_write_fn w, void *u) {
+    if (kb == NULL || kb->status != UT_KB_OK) {
+        w(u, UT_KB_TXT_MISSING, strlen(UT_KB_TXT_MISSING));
+        return;
+    }
+    emit_str(kb, kb->txt_unknown, w, u);
 }

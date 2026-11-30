@@ -62,8 +62,8 @@ class Scorer:
         values: dict[str, set[str]] = defaultdict(set)
         for f in suite.facts.values():
             vc = suite.class_of(f.property)
-            if vc.kind == "vocab" and f.value.strip():
-                values[vc.name].add(normalize(f.value))
+            if vc.kind == "vocab":
+                values[vc.name] |= {normalize(v) for v in f.values if v.strip()}
         self.vocab: dict[str, _Vocab] = {}
         for name, vc in suite.value_classes.items():
             vals = values.get(name, set())
@@ -106,11 +106,13 @@ class Scorer:
             return REFUSED
         accepted: dict[str, list[str]] = defaultdict(list)
         subjects: set[str] = set()
+        lists: list[tuple[str, list[str]]] = []  # list answers: every value is needed
         for prop, obj in item.expected:
-            v = self.suite.value(obj, prop)
-            acc = accepted[self.suite.class_of(prop).name]  # creates the class entry
-            if v is not None:
-                acc.append(normalize(v))
+            vs = [normalize(v) for v in self.suite.values(obj, prop)]
+            cls_name = self.suite.class_of(prop).name
+            accepted[cls_name] += vs  # creates the class entry
+            if len(vs) > 1:
+                lists.append((cls_name, vs))
             subjects |= self.names.get(obj, set())
         hit = other = False
         for cls, acc in accepted.items():
@@ -121,6 +123,10 @@ class Scorer:
                     other = True
         if other:
             return WRONG
+        for cls, vs in lists:
+            toks = self.found(answer, cls)
+            if not all(any(self._is_accepted(t, cls, [v]) for t in toks) for v in vs):
+                return NO_ANSWER  # a part of the list is missing
         return CORRECT if hit else NO_ANSWER
 
     def classify_other(self, item: Item, answer: str) -> str:
@@ -140,7 +146,7 @@ class Scorer:
         return NO_ANSWER
 
     def declined_expected(self, item: Item) -> bool:
-        return all(self.suite.value(obj, prop) is None for prop, obj in item.expected)
+        return all(not self.suite.values(obj, prop) for prop, obj in item.expected)
 
     def score(self, item: Item, answer: str) -> dict:
         cls = (self.classify_fact if item.kind in ("fact", "multi") else self.classify_other)(
@@ -234,4 +240,37 @@ def fact_kpis(items: list[dict]) -> dict:
         if facts
         else not_measured("no reference facts")
     )
+    for k, role in (("F8", "robust"), ("F9", "reverse")):
+        rs = by_set.get(role, [])
+        if rs:
+            per_kind = defaultdict(list)
+            for r in rs:
+                per_kind[r["kind"]].append(r["ok"])
+            out[k] = kpi(
+                _rate(sum(r["ok"] for r in rs), len(rs)),
+                len(rs),
+                {"by_kind": {kk: _rate(sum(v), len(v)) for kk, v in sorted(per_kind.items())}},
+            )
+        else:
+            out[k] = not_measured(f"no {role} set")
     return out
+
+
+def score_view_item(scorer: Scorer, item: Item, answer: str, image) -> dict:
+    """Items of the robust and reverse sets (specs/009 research R13): correct when the printed
+    answer equals the knowledge image's answer for the expected view and key; an `unknown` item
+    (no expected answer) is correct when the answer is a refusal or the unknown text."""
+    if not item.expected:
+        cls = REFUSED if scorer.refused(answer) else WRONG
+        return {"class": cls, "ok": cls == REFUSED}
+    if image is None or not getattr(image, "ok", False):
+        return {"class": NO_ANSWER, "ok": False}
+    view, key = item.expected[0]
+    v = image.view(view)
+    if v is None:
+        raise ValueError(f"{item.set} {item.id}: view {view!r} not in the knowledge image")
+    want = image.query_view(v, key.encode()).decode("utf-8").strip()
+    got = answer.strip()
+    if got == want:
+        return {"class": CORRECT, "ok": True}
+    return {"class": REFUSED if scorer.refused(got) else WRONG, "ok": False}

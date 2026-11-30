@@ -1,5 +1,5 @@
 /*
- * UltraTiny knowledge image (UTKI v1) reader: validation, lookup and answer rendering.
+ * UltraTiny knowledge image (UTKI v1/v2) reader: validation, lookup and answer rendering.
  * specs/008-wissens-compiler/contracts/image-format.md and contracts/query.md.
  *
  * Plain C11, no heap, no float. The image is read through a callback (on the NodeMCU: SPI flash
@@ -17,7 +17,7 @@
 extern "C" {
 #endif
 
-#define UT_KB_VERSION 1
+#define UT_KB_VERSION 2 /* highest version read; v2 adds letters, codes CRC, lexicon (specs/009) */
 #define UT_KB_HEADER 80
 #define UT_KB_BUF 128     /* read buffer, bytes */
 #define UT_KB_STR 128     /* longest string (template) incl. NUL */
@@ -51,6 +51,8 @@ typedef struct {
     uint16_t cls_first[UT_KB_MAX_CLASSES], cls_count[UT_KB_MAX_CLASSES];
     uint16_t txt_unknown, txt_na, txt_sep, txt_list_sep, txt_list_last;
     uint32_t n_bytes, sha4;
+    uint16_t version, off_lexicon, n_lexicon, off_lang; /* v2; off_lexicon 0xFFFF = none */
+    uint32_t codes_crc;                                 /* v2: CRC over view names + letters */
     uint32_t buf[UT_KB_BUF / 4];
 } ut_kb;
 
@@ -78,10 +80,25 @@ int ut_kb_prefix(ut_kb *kb, const ut_kb_view *v, ut_kb_write_fn w, void *u);
 ut_kb_outcome ut_kb_finish(ut_kb *kb, const ut_kb_view *v, int prefix_len_written,
                            const char *key, size_t key_len, ut_kb_write_fn w, void *u);
 
+/* The topic's "unknown" text (specs/009: printed for an unsure function answer). */
+void ut_kb_unknown(ut_kb *kb, ut_kb_write_fn w, void *u);
 /* `/wissen <view-or-letter> <key>`: the full answer (prefix + rest). */
 ut_kb_outcome ut_kb_query(ut_kb *kb, const char *arg, size_t n, ut_kb_write_fn w, void *u);
 /* `/wissen`: topic line and the list of views. */
 void ut_kb_overview(ut_kb *kb, ut_kb_write_fn w, void *u);
+
+/* ---- primitives shared with the lexicon (runtime/src/lexicon.c, specs/009) ---- */
+int ut_kb_read(ut_kb *kb, uint32_t off, void *dst, uint32_t n);         /* 0 = ok */
+int ut_kb_str(ut_kb *kb, uint32_t str_off, char *dst, int cap);          /* length or -1 */
+int ut_kb_find_object(ut_kb *kb, const char *key, size_t len, uint32_t *out);
+int ut_kb_obj_class(const ut_kb *kb, uint32_t n);
+int ut_kb_obj_key(ut_kb *kb, uint32_t n, char *dst, int cap);            /* length or -1 */
+/* Value key (what a reverse query compares with) of value vid of relation rel; length or -1. */
+int ut_kb_value_key(ut_kb *kb, uint32_t rel, uint32_t vid, char *dst, int cap);
+/* Relation type (4 = ref) and target class; 0 = ok. */
+int ut_kb_rel_type(ut_kb *kb, uint32_t rel, uint8_t *type, uint8_t *target);
+/* View number i (schema order); 1 and *v filled, else 0. */
+int ut_kb_view_at(ut_kb *kb, uint32_t i, ut_kb_view *v);
 
 #ifdef __cplusplus
 }

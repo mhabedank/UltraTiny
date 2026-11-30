@@ -1,0 +1,200 @@
+# Question forms of the fixture topic (specs/009 contracts/topic-questions.md, task T008).
+# Every view, every slot kind, one multi form; fictional wording.
+
+inflections = { "staedter" = "stadt" }
+
+[views."rang"]
+forms = [
+  { text = "Was ist der Rang von {name}?", family = "w" },
+  { text = "Wie lautet der Rang von {name}?", family = "w" },
+  { text = "Nenne den Rang von {name}.", family = "imp" },
+  { text = "Gib den Rang von {name} an.", family = "imp" },
+  { text = "Rang von {name}?", family = "kurz" },
+  { text = "Rang {name}", family = "kurz" },
+  { text = "Der Rang von {name} ist ...?", family = "satz" },
+  { text = "Rang {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Rang gehört zu {name}?", family = "alltag" },
+  { text = "Rang und Rang von {name}?", family = "multi" },
+]
+
+[views."rang<"]
+forms = [
+  { text = "Was hat Platz {v}?", family = "w" },
+  { text = "Wer hat Platz {v}?", family = "w" },
+  { text = "Welche haben Platz {v}?", family = "w" },
+  { text = "Nenne alles mit Platz {v}.", family = "imp" },
+  { text = "Gib alles mit Platz {v} an.", family = "imp" },
+  { text = "Platz {v}?", family = "kurz" },
+  { text = "Platz {v} wer?", family = "kurz" },
+  { text = "Mit Platz {v} ist ...?", family = "satz" },
+  { text = "Platz {v} haben ...?", family = "satz" },
+  { text = "Sag mal, wer hat Platz {v}?", family = "alltag" },
+]
+
+[views."einwohner"]
+forms = [
+  { text = "Was ist der Einwohnerzahl von {name}?", family = "w" },
+  { text = "Wie lautet der Einwohnerzahl von {name}?", family = "w" },
+  { text = "Nenne den Einwohnerzahl von {name}.", family = "imp" },
+  { text = "Gib den Einwohnerzahl von {name} an.", family = "imp" },
+  { text = "Einwohnerzahl von {name}?", family = "kurz" },
+  { text = "Einwohnerzahl {name}", family = "kurz" },
+  { text = "Der Einwohnerzahl von {name} ist ...?", family = "satz" },
+  { text = "Einwohnerzahl {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Einwohnerzahl gehört zu {name}?", family = "alltag" },
+  { text = "Einwohnerzahl und Rang von {name}?", family = "multi" },
+]
+
+[views."land"]
+forms = [
+  { text = "Was ist der Land von {name}?", family = "w" },
+  { text = "Wie lautet der Land von {name}?", family = "w" },
+  { text = "Nenne den Land von {name}.", family = "imp" },
+  { text = "Gib den Land von {name} an.", family = "imp" },
+  { text = "Land von {name}?", family = "kurz" },
+  { text = "Land {name}", family = "kurz" },
+  { text = "Der Land von {name} ist ...?", family = "satz" },
+  { text = "Land {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Land gehört zu {name}?", family = "alltag" },
+  { text = "Land und Rang von {name}?", family = "multi" },
+]
+
+[views."land<"]
+forms = [
+  { text = "Was hat Land {v}?", family = "w" },
+  { text = "Wer hat Land {v}?", family = "w" },
+  { text = "Welche haben Land {v}?", family = "w" },
+  { text = "Nenne alles mit Land {v}.", family = "imp" },
+  { text = "Gib alles mit Land {v} an.", family = "imp" },
+  { text = "Land {v}?", family = "kurz" },
+  { text = "Land {v} wer?", family = "kurz" },
+  { text = "Mit Land {v} ist ...?", family = "satz" },
+  { text = "Land {v} haben ...?", family = "satz" },
+  { text = "Sag mal, wer hat Land {v}?", family = "alltag" },
+]
+
+[views."farben"]
+forms = [
+  { text = "Was ist der Farben von {name}?", family = "w" },
+  { text = "Wie lautet der Farben von {name}?", family = "w" },
+  { text = "Nenne den Farben von {name}.", family = "imp" },
+  { text = "Gib den Farben von {name} an.", family = "imp" },
+  { text = "Farben von {name}?", family = "kurz" },
+  { text = "Farben {name}", family = "kurz" },
+  { text = "Der Farben von {name} ist ...?", family = "satz" },
+  { text = "Farben {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Farben gehört zu {name}?", family = "alltag" },
+  { text = "Farben und Rang von {name}?", family = "multi" },
+]
+
+[views."farben<"]
+forms = [
+  { text = "Was hat Farbe {v}?", family = "w" },
+  { text = "Wer hat Farbe {v}?", family = "w" },
+  { text = "Welche haben Farbe {v}?", family = "w" },
+  { text = "Nenne alles mit Farbe {v}.", family = "imp" },
+  { text = "Gib alles mit Farbe {v} an.", family = "imp" },
+  { text = "Farbe {v}?", family = "kurz" },
+  { text = "Farbe {v} wer?", family = "kurz" },
+  { text = "Mit Farbe {v} ist ...?", family = "satz" },
+  { text = "Farbe {v} haben ...?", family = "satz" },
+  { text = "Sag mal, wer hat Farbe {v}?", family = "alltag" },
+]
+
+[views."sprache"]
+forms = [
+  { text = "Was ist der Sprache von {name}?", family = "w" },
+  { text = "Wie lautet der Sprache von {name}?", family = "w" },
+  { text = "Nenne den Sprache von {name}.", family = "imp" },
+  { text = "Gib den Sprache von {name} an.", family = "imp" },
+  { text = "Sprache von {name}?", family = "kurz" },
+  { text = "Sprache {name}", family = "kurz" },
+  { text = "Der Sprache von {name} ist ...?", family = "satz" },
+  { text = "Sprache {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Sprache gehört zu {name}?", family = "alltag" },
+  { text = "Sprache und Rang von {name}?", family = "multi" },
+]
+
+[views."gruss"]
+forms = [
+  { text = "Was ist der Gruß von {name}?", family = "w" },
+  { text = "Wie lautet der Gruß von {name}?", family = "w" },
+  { text = "Nenne den Gruß von {name}.", family = "imp" },
+  { text = "Gib den Gruß von {name} an.", family = "imp" },
+  { text = "Gruß von {name}?", family = "kurz" },
+  { text = "Gruß {name}", family = "kurz" },
+  { text = "Der Gruß von {name} ist ...?", family = "satz" },
+  { text = "Gruß {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Gruß gehört zu {name}?", family = "alltag" },
+  { text = "Gruß und Rang von {name}?", family = "multi" },
+]
+
+[views."erdteil"]
+forms = [
+  { text = "Was ist der Erdteil von {name}?", family = "w" },
+  { text = "Wie lautet der Erdteil von {name}?", family = "w" },
+  { text = "Nenne den Erdteil von {name}.", family = "imp" },
+  { text = "Gib den Erdteil von {name} an.", family = "imp" },
+  { text = "Erdteil von {name}?", family = "kurz" },
+  { text = "Erdteil {name}", family = "kurz" },
+  { text = "Der Erdteil von {name} ist ...?", family = "satz" },
+  { text = "Erdteil {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Erdteil gehört zu {name}?", family = "alltag" },
+  { text = "Erdteil und Rang von {name}?", family = "multi" },
+]
+
+[views."groesse"]
+forms = [
+  { text = "Was ist der Größe von {name}?", family = "w" },
+  { text = "Wie lautet der Größe von {name}?", family = "w" },
+  { text = "Nenne den Größe von {name}.", family = "imp" },
+  { text = "Gib den Größe von {name} an.", family = "imp" },
+  { text = "Größe von {name}?", family = "kurz" },
+  { text = "Größe {name}", family = "kurz" },
+  { text = "Der Größe von {name} ist ...?", family = "satz" },
+  { text = "Größe {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Größe gehört zu {name}?", family = "alltag" },
+  { text = "Größe und Rang von {name}?", family = "multi" },
+]
+
+[views."kontinent"]
+forms = [
+  { text = "Was ist der Kontinent von {name}?", family = "w" },
+  { text = "Wie lautet der Kontinent von {name}?", family = "w" },
+  { text = "Nenne den Kontinent von {name}.", family = "imp" },
+  { text = "Gib den Kontinent von {name} an.", family = "imp" },
+  { text = "Kontinent von {name}?", family = "kurz" },
+  { text = "Kontinent {name}", family = "kurz" },
+  { text = "Der Kontinent von {name} ist ...?", family = "satz" },
+  { text = "Kontinent {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Kontinent gehört zu {name}?", family = "alltag" },
+  { text = "Kontinent und Rang von {name}?", family = "multi" },
+]
+
+[views."kurz"]
+forms = [
+  { text = "Was ist der Kürzel von {key}?", family = "w" },
+  { text = "Wie lautet der Kürzel von {key}?", family = "w" },
+  { text = "Nenne den Kürzel von {key}.", family = "imp" },
+  { text = "Gib den Kürzel von {key} an.", family = "imp" },
+  { text = "Kürzel von {key}?", family = "kurz" },
+  { text = "Kürzel {key}", family = "kurz" },
+  { text = "Der Kürzel von {key} ist ...?", family = "satz" },
+  { text = "Kürzel für {name}?", family = "kurz" },
+  { text = "Sag mal, welcher Kürzel gehört zu {key}?", family = "alltag" },
+  { text = "Kürzel und Rang von {key}?", family = "multi" },
+]
+
+[views."profil"]
+forms = [
+  { text = "Was ist der Steckbrief von {name}?", family = "w" },
+  { text = "Wie lautet der Steckbrief von {name}?", family = "w" },
+  { text = "Nenne den Steckbrief von {name}.", family = "imp" },
+  { text = "Gib den Steckbrief von {name} an.", family = "imp" },
+  { text = "Steckbrief von {name}?", family = "kurz" },
+  { text = "Steckbrief {name}", family = "kurz" },
+  { text = "Der Steckbrief von {name} ist ...?", family = "satz" },
+  { text = "Steckbrief {key}?", family = "kurz" },
+  { text = "Sag mal, welcher Steckbrief gehört zu {name}?", family = "alltag" },
+  { text = "Steckbrief und Rang von {name}?", family = "multi" },
+]

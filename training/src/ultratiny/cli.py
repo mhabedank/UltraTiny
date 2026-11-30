@@ -77,6 +77,10 @@ def cmd_export(a) -> int:
         img = Image(data)
         if img.ok:
             meta["topic"] = img.topic  # model and image must belong to one topic (specs/008 R11)
+            if getattr(img, "version", 1) == 2 and mcfg.vocab_size > 96:  # v3 model (specs/009)
+                meta["codes"] = f"{img.codes_crc:08x}"
+                meta["classes"] = str(img.n_classes)
+                meta["margin"] = str(getattr(a, "margin", None) or "0")
     size = write_model(Path(a.out), mcfg, state, Alphabet.for_vocab(mcfg.vocab_size), meta)
     print(f"wrote {a.out} ({size} bytes)")
     return 0
@@ -201,6 +205,10 @@ def cmd_pipeline(a) -> int:
     from .train import train
 
     cfg = load_config(a.config)
+    if cfg.data.questions:  # specs/009
+        from .questions.pipeline import run as run_questions
+
+        return run_questions(a, cfg)
     if cfg.data.hybrid:
         return cmd_pipeline_hybrid(a, cfg)
     out = Path(a.out)
@@ -263,8 +271,10 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     from .knowledge.commands import add_parser as add_knowledge
+    from .questions.commands import add_parser as add_questions
 
     add_knowledge(sub)
+    add_questions(sub)
 
     p = sub.add_parser("datagen")
     p.add_argument("--config", required=True)
@@ -306,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pipeline")
     p.add_argument("--config", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--eval-limit", type=int, default=None, help="questions per eval set (smoke)")
     _common(p)
     p.set_defaults(func=cmd_pipeline)
 

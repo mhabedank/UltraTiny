@@ -17,6 +17,10 @@ uv run ut pipeline --config configs/nodemcu.toml --out runs/nodemcu --device cpu
 uv run ut pipeline --config configs/hybrid-smoke.toml --out runs/hybrid-smoke --device cpu   # Hybrid, Mini
 uv run ut knowledge build --topic ../topics/chemie --out ../models/chemie.utki   # Wissens-Image (specs/008)
 uv run ut knowledge check --topic ../topics/chemie --image ../models/chemie.utki --compat
+uv run ut pipeline --config configs/q-smoke.toml --out runs/q-smoke --device cpu   # Fragen verstehen, Mini (specs/009)
+uv run ut pipeline --config configs/schach-009.toml --out runs/schach-009 --device cpu   # Schach, CPU
+uv run ut questions mark --image ../models/chemie.utki "Welche Ordnungszahl hat Magnesuim?"
+uv run ut questions train-qc --data runs/chemie-009/data --out runs/chemie-009/chemie-009.utqc  # Variante B
 uv run ut pipeline --config configs/starter.toml --out runs/starter   # Startermodell (~165 Fakten)
 uv run ut pipeline --config configs/v1.toml --out runs/v1             # volles Modell (ESP32)
 ```

@@ -16,4 +16,10 @@
 #define UT_FACTS_AREA_SIZE 0x10000u    /* 64 KB */
 #define UT_FACTS_MAX 58982u            /* 90 % of the area (10 % headroom) */
 
+/* Question classifier, design B (specs/009 contracts/classifier-format.md): the next 64 KB, read
+ * with ESP.flashRead like the knowledge image. Flash: make nodemcu-flash-qc; erased = design A. */
+#define UT_QC_FLASH_OFFSET 0x110000u
+#define UT_QC_AREA_SIZE 0x10000u       /* 64 KB */
+#define UT_QC_MAX 58982u               /* 90 % of the area */
+
 #endif

@@ -33,6 +33,14 @@ def _summary(report: dict) -> list[str]:
         f"{report['bytes_per_answerable']} B per answerable fact (R5)",
         "sections: " + ", ".join(f"{k} {v}" for k, v in s.items()),
     ]
+    if "lexicon" in report:  # specs/009
+        lx = report["lexicon"]
+        lines.append(
+            f"Lexikon: {lx['entries']} Einträge ({lx['names']} Namen, {lx['values']} Werte, "
+            f"davon {lx['synonyms']} Synonyme), {lx['bytes']} B; codes {lx['codes_crc']}"
+        )
+        new = [f"{v}={c}" for v, c in lx["letters"].items()]
+        lines.append("letters: " + " ".join(new))
     return lines
 
 

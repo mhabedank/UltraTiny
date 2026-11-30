@@ -1,0 +1,66 @@
+question	printed	margin	decision
+Wer ist der beste Fußballspieler der Welt?	Der Wert von – Das weiß ich leider nicht.	i0001b716	fact
+Wie spielt man Mühle?	Das weiß ich leider nicht. Frag mich etwas zum Schach!	i0009db5c	text
+Welcher Fluss fließt durch Wien?	Das weiß leider nicht. Frag mich etwas zum Schach!	i0012b5e8	text
+Wie viel ist 7 mal 8?	Das weiß ich leider nicht. Frag mich etwas zum Schach!	i00065e9b	text
+Welches Element hat die Ordnungszahl 6?	Das weiß ich leider nicht.	i0006e1d2	text
+Wie wird das Wetter morgen?	Das weiß ich leider nicht. Frag mich etwas zum2	i00073dad	text
+Wer hat Monopoly erfunden?	Das weiß ich leider nicht.	i000eb4c3	text
+Was ist ein Pferd wert?	Der Wert von Springer: 3 Bauerneinheiten.	i00035cf9	fact
+Wie springt das Pferd?	Der Wert von Springer: 3 Bauerneinheiten.	i00006add	fact
+Wie viel ist die Königin wert?	Der Wert von Dame: 9 Bauerneinheiten.	i00070ba1	fact
+Wie zieht der Laeufer?	So zieht Läufer: beliebig weit schräg.	i0004fedc	fact
+Wie viele Felder darf der Koenig ziehen?	Der Wert von König: nicht festgelegt, er kann nicht geschlagen werden.	i000058e8	fact
+Was ist der Wert des Turms?	Der Wert von Turm: 5 Bauerneinheiten.	i0003da4e	fact
+Wie viel sind die Türme wert?	Der Wert von Turm: 5 Bauerneinheiten.	i00044fd0	fact
+Wie lautet das Kürzel des Läufers?	Das Kürzel von Läufer ist L.	i00038020	fact
+Wie heißt das Startfeld des weißen Königs?	t. mich et.	i000376e0	text
+Wie zieht der Spirnger?	So zieht Springer: zwei Felder gerade, dann eins zur Seite.	i0004fedc	fact
+Welchen Wert hat die Dmae?	Der Wert von Dame: 9 Bauerneinheiten.	i00064824	fact
+Wie zieht der Trum?	So zieht Turm: beliebig weit waagerecht und senkrecht.	i0004fedc	fact
+Wie viele Läuffer hat jeder Spieler?	tweiß ich leider nicht.	i00001db5	text
+Wie viele Bauren hat jede Seite am Anfang?	Die Anzahl von Bauer je Seite: 8.	i00048a2c	fact
+welche figuren sind leichtfiguren	Eine Leichtfigur ist: Läufer und Springer.	i00063ab5	fact
+Wie zieht der Drache?	Das weiß ich leider nicht.	i0001ed0e	text
+Welchen Wert hat der Zauberer?	Das weiß ich leider nicht.	i0000081c	text
+Mit welchem Buchstaben kürzt man die Dame ab?	Das Kürzel von Dame ist D.	i0003b571	fact
+Welches Kürzel steht für den Läufer?	Das Kürzel von Läufer ist L.	i0003a45e	fact
+Wie wird der König in der Notation abgekürzt?	Das Kürzel von König ist K.	i000659df	fact
+Erzähl mir etwas über den Springer.	Die Figur Springer (S) hat den Wert 3 und zieht zwei Felder gerade, dann eins zur Seite.	i00026eab	fact
+Was weißt du über die Dame?	Die Figur Dame (D) hat den Wert 9 und zieht beliebig weit gerade und schräg.	i000269a6	fact
+Beschreibe den Bauern kurz.	Die Figur Bauer (B) hat den Wert 1 und zieht ein Feld vorwärts, schlägt schräg.	i0003d058	fact
+Wie viele Bauern ist ein Turm wert?	Der Wert von Bauer: 1 Bauerneinheiten.	i0006c509	fact
+Welchen Wert hat ein Läufer?	Der Wert von Läufer: 3 Bauerneinheiten.	i0005f866	fact
+Wie wertvoll ist ein Bauer?	 der n! Viel Schachachfiguren.	i0002bb99	text
+Welche Figur ist 9 Bauern wert?	Den Wert 9 haben: Dame.	i000726ab	fact
+Welche Figur hat den Wert 5?	Den Wert 5 haben: Turm.	i0006076b	fact
+Welche Figuren haben den Wert drei?	Den Wert 3 haben: Läufer und Springer.	i00072d63	fact
+Wie viele Springer hat ein Spieler am Anfang?	RDas weiß ich leider nicht.	i0003aef4	text
+Wie viele Damen hat jede Farbe zu Beginn?	Die Anzahl von Dame je Seite: 1.	i0003f182	fact
+Wie viele Türme bekommt jeder Spieler?	 1a	i00057017	text
+Welche Figur gibt es achtmal?	Je Seite – Das weiß ich leider nicht.	i000547c6	fact
+Welche Figuren hat jeder Spieler nur einmal?	Das weiß ich leideicht.	i00009dc1	text
+Von welchen Figuren hat man je zwei Stück?	Je Seite 2-mal vorhanden: Turm, Läufer und Springer.	i000399ce	fact
+Wie bewegt sich der Läufer?	r 1	i0001ae4e	text
+Wie darf der König ziehen?	Der Wert von König: nicht festgelegt, er kann nicht geschlagen werden.	i00022fd9	fact
+In welche Richtungen zieht ein Turm?	R	i00011bdb	text
+Wie läuft die Dame über das Brett?	So zieht Dame: beliebig weit gerade und schräg.	i0005f6fc	fact
+Wie bewegt sich ein Bauer?	t.	i00027ead	text
+Auf welchen Feldern beginnen die weißen Springer?	Startfelder von Springer (Weiß): b1 und g1.	i00014856	fact
+Wo steht die weiße Dame zu Beginn?	Startfelder von Dame (Weiß): d1.	i0003300d	fact
+Wo starten die weißen Läufer?	Die Grundreihe von Weiß ist Reihe 1.	i0000df7c	fact
+Was steht am Anfang auf d1?	Auf d1 steht zu Beginn Dame.	i0009add8	fact
+Welche Figur beginnt auf g1?	Auf g1 steht zu Beginn Springer.	i00088108	fact
+Welche Figur steht zu Beginn auf c1?	Auf c1 steht zu Beginn Läufer.	i0008bb34	fact
+Welche Figur steht anfangs auf e2?	Auf e2 steht zu Beginn Bauer.	i00078fa9	fact
+Ist die Dame eine Schwerfigur?	Die Figur Dame (D) hat den Wert 9 und zieht beliebig weit gerade und schräg.	i0003e055	fact
+Ist der Springer eine Leicht- oder eine Schwerfigur?	Figurenart: Springer ist eine Leichtfigur.	i0005115f	fact
+Gehört der Turm zu den Leichtfiguren?	Figurenart: Turm ist eine Schwerfigur.	i00020da9	fact
+Welche Figuren zählen als Leichtfiguren?	Eine Leichtfigur ist: Läufer und Springer.	i000013da	fact
+Was sind beim Schach die Schwerfiguren?	Das lei	i00058551	text
+In welcher Reihe stehen die weißen Figuren am Anfang?	Die Grundreihe von Weiß ist Reihe 1.	i000365d2	fact
+Welche Reihe ist die Grundreihe von Schwarz?	Die Grundreihe von Schwarz ist Reihe 8.	i00060494	fact
+Welche Farbe hat ihre Grundreihe auf Reihe 8?	Reihe 8 ist die Grundreihe von Schwarz.	i00013596	fact
+Wer hat seine Grundreihe auf Reihe 1?	Reihe 1 ist die Grundreihe von Weiß.	i0001956e	fact
+Darf Schwarz zuerst ziehen?	Zieht Schwarz zuerst? nein.	i0006dd07	fact
+Fängt Weiß die Partie an?	Zieht Weiß zuerst? ja.	i00029bf5	fact

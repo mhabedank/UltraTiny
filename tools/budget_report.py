@@ -36,6 +36,7 @@ PROFILES: dict[str, dict] = {
         "mapped_window": 1024 * 1024,  # ESP8266 maps only the first 1 MB of flash
         "dram_total": 80 * 1024,
         "facts_max": 0x10000,  # fact table area 0x100000-0x10FFFF (specs/006), outside the window
+        "qc_max": 0x10000,  # question classifier 0x110000-0x11FFFF (specs/009), outside the window
     },
     "esp32": {
         "model_max": 2 * 1024 * 1024,  # model partition
@@ -45,6 +46,7 @@ PROFILES: dict[str, dict] = {
         "mapped_window": None,
         "dram_total": None,
         "facts_max": None,
+        "qc_max": None,
     },
 }
 REPO = Path(__file__).resolve().parents[1]
@@ -117,7 +119,7 @@ def elf_dram_bytes(elf: Path) -> int | None:
         return None
     if d[:4] != b"\x7fELF" or d[4] != 1:
         return None
-    e_shoff, = struct.unpack_from("<I", d, 0x20)
+    (e_shoff,) = struct.unpack_from("<I", d, 0x20)
     e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", d, 0x2E)
     sh = [struct.unpack_from("<IIIIII", d, e_shoff + i * e_shentsize) for i in range(e_shnum)]
     str_off = sh[e_shstrndx][4]
@@ -148,6 +150,7 @@ def main() -> int:
     ap.add_argument("--pio-build", type=Path, help="PlatformIO build dir (nodemcu firmware)")
     ap.add_argument("--idf-build", type=Path, help="ESP-IDF build dir (legacy esp32 firmware)")
     ap.add_argument("--facts", type=Path, help="UTKI knowledge image (specs/006, specs/008)")
+    ap.add_argument("--qc", type=Path, help="UTQC question classifier (specs/009 design B)")
     ap.add_argument("--json", type=Path)
     a = ap.parse_args()
     prof = PROFILES[a.board]
@@ -177,6 +180,13 @@ def main() -> int:
             raise SystemExit(f"{a.facts}: not a UTKI knowledge image")
         report["facts"] = str(a.facts)
         rows.append(("facts_bytes", a.facts.stat().st_size, prof["facts_max"]))
+    if a.qc:
+        if not prof["qc_max"]:
+            raise SystemExit(f"board {a.board} has no classifier area")
+        if a.qc.read_bytes()[:4] != b"UTQC":
+            raise SystemExit(f"{a.qc}: not a UTQC classifier")
+        report["qc"] = str(a.qc)
+        rows.append(("qc_bytes", a.qc.stat().st_size, prof["qc_max"]))
     if prof["mapped_window"]:
         areas = prof["firmware_max"] + prof["model_max"]
         rows.append(("mapped_window", areas, prof["mapped_window"]))

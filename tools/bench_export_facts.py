@@ -109,15 +109,17 @@ def from_topic(topic_dir: Path, types: Path | None) -> tuple[list[tuple[str, str
             name = img.obj_name(n).decode()
             k = key.decode()
             if last == SL_KEY:
-                value = k
-            elif last == SL_NAME:
-                value = name
-            elif last == SL_V:
-                value = img.lookup(v, key)[1].decode() if items is None else items[0].decode()
+                values = [k]
+            elif last == SL_NAME:  # reverse: every object of the list ("Läufer und Springer")
+                values = [x.decode() for x in items] if v.kind == 1 and items else [name]
+            elif last == SL_V:  # forward: every value of the list ("b1 und g1")
+                values = [img.lookup(v, key)[1].decode()] if items is None else [
+                    x.decode() for x in items
+                ]
             else:  # {r:relation}
-                value = img._single(img.rels[tpl[last_i + 1] - 1], n).decode()
+                values = [img._single(img.rels[tpl[last_i + 1] - 1], n).decode()]
             obj_name = k if v.kind == 1 else name  # reverse: the key is the object (spec 006 rows)
-            rows.append((k, obj_name, prop, value))
+            rows += [(k, obj_name, prop, value) for value in values]
     return rows, canonical
 
 
@@ -140,12 +142,12 @@ def main(argv=None) -> int:
     else:
         rows, canonical = from_starter(Path(a.starter))
     seen: dict[tuple[str, str], str] = {}
-    for obj, _name, prop, value in rows:
+    for obj, _name, prop, value in rows if not a.topic else []:  # a topic lists list answers
         if (obj, prop) in seen and seen[(obj, prop)] != value:
             print(f"bench_export_facts: conflicting values for {obj} / {prop}", file=sys.stderr)
             return 2
         seen[(obj, prop)] = value
-    rows = sorted(set(rows), key=lambda r: (r[2], r[0]))
+    rows = sorted(dict.fromkeys(rows), key=lambda r: (r[2], r[0]))  # list values keep image order
     with open(a.out, "w", encoding="utf-8", newline="") as f:
         f.write("object\tobject_name\tproperty\tvalue\n")
         for r in rows:

@@ -108,6 +108,14 @@ def lr_at(step: int, cfg: Config) -> float:
     return tc.min_lr + 0.5 * (tc.lr - tc.min_lr) * (1 + math.cos(math.pi * prog))
 
 
+def alphabet_for(cfg: Config, data_dir: Path) -> Alphabet:
+    """v3 alphabet with the topic's slot markers for question data (specs/009), else as 006."""
+    if cfg.data.questions:
+        markers = json.loads((data_dir / "datagen.json").read_text(encoding="utf-8"))["markers"]
+        return Alphabet(fn=True, markers=int(markers))
+    return Alphabet(fn=cfg.data.hybrid)
+
+
 def model_config_for(cfg: Config, ab: Alphabet) -> ModelConfig:
     return replace(cfg.model, vocab_size=ab.vocab_size)
 
@@ -126,7 +134,7 @@ def train(
     if device.type == "cpu":
         torch.set_num_threads(cfg.train.num_threads)
     seed_everything(seed, device)
-    ab = Alphabet(fn=cfg.data.hybrid)
+    ab = alphabet_for(cfg, data_dir)
     mcfg = model_config_for(cfg, ab)
     pairs = read_train(data_dir / "train.txt")
     examples = encode_pairs(pairs, ab)

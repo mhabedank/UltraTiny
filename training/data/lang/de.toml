@@ -1,0 +1,67 @@
+# German language data for the question lexicon (specs/009-fragen-verstehen,
+# contracts/topic-questions.md "training/data/lang/de.toml", contracts/lexicon.md).
+# Shared by all topics; a topic cannot change it (topic exceptions go to questions.toml).
+# Every entry is normalised with `fold` before use (lower case, umlauts as ae/oe/ue/ss).
+
+# Fold pairs, applied in this order after lower-casing.
+fold = [["ä", "ae"], ["ö", "oe"], ["ü", "ue"], ["ß", "ss"]]
+
+# Inflection endings: a typed word matches an entry word if they are equal after removing one of
+# these from either side (the shorter side keeps at least 3 characters). Tried longest first.
+suffixes = ["ern", "en", "er", "es", "em", "e", "n", "s"]
+
+# Question words, articles, prepositions, pronouns and auxiliaries. They never start a name or
+# value window and never match by typo distance; a key equal to one of them (ignoring case) is a
+# weak key that only counts when it is not the first word ("In welcher Periode ...").
+stopwords = [
+  "ab", "alle", "alles", "als", "am", "an", "auch", "auf", "aus", "bei", "beim", "bestimme",
+  "bitte", "da", "das", "dass", "dem", "den", "denn", "der", "des", "die", "dies", "diese",
+  "dieser", "dieses", "du", "durch", "ein", "eine", "einem", "einen", "einer", "eines", "er",
+  "es", "fuer", "gib", "gibt", "hab", "habe", "haben", "hast", "hat", "ich", "ihr", "im", "in",
+  "ins", "ist", "ja", "kann", "kannst", "mal", "man", "mir", "mit", "nach", "nein", "nenn",
+  "nenne", "nicht", "noch", "nur", "ob", "oder", "sag", "sage", "sich", "sie", "sind", "so",
+  "um", "und", "uns", "unter", "viel", "viele", "vom", "von", "vor", "war", "was", "weisst",
+  "welche", "welchem", "welchen", "welcher", "welches", "wer", "wie", "wieviel", "wieviele",
+  "wir", "wird", "wo", "woraus", "zu", "zum", "zur",
+]
+
+# Articles the training-data generator may put before a name ("Wie zieht der Läufer?"); they are
+# stop words for the lexicon. Not part of the knowledge image.
+articles = ["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem"]
+
+# Number words become digits before matching ("drei Bauern" -> key 3), also with an ending. "ein/eine" are articles
+# (stop words), not numbers: a word is either a stop word or a number word, never both.
+[numbers]
+null = 0
+eins = 1
+zwei = 2
+drei = 3
+vier = 4
+fuenf = 5
+sechs = 6
+sieben = 7
+acht = 8
+neun = 9
+zehn = 10
+elf = 11
+zwoelf = 12
+dreizehn = 13
+vierzehn = 14
+fuenfzehn = 15
+sechzehn = 16
+siebzehn = 17
+achtzehn = 18
+zwanzig = 20
+# Ordinal stems; endings are removed before the lookup ("dritten" -> "dritt", "achte" -> "acht").
+erst = 1
+zweit = 2
+dritt = 3
+viert = 4
+fuenft = 5
+sechst = 6
+siebt = 7
+neunt = 9
+zehnt = 10
+elft = 11
+zwoelft = 12
+zwanzigst = 20

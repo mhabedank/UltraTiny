@@ -4,6 +4,9 @@ schema_version = 1
 title = "Chemie Klasse 7–10"
 object_files = ["objects.tsv"]
 fact_files = ["facts/generated/*.tsv", "facts/*.tsv"]
+language = "de"
+questions = "questions.toml"  # specs/009
+synonyms = ["synonyms.tsv"]
 
 [compat]
 oracle = "compat/utft1_answers.tsv"

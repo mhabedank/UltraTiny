@@ -1,0 +1,206 @@
+# Question forms of the chess topic (specs/009-fragen-verstehen, task T033). Written by the
+# project; slots {name}, {key}, {v} as in contracts/topic-questions.md.
+
+[views."kuerzel"]
+forms = [
+  { text = "Welches Kürzel hat {name}?", family = "w" },
+  { text = "Wie wird {name} abgekürzt?", family = "w" },
+  { text = "Wofür steht das Kürzel von {name}?", family = "w" },
+  { text = "Nenne das Kürzel von {name}.", family = "imp" },
+  { text = "Gib die Abkürzung für {name} an.", family = "imp" },
+  { text = "Kürzel {name}?", family = "kurz" },
+  { text = "{name} Abkürzung?", family = "kurz" },
+  { text = "Die Abkürzung von {name} ist ...?", family = "satz" },
+  { text = "{name} kürzt man ab mit ...?", family = "satz" },
+  { text = "Welchen Buchstaben hat {name} in der Notation?", family = "alltag" },
+  { text = "Kürzel und Wert von {name}?", family = "multi" },
+]
+
+[views."profil"]
+forms = [
+  { text = "Was ist {name}?", family = "w" },
+  { text = "Was für eine Figur ist {name}?", family = "w" },
+  { text = "Was weißt du über {name}?", family = "w" },
+  { text = "Beschreibe {name}.", family = "imp" },
+  { text = "Erkläre mir {name}.", family = "imp" },
+  { text = "{name}?", family = "kurz" },
+  { text = "Infos {name}", family = "kurz" },
+  { text = "{name} ist eine Figur, die ...?", family = "satz" },
+  { text = "Über {name} weiß man ...?", family = "satz" },
+  { text = "Erzähl mal was über {name}.", family = "alltag" },
+]
+
+[views."wert"]
+forms = [
+  { text = "Wie viel ist {name} wert?", family = "w" },
+  { text = "Welchen Wert hat {name}?", family = "w" },
+  { text = "Wie viele Bauern ist {name} wert?", family = "w" },
+  { text = "Nenne den Wert von {name}.", family = "imp" },
+  { text = "Gib den Wert von {name} an.", family = "imp" },
+  { text = "Wert {name}?", family = "kurz" },
+  { text = "{name} Wert", family = "kurz" },
+  { text = "Der Wert von {name} ist ...?", family = "satz" },
+  { text = "{name} zählt so viel wie ...?", family = "satz" },
+  { text = "Was bringt {name} an Punkten?", family = "alltag" },
+  { text = "Wert und Zug von {name}?", family = "multi" },
+]
+
+[views."wert<"]
+forms = [
+  { text = "Welche Figuren sind {v} wert?", family = "w" },
+  { text = "Welche Figur hat den Wert {v}?", family = "w" },
+  { text = "Was ist {v} Bauern wert?", family = "w" },
+  { text = "Nenne Figuren mit dem Wert {v}.", family = "imp" },
+  { text = "Gib die Figuren mit Wert {v} an.", family = "imp" },
+  { text = "Wert {v}?", family = "kurz" },
+  { text = "Figuren Wert {v}", family = "kurz" },
+  { text = "Den Wert {v} haben ...?", family = "satz" },
+  { text = "{v} Punkte bringt ...?", family = "satz" },
+  { text = "Was zählt {v} Punkte?", family = "alltag" },
+]
+
+[views."anzahl"]
+forms = [
+  { text = "Wie viele {name} hat jede Seite?", family = "w" },
+  { text = "Wie oft gibt es {name}?", family = "w" },
+  { text = "Wie viele {name} gibt es pro Farbe?", family = "w" },
+  { text = "Nenne die Anzahl von {name}.", family = "imp" },
+  { text = "Gib an, wie viele {name} es gibt.", family = "imp" },
+  { text = "Anzahl {name}?", family = "kurz" },
+  { text = "{name} Anzahl", family = "kurz" },
+  { text = "Jede Seite hat ... {name}.", family = "satz" },
+  { text = "Von {name} gibt es je Seite ...?", family = "satz" },
+  { text = "Wie viele {name} stehen am Anfang da?", family = "alltag" },
+  { text = "Anzahl und Wert von {name}?", family = "multi" },
+]
+
+[views."anzahl<"]
+forms = [
+  { text = "Welche Figuren gibt es {v} mal?", family = "w" },
+  { text = "Von welcher Figur gibt es {v} Stück?", family = "w" },
+  { text = "Welche Figur ist {v} mal da?", family = "w" },
+  { text = "Nenne Figuren, die es {v} mal gibt.", family = "imp" },
+  { text = "Gib die Figuren mit Anzahl {v} an.", family = "imp" },
+  { text = "{v} mal?", family = "kurz" },
+  { text = "Anzahl {v} Figuren", family = "kurz" },
+  { text = "{v} mal vorhanden ist ...?", family = "satz" },
+  { text = "Je Seite {v} Stück gibt es von ...?", family = "satz" },
+  { text = "Was hat man {v} mal auf dem Brett?", family = "alltag" },
+]
+
+[views."zug"]
+forms = [
+  { text = "Wie zieht {name}?", family = "w" },
+  { text = "Wie bewegt sich {name}?", family = "w" },
+  { text = "Wie darf {name} ziehen?", family = "w" },
+  { text = "Erkläre den Zug von {name}.", family = "imp" },
+  { text = "Beschreibe, wie {name} zieht.", family = "imp" },
+  { text = "Zug {name}?", family = "kurz" },
+  { text = "{name} Gangart", family = "kurz" },
+  { text = "{name} zieht ...?", family = "satz" },
+  { text = "Die Gangart von {name} ist ...?", family = "satz" },
+  { text = "Wie läuft {name} über das Brett?", family = "alltag" },
+  { text = "Zug und Wert von {name}?", family = "multi" },
+]
+
+[views."startfelder"]
+forms = [
+  { text = "Wo steht {name} am Anfang?", family = "w" },
+  { text = "Auf welchen Feldern beginnt {name}?", family = "w" },
+  { text = "Wo stellt man {name} auf?", family = "w" },
+  { text = "Nenne die Startfelder von {name}.", family = "imp" },
+  { text = "Gib die Anfangsfelder von {name} an.", family = "imp" },
+  { text = "Startfeld {name}?", family = "kurz" },
+  { text = "{name} Startfelder", family = "kurz" },
+  { text = "{name} steht zu Beginn auf ...?", family = "satz" },
+  { text = "Die Startfelder von {name} sind ...?", family = "satz" },
+  { text = "Wo kommt {name} beim Aufbauen hin?", family = "alltag" },
+  { text = "Startfelder und Wert von {name}?", family = "multi" },
+]
+
+[views."startfelder<"]
+forms = [
+  { text = "Welche Figur steht auf {v}?", family = "w" },
+  { text = "Was steht zu Beginn auf {v}?", family = "w" },
+  { text = "Welche Figur beginnt auf {v}?", family = "w" },
+  { text = "Nenne die Figur auf {v}.", family = "imp" },
+  { text = "Gib an, was auf {v} steht.", family = "imp" },
+  { text = "Feld {v}?", family = "kurz" },
+  { text = "{v} Figur?", family = "kurz" },
+  { text = "Auf {v} steht am Anfang ...?", family = "satz" },
+  { text = "Das Feld {v} gehört zu ...?", family = "satz" },
+  { text = "Was stellt man auf {v}?", family = "alltag" },
+]
+
+[views."art"]
+forms = [
+  { text = "Ist {name} eine Leicht- oder Schwerfigur?", family = "w" },
+  { text = "Welche Art Figur ist {name}?", family = "w" },
+  { text = "Zu welcher Gruppe gehört {name}?", family = "w" },
+  { text = "Nenne die Figurenart von {name}.", family = "imp" },
+  { text = "Bestimme die Art von {name}.", family = "imp" },
+  { text = "Art {name}?", family = "kurz" },
+  { text = "{name} leicht oder schwer?", family = "kurz" },
+  { text = "{name} ist eine ...?", family = "satz" },
+  { text = "Die Figurenart von {name} ist ...?", family = "satz" },
+  { text = "Zählt {name} zu den schweren Figuren?", family = "alltag" },
+  { text = "Art und Wert von {name}?", family = "multi" },
+]
+
+[views."art<"]
+forms = [
+  { text = "Welche Figuren sind {v}en?", family = "w" },
+  { text = "Was zählt zu den {v}en?", family = "w" },
+  { text = "Welche Figur ist eine {v}?", family = "w" },
+  { text = "Nenne alle {v}en.", family = "imp" },
+  { text = "Zähle die {v}en auf.", family = "imp" },
+  { text = "{v}en?", family = "kurz" },
+  { text = "{v} Beispiele", family = "kurz" },
+  { text = "Zu den {v}en gehören ...?", family = "satz" },
+  { text = "Eine {v} ist zum Beispiel ...?", family = "satz" },
+  { text = "Was sind eigentlich {v}en?", family = "alltag" },
+]
+
+[views."grundreihe"]
+forms = [
+  { text = "Auf welcher Reihe stehen die Figuren von {name}?", family = "w" },
+  { text = "Welche Grundreihe hat {name}?", family = "w" },
+  { text = "In welcher Reihe beginnt {name}?", family = "w" },
+  { text = "Nenne die Grundreihe von {name}.", family = "imp" },
+  { text = "Gib die Startreihe von {name} an.", family = "imp" },
+  { text = "Grundreihe {name}?", family = "kurz" },
+  { text = "{name} Reihe", family = "kurz" },
+  { text = "{name} beginnt auf Reihe ...?", family = "satz" },
+  { text = "Die Grundreihe von {name} ist ...?", family = "satz" },
+  { text = "Wo stellt {name} die Offiziere auf?", family = "alltag" },
+  { text = "Grundreihe und Zugrecht von {name}?", family = "multi" },
+]
+
+[views."grundreihe<"]
+forms = [
+  { text = "Welche Farbe hat die Grundreihe {v}?", family = "w" },
+  { text = "Wer beginnt auf Reihe {v}?", family = "w" },
+  { text = "Welche Seite steht auf Reihe {v}?", family = "w" },
+  { text = "Nenne die Farbe auf Reihe {v}.", family = "imp" },
+  { text = "Gib an, wer auf Reihe {v} steht.", family = "imp" },
+  { text = "Reihe {v}?", family = "kurz" },
+  { text = "Grundreihe {v} Farbe", family = "kurz" },
+  { text = "Auf Reihe {v} steht ...?", family = "satz" },
+  { text = "Die Grundreihe {v} gehört zu ...?", family = "satz" },
+  { text = "Wessen Figuren stehen in Reihe {v}?", family = "alltag" },
+]
+
+[views."zieht_zuerst"]
+forms = [
+  { text = "Zieht {name} zuerst?", family = "w" },
+  { text = "Beginnt {name} das Spiel?", family = "w" },
+  { text = "Darf {name} anfangen?", family = "w" },
+  { text = "Sag, ob {name} zuerst zieht.", family = "imp" },
+  { text = "Gib an, ob {name} beginnt.", family = "imp" },
+  { text = "Zieht {name} zuerst", family = "kurz" },
+  { text = "{name} Anzug?", family = "kurz" },
+  { text = "{name} hat den ersten Zug ...?", family = "satz" },
+  { text = "Den ersten Zug macht {name} ...?", family = "satz" },
+  { text = "Fängt {name} an?", family = "alltag" },
+  { text = "Zugrecht und Grundreihe von {name}?", family = "multi" },
+]

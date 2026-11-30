@@ -9,7 +9,9 @@ set(UT_SRCS
     src/forward.c
     src/alphabet.c
     src/console.c
-    src/knowledge.c)
+    src/knowledge.c
+    src/lexicon.c
+    src/classifier.c)
 
 # Deterministic float math: no FMA contraction, no fast-math, float literals.
 set(UT_FLAGS -ffp-contract=off -fno-fast-math -fsingle-precision-constant)
@@ -71,6 +73,46 @@ foreach(cases ${KB_CASES})
     add_test(NAME kb_cases_${topic}
              COMMAND utiny-host --facts ${MODELS}/${topic}.utki --kb-cases ${cases})
 endforeach()
+# Question lexicon (specs/009): C vs. Python on the mini fixture and every committed
+# models/<topic>_lexcases.tsv (normal and alignment-checked builds).
+add_executable(test_lexicon tests/test_lexicon.c)
+target_link_libraries(test_lexicon PRIVATE utiny)
+add_test(NAME lexicon_mini
+         COMMAND test_lexicon ${FIXTURES}/kb_mini.utki ${FIXTURES}/kb_mini_lexcases.tsv)
+file(GLOB LEX_CASES ${MODELS}/*_lexcases.tsv)
+foreach(cases ${LEX_CASES})
+    get_filename_component(topic ${cases} NAME)
+    string(REPLACE "_lexcases.tsv" "" topic ${topic})
+    add_test(NAME lexicon_${topic} COMMAND test_lexicon ${MODELS}/${topic}.utki ${cases})
+endforeach()
+# Question paths (specs/009): console vs. Python reference (printed answer, margin bits) for the
+# tiny v3 fixture and every committed models/<model>_qcases.tsv (image models/<topic>.utki, topic
+# = model name up to the first "-").
+add_test(NAME q_cases_tiny
+         COMMAND utiny-host --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
+                 --q-cases ${FIXTURES}/q_tiny_qcases.tsv)
+add_test(NAME q_cases_tiny_b
+         COMMAND utiny-host --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
+                 --qc ${FIXTURES}/q_tiny.utqc --q-cases ${FIXTURES}/q_tiny_b_qcases.tsv)
+file(GLOB Q_CASES ${MODELS}/*_qcases.tsv)
+foreach(cases ${Q_CASES})
+    get_filename_component(name ${cases} NAME)
+    string(REPLACE "_qcases.tsv" "" name ${name})
+    string(REGEX REPLACE "-.*" "" qtopic ${name})
+    add_test(NAME q_cases_${name}
+             COMMAND utiny-host --model ${MODELS}/${name}.utny --facts ${MODELS}/${qtopic}.utki
+                     --q-cases ${cases})
+endforeach()
+# Design B: models/<model>_bqcases.tsv runs with the classifier models/<model>.utqc.
+file(GLOB QB_CASES ${MODELS}/*_bqcases.tsv)
+foreach(cases ${QB_CASES})
+    get_filename_component(name ${cases} NAME)
+    string(REPLACE "_bqcases.tsv" "" name ${name})
+    string(REGEX REPLACE "-.*" "" qtopic ${name})
+    add_test(NAME qb_cases_${name}
+             COMMAND utiny-host --model ${MODELS}/${name}.utny --facts ${MODELS}/${qtopic}.utki
+                     --qc ${MODELS}/${name}.utqc --q-cases ${cases})
+endforeach()
 add_test(NAME parity_tiny_v2
          COMMAND utiny-host --model ${FIXTURES}/tiny_v2.utny --facts ${MODELS}/chemie.utki
                  --golden ${FIXTURES}/tiny_v2_golden.json)
@@ -103,6 +145,22 @@ if(UT_IMAGE_ACCESS_CHECK)
         add_test(NAME knowledge_${topic}_checked
                  COMMAND test_knowledge_checked ${MODELS}/${topic}.utki ${cases})
     endforeach()
+    add_executable(test_lexicon_checked tests/test_lexicon.c)
+    target_link_libraries(test_lexicon_checked PRIVATE utiny_checked)
+    add_test(NAME lexicon_mini_checked
+             COMMAND test_lexicon_checked ${FIXTURES}/kb_mini.utki ${FIXTURES}/kb_mini_lexcases.tsv)
+    foreach(cases ${LEX_CASES})
+        get_filename_component(topic ${cases} NAME)
+        string(REPLACE "_lexcases.tsv" "" topic ${topic})
+        add_test(NAME lexicon_${topic}_checked
+                 COMMAND test_lexicon_checked ${MODELS}/${topic}.utki ${cases})
+    endforeach()
+    add_test(NAME q_cases_tiny_b_checked
+             COMMAND utiny-host-checked --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
+                     --qc ${FIXTURES}/q_tiny.utqc --q-cases ${FIXTURES}/q_tiny_b_qcases.tsv)
+    add_test(NAME q_cases_tiny_checked
+             COMMAND utiny-host-checked --model ${FIXTURES}/q_tiny.utny --facts ${MODELS}/chemie.utki
+                     --q-cases ${FIXTURES}/q_tiny_qcases.tsv)
     add_test(NAME parity_tiny_v2_checked
              COMMAND utiny-host-checked --model ${FIXTURES}/tiny_v2.utny
                      --facts ${MODELS}/chemie.utki --golden ${FIXTURES}/tiny_v2_golden.json)

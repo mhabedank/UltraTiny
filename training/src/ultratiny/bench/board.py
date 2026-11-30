@@ -233,8 +233,9 @@ def run_board(
     board_name: str = "",
     firmware: Path | None = None,
     log=print,
+    qc: Path | None = None,
 ) -> dict:
-    subject = load_subject(model, facts)
+    subject = load_subject(model, facts, qc)
     ident = subject.identity()
     run = BoardRun(dev, suite, subject, log, has_reset)
     boot = dev.reset() if has_reset else dev.read_until(devlib().PROMPT, timeout=30)
@@ -321,7 +322,8 @@ def run_board(
         )
     else:
         kpis["R1"] = not_measured("no /stats JSON")
-    for k in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "R2", "R3", "R4", "R5", "S1", "S2", "S3"):
+    pc_kpis = ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9")
+    for k in (*pc_kpis, "R2", "R3", "R4", "R5", "S1", "S2", "S3"):
         kpis[k] = not_measured("PC KPI")
     fw = Path(firmware).stat().st_size if firmware else None
     lost = [e for e in run.events if e["event"] != "retry_ok"]
@@ -394,6 +396,7 @@ def main(a) -> int:
             has_reset,
             name,
             Path(a.firmware) if a.firmware else None,
+            qc=Path(a.qc) if getattr(a, "qc", None) else None,
         )
     except SuiteError as e:
         print(f"bench: {e}", file=sys.stderr)

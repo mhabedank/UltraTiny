@@ -1,0 +1,18 @@
+id	grade	kind	question	expected
+rb/001	-	synonym	Was ist ein Pferd wert?	wert: S
+rb/002	-	synonym	Wie springt das Pferd?	zug: S
+rb/003	-	synonym	Wie viel ist die Königin wert?	wert: D
+rb/004	-	umlaut	Wie zieht der Laeufer?	zug: L
+rb/005	-	umlaut	Wie viele Felder darf der Koenig ziehen?	zug: K
+rb/006	-	inflect	Was ist der Wert des Turms?	wert: T
+rb/007	-	inflect	Wie viel sind die Türme wert?	wert: T
+rb/008	-	inflect	Wie lautet das Kürzel des Läufers?	kuerzel: L
+rb/009	-	inflect	Wie heißt das Startfeld des weißen Königs?	startfelder: K
+rb/010	-	typo	Wie zieht der Spirnger?	zug: S
+rb/011	-	typo	Welchen Wert hat die Dmae?	wert: D
+rb/012	-	typo	Wie zieht der Trum?	zug: T
+rb/013	-	typo	Wie viele Läuffer hat jeder Spieler?	anzahl: L
+rb/014	-	typo	Wie viele Bauren hat jede Seite am Anfang?	anzahl: B
+rb/015	-	lower	welche figuren sind leichtfiguren	art<: Leichtfigur
+rb/016	-	unknown	Wie zieht der Drache?	
+rb/017	-	unknown	Welchen Wert hat der Zauberer?	

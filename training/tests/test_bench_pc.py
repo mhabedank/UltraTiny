@@ -4,6 +4,8 @@ import copy
 import json
 from pathlib import Path
 
+import pytest
+
 from ultratiny.bench import pc
 from ultratiny.bench.suite import load_suite
 
@@ -18,6 +20,8 @@ KPIS = [
     "F5",
     "F6",
     "F7",
+    "F8",
+    "F9",
     "R1",
     "R2",
     "R3",
@@ -103,3 +107,35 @@ def test_rating_sheet_roundtrip(tmp_path):
     r2 = copy.deepcopy(r)
     r2["items"][0]["answer"] += "x"  # changed answer: its rating no longer counts
     assert pc.s3_from_ratings(r2, pc.read_ratings(sheet))["n"] == 1
+
+
+# ------------------------------------------------- robust/reverse sets (specs/009 R13)
+
+
+def test_view_sets_scored_against_the_image(tmp_path):
+    from ultratiny.bench.scoring import CORRECT, REFUSED, WRONG, Scorer, score_view_item
+    from ultratiny.bench.suite import SuiteError, load_items
+    from ultratiny.knowledge.compile import build
+    from ultratiny.knowledge.image import Image
+    from ultratiny.knowledge.topic import load_topic
+
+    img = Image(build(load_topic(FIX / "topics" / "mini"))[0])
+    p = tmp_path / "robust.tsv"
+    p.write_text(
+        "id\tgrade\tkind\tquestion\texpected\n"
+        "rb/1\t-\ttypo\tWelchen Rang hat Aaa?\trang: Aa\n"
+        "rb/2\t-\tunknown\tWelchen Rang hat Qqq?\t\n",
+        encoding="utf-8",
+    )
+    fact, unk = load_items(p, "robust", 70)
+    suite = load_suite(FIX / "bench_mini")
+    sc = Scorer(suite)
+    want = img.query_view(img.view("rang"), b"Aa").decode()
+    assert score_view_item(sc, fact, want, img)["class"] == CORRECT
+    assert score_view_item(sc, fact, want + " x", img)["class"] == WRONG
+    assert score_view_item(sc, unk, suite.refusal_forms[0], img)["class"] == REFUSED
+    assert score_view_item(sc, unk, want, img)["class"] == WRONG
+    bad = tmp_path / "bad.tsv"
+    bad.write_text("id\tgrade\tkind\tquestion\texpected\nx\t-\ttypo\tFrage?\t\n", encoding="utf-8")
+    with pytest.raises(SuiteError):
+        load_items(bad, "robust", 70)

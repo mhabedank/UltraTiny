@@ -52,6 +52,32 @@ static ut_kb *open_kb(const char *path, ut_kb *f) {
     return f;
 }
 
+/* Question classifier file (design B, specs/009) in its own 64 KB area, read like the image. */
+static uint8_t qc_area[FACTS_AREA];
+static ut_qc qc_file, *qc_ptr;
+static int qc_read(void *u, uint32_t off, void *buf, uint32_t n) {
+    (void)u;
+    if (((off | n) & 3u) != 0 || ((uintptr_t)buf & 3u) != 0) __builtin_trap();
+    if (off > FACTS_AREA || n > FACTS_AREA - off) return -1;
+    memcpy(buf, qc_area + off, n);
+    return 0;
+}
+static void open_qc(const char *path, const ut_kb *kb) {
+    memset(qc_area, 0xFF, sizeof qc_area);
+    if (!path) return;
+    size_t n = 0;
+    char *d = read_file(path, &n);
+    if (!d) {
+        fprintf(stderr, "cannot read %s\n", path);
+        exit(2);
+    }
+    memcpy(qc_area, d, n < FACTS_AREA ? n : FACTS_AREA);
+    free(d);
+    ut_qc_status st = ut_qc_open(&qc_file, qc_read, NULL, FACTS_AREA, kb);
+    if (st != UT_QC_OK) fprintf(stderr, "classifier: %s\n", ut_qc_status_str(st));
+    qc_ptr = &qc_file;
+}
+
 static int feed_prompt(ut_ctx *c, const ut_model *m, const char *text) {
     ut_ctx_reset(c);
     ut_utf8_dec dec = {0};
@@ -131,7 +157,8 @@ static void h_sys(void *u, ut_sys_stats *s) {
 
 static int run_console(ut_ctx *c, const ut_model *m, size_t arena_size, ut_kb *facts) {
     static ut_console k;
-    ut_console_io io = {h_read, h_write, h_millis, NULL, NULL, h_micros, h_sys, "Host (utiny-host)", facts};
+    ut_console_io io = {h_read,   h_write, h_millis, NULL, NULL, h_micros, h_sys,
+                        "Host (utiny-host)", facts, qc_ptr};
     c->clock_us = h_clock_us;
     h_sys(NULL, &(ut_sys_stats){0});
     ut_console_init(&k, c, m, arena_size, &io, UT_OK);
@@ -169,11 +196,11 @@ static void cap_write(void *u, const char *b, size_t n) {
 }
 
 /* What the console prints for `prompt` (between Enter's "\r\n" and the next prompt). */
+static ut_console k;
 static const char *console_answer(ut_ctx *c, const ut_model *m, ut_kb *facts, const char *prompt,
                                   int max) {
-    static ut_console k;
     static char line[1024];
-    ut_console_io io = {cap_read, cap_write, h_millis, NULL, NULL, h_micros, NULL, NULL, facts};
+    ut_console_io io = {cap_read, cap_write, h_millis, NULL, NULL, h_micros, NULL, NULL, facts, qc_ptr};
     ut_console_init(&k, c, m, 0, &io, UT_OK);
     k.max_answer = max;
     snprintf(line, sizeof line, "%s", prompt);
@@ -191,6 +218,60 @@ static const char *console_answer(ut_ctx *c, const ut_model *m, ut_kb *facts, co
     char *end = strstr(a, "\r\n> ");
     if (end) *end = 0;
     return a;
+}
+
+/* Question cases (specs/009 contracts/model-io.md §5): question \t printed \t margin bits (hex,
+ * "-" for text answers) from the Python reference (questions/answer.py); also reports the
+ * lexicon time per question (SC-007 input). */
+static int cmp_u32(const void *a, const void *b) {
+    uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
+    return x < y ? -1 : x > y;
+}
+
+static int run_q_cases(ut_ctx *c, const ut_model *m, ut_kb *facts, const char *path) {
+    FILE *f = fopen(path, "r");
+    if (!f) {
+        fprintf(stderr, "cannot read %s\n", path);
+        return 2;
+    }
+    static char line[8192];
+    static uint32_t lex_us[8192];
+    int n = 0, fails = 0;
+    if (!fgets(line, sizeof line, f)) return 2;
+    while (fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        char *q = line, *pr = strchr(q, '\t');
+        if (!pr) continue;
+        *pr++ = 0;
+        char *mg = strchr(pr, '\t');
+        if (!mg) continue;
+        *mg++ = 0;
+        char *tail = strchr(mg, '\t');
+        if (tail) *tail = 0;
+        const char *got = console_answer(c, m, facts, q, m->ctx_len - 3);
+        int ok = strcmp(got, pr) == 0;
+        if (mg[0] == 'i') { /* design B: classifier margin, int32 */
+            uint32_t want = (uint32_t)strtoul(mg + 1, NULL, 16);
+            if ((uint32_t)k.qc_margin != want) ok = 0;
+        } else if (strcmp(mg, "-") != 0) {
+            uint32_t want = (uint32_t)strtoul(mg, NULL, 16), have;
+            memcpy(&have, &k.margin, 4);
+            if (have != want) ok = 0;
+        }
+        if (n < (int)(sizeof lex_us / sizeof lex_us[0])) lex_us[n] = k.lex_us;
+        n++;
+        if (!ok) {
+            if (fails < 10) fprintf(stderr, "q-case %d: %s\n  printed \"%s\"\n  want    \"%s\" (margin %s)\n",
+                                    n, q, got, pr, mg);
+            fails++;
+        }
+    }
+    fclose(f);
+    int nl = n < (int)(sizeof lex_us / sizeof lex_us[0]) ? n : (int)(sizeof lex_us / sizeof lex_us[0]);
+    qsort(lex_us, (size_t)nl, sizeof lex_us[0], cmp_u32);
+    printf("q-cases: %d cases, %d failed; lexicon us median %lu, max %lu\n", n, fails,
+           nl ? (unsigned long)lex_us[nl / 2] : 0ul, nl ? (unsigned long)lex_us[nl - 1] : 0ul);
+    return fails ? 1 : 0;
 }
 
 /* Compares every logit bit pattern and every generated token against the reference. */
@@ -319,7 +400,7 @@ static int run_kb_cases(ut_kb *kb, const char *path) {
 
 int main(int argc, char **argv) {
     const char *model_path = NULL, *prompt = NULL, *golden = NULL, *facts_path = NULL;
-    const char *kb_cases = NULL, *kb_query = NULL;
+    const char *kb_cases = NULL, *kb_query = NULL, *q_cases = NULL, *qc_path = NULL;
     int sampling = 0, max = 200, info = 0, console = 0;
     uint32_t seed = 1;
     float temp = 0.8f;
@@ -330,6 +411,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--facts") && i + 1 < argc) facts_path = argv[++i];
         else if (!strcmp(argv[i], "--kb-cases") && i + 1 < argc) kb_cases = argv[++i];
         else if (!strcmp(argv[i], "--query") && i + 1 < argc) kb_query = argv[++i];
+        else if (!strcmp(argv[i], "--q-cases") && i + 1 < argc) q_cases = argv[++i];
+        else if (!strcmp(argv[i], "--qc") && i + 1 < argc) qc_path = argv[++i];
         else if (!strcmp(argv[i], "--max") && i + 1 < argc) max = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--greedy")) sampling = 0;
         else if (!strcmp(argv[i], "--info")) info = 1;
@@ -388,6 +471,7 @@ int main(int argc, char **argv) {
     }
     static ut_kb facts;
     open_kb(facts_path, &facts);
+    open_qc(qc_path, &facts);
     if (facts_path && facts.status != UT_KB_OK)
         fprintf(stderr, "knowledge image: %s\n", ut_kb_status_str(facts.status));
     int rc = 0;
@@ -399,6 +483,8 @@ int main(int argc, char **argv) {
                m.size, arena_size, m.meta);
     } else if (console) {
         rc = run_console(&c, &m, arena_size, &facts);
+    } else if (q_cases) {
+        rc = run_q_cases(&c, &m, &facts, q_cases);
     } else if (golden) {
         rc = run_golden(&c, &m, golden, &facts, facts_path != NULL);
     } else if (prompt) {

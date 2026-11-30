@@ -132,7 +132,7 @@ static void test_fn_console(const char *dir, const char *models) {
     CHECK(ut_ctx_init(&c, &m, arena, need) == UT_OK);
     static fake_io f;
     memset(&f, 0, sizeof f);
-    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, &facts};
+    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, &facts, NULL};
     static ut_console k;
     ut_console_init(&k, &c, &m, need, &io, UT_OK);
 
@@ -164,7 +164,7 @@ static void test_fn_console(const char *dir, const char *models) {
 
     /* /info shows the knowledge image; the tiny model has no topic meta (not checked) */
     feed(&k, &f, "/info\r");
-    CHECK(strstr(f.out, "Wissen: OK v1, Thema chemie (Schema ") != NULL);
+    CHECK(strstr(f.out, "Wissen: OK v2, Thema chemie (Schema ") != NULL);
     CHECK(strstr(f.out, "Thema nicht gepr\xC3\xBC" "ft") != NULL);
 
     /* /wissen: overview, legacy letter, view name, reverse view, umlauts in keys, timing */
@@ -242,6 +242,68 @@ static void test_fn_console(const char *dir, const char *models) {
     free(fdata);
 }
 
+/* Path A with the tiny v3 fixture (specs/009 contracts/model-io.md §3, tasks T016/T032). */
+static void test_q_console(const char *dir, const char *models) {
+    size_t n = 0, nf = 0;
+    uint8_t *data = load(dir, "q_tiny.utny", &n);
+    uint8_t *fdata = load(models, "chemie.utki", &nf);
+    CHECK(data && fdata && n && nf);
+    if (!data || !fdata) return;
+    memset(facts_area, 0xFF, sizeof facts_area);
+    memcpy(facts_area, fdata, nf);
+    static ut_kb facts;
+    CHECK(ut_kb_open(&facts, facts_read, NULL, sizeof facts_area) == UT_KB_OK);
+    ut_model m;
+    CHECK(ut_model_open(&m, data, n) == UT_OK);
+    CHECK(m.n_markers == 9 && m.n_special == 15);
+    size_t need = ut_arena_size(&m);
+    void *arena = aligned_alloc(16, (need + 15) & ~(size_t)15);
+    ut_ctx c;
+    CHECK(ut_ctx_init(&c, &m, arena, need) == UT_OK);
+    static fake_io f;
+    memset(&f, 0, sizeof f);
+    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, &facts, NULL};
+    static ut_console k;
+    ut_console_init(&k, &c, &m, need, &io, UT_OK);
+    CHECK(k.path == 1 && k.lex.ok);
+
+    feed(&k, &f, "Welche Ordnungszahl hat Kupfer?\r");
+    CHECK(strstr(f.out, "\r\nDie Ordnungszahl von Kupfer ist 29.\r\n> ") != NULL);
+    CHECK(k.lexr.n == 1 && k.fn_marker == k.lexr.m[0].marker);
+
+    /* /verstehen with a question (lexicon only) and without (last answer) */
+    feed(&k, &f, "/verstehen Wie viele Elektronen hat das Atom des Natriums?\r");
+    CHECK(strstr(f.out, "Zeile: wie viele elektronen hat das atom des <0>") != NULL);
+    CHECK(strstr(f.out, "=Na (Name, gebeugt") != NULL);
+    feed(&k, &f, "Welche Ordnungszahl hat Kupfer?\r");
+    feed(&k, &f, "/verstehen\r");
+    CHECK(strstr(f.out, "Entscheidung: Ansicht, Abstand ") != NULL);
+
+    /* /info: lexicon line and design */
+    feed(&k, &f, "/info\r");
+    CHECK(strstr(f.out, "Lexikon: OK, ") != NULL && strstr(f.out, "(Design A, Schwelle 2.00)"));
+
+    /* an over-long question: the typed line is cut, the markers still fit */
+    feed(&k, &f, "Welche Ordnungszahl hat Kupfer und wie viele Protonen und Neutronen hat Kupfer bitte genau?\r");
+    CHECK(c.pos <= m.ctx_len);
+
+    /* image without lexicon (UTKI v1): fact answers print the missing text, text still works */
+    static ut_console k2;
+    static ut_kb nolex;
+    nolex = facts;
+    nolex.off_lexicon = 0xFFFF;
+    io.kb = &nolex;
+    ut_console_init(&k2, &c, &m, need, &io, UT_OK);
+    CHECK(k2.path == 2);
+    feed(&k2, &f, "Welche Ordnungszahl hat Kupfer?\r");
+    CHECK(strstr(f.out, "Die Faktentabelle fehlt") != NULL);
+    feed(&k2, &f, "Hi\r");
+    CHECK(strstr(f.out, "\r\nHallo!\r\n> ") != NULL);
+    free(arena);
+    free(data);
+    free(fdata);
+}
+
 int main(int argc, char **argv) {
     const char *dir = argc > 1 ? argv[1] : "tests/fixtures";
     char path[512];
@@ -265,7 +327,7 @@ int main(int argc, char **argv) {
     ut_ctx c;
     CHECK(ut_ctx_init(&c, &m, arena, need) == UT_OK);
     fake_io f = {0};
-    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, NULL};
+    ut_console_io io = {f_read, f_write, f_millis, NULL, &f, NULL, NULL, NULL, NULL, NULL};
     static ut_console k;
     ut_console_init(&k, &c, &m, need, &io, UT_OK);
     CHECK(k.max_answer == m.ctx_len - 3); /* default answer cap fits the context */
@@ -402,7 +464,7 @@ int main(int argc, char **argv) {
 
     /* Trace off: the answer output is exactly "\r\n" + answer + "\r\n> " (unchanged). */
     static ut_console o;
-    ut_console_io io2 = {f_read, f_write, f_millis, NULL, &f, f_micros, f_sys, "Testboard", NULL};
+    ut_console_io io2 = {f_read, f_write, f_millis, NULL, &f, f_micros, f_sys, "Testboard", NULL, NULL};
     ut_console_init(&o, &c, &m, need, &io2, UT_OK);
     o.arena_cap = 96 * 1024;
     c.clock_us = fake_clock;
@@ -493,6 +555,7 @@ int main(int argc, char **argv) {
     free(arena);
     free(data);
     test_fn_console(dir, argc > 2 ? argv[2] : "../models");
+    test_q_console(dir, argc > 2 ? argv[2] : "../models");
     if (failures) {
         fprintf(stderr, "%d check(s) failed\n", failures);
         return 1;
