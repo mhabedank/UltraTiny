@@ -70,3 +70,19 @@ Path A appends the lexicon's markers to the typed line instead of replacing ment
 console feeds typed characters while typing, and an in-place rewrite would re-feed the line at
 Enter (≈ 0.2 s per token on the board), which breaks the 2 s first-character budget for questions
 with an early name. Design B keeps the in-place marked line (it runs only at Enter).
+
+## Design B classifier (T036–T040)
+
+`uv run ut questions train-qc --data runs/q-chemie/data --out …` on the chemistry generator output
+(`chemie-009.toml`, seed 1234), CPU only, about 1 min.
+
+| Item | Value | Target |
+|------|-------|--------|
+| UTQC v1 size | 13,660 B (512 buckets × 24 int8 embedding, class weights, int32 bias, header) | ≤ 58,982 B |
+| Accuracy on `val` | 97.2 % | |
+| int8 export against float | same class on every `val` question | within 1 point |
+| Held-back question families | 62 % | – (the families never appear in training) |
+
+Parity of path B: 390 question cases from the chemistry classifier (`utiny-host --qc --q-cases`)
+and the tiny B fixture (`q_tiny_b_qcases.tsv`): 0 different, normal and checked builds. CTest:
+27 of 27 (committed `models/<model>_bqcases.tsv` run with `models/<model>.utqc`).
