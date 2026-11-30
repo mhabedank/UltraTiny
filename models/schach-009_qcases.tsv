@@ -1,0 +1,66 @@
+question	printed	margin	decision
+Wer ist der beste Fußballspieler der Welt?	Das weiß ich leider nich ler Frnich!	-	text
+Wie spielt man Mühle?	Das weiß ich leider nicht.	-	text
+Welcher Fluss fließt durch Wien?	Das weiß ich leider nicht.	-	text
+Wie viel ist 7 mal 8?	Das weiß ich leider nicht.	-	text
+Welches Element hat die Ordnungszahl 6?	Das weiß ich leider nicht.	-	text
+Wie wird das Wetter morgen?	Das weiß ich leider nicht. Frag mich etwas etwas detwach!	-	text
+Wer hat Monopoly erfunden?	Das weiß ich leider nicht.	-	text
+Was ist ein Pferd wert?	Das weiß ich leider nicht.	40d43e32	unsure
+Wie springt das Pferd?	Der Wert von Springer: 3 Bauerneinheiten.	4139b6ec	fact
+Wie viel ist die Königin wert?	Der Wert von Dame: 9 Bauerneinheiten.	4168c7ef	fact
+Wie zieht der Laeufer?	Das weiß ich leider nicht.	40ed0f9b	unsure
+Wie viele Felder darf der Koenig ziehen?	Das weiß ich leider nicht.	40e89819	unsure
+Was ist der Wert des Turms?	Das weiß ich leider nicht.	411e8132	unsure
+Wie viel sind die Türme wert?	Das weiß ich leider nicht.	40269bc8	unsure
+Wie lautet das Kürzel des Läufers?	Das weiß ich leider nicht.	40cb3372	unsure
+Wie heißt das Startfeld des weißen Königs?	Das weiß ich leider nicht.	4034e088	unsure
+Wie zieht der Spirnger?	Das weiß ich leider nicht.	3f556150	unsure
+Welchen Wert hat die Dmae?	Der Wert von Dame: 9 Bauerneinheiten.	413de51c	fact
+Wie zieht der Trum?	Das weiß ich leider nicht.	40e009f0	unsure
+Wie viele Läuffer hat jeder Spieler?	Die Anzahl von Läufer je Seite: 2.	417108cb	fact
+Wie viele Bauren hat jede Seite am Anfang?	Das weiß ich leider nicht.	40c26734	unsure
+welche figuren sind leichtfiguren	Eine Leichtfigur ist: Läufer und Springer.	413b0f21	fact
+Wie zieht der Drache?	Das weiß ich leider nicht.	-	text
+Welchen Wert hat der Zauberer?	Das weiß ich leider nicht.	-	text
+Mit welchem Buchstaben kürzt man die Dame ab?	Das Kürzel von Dame ist D.	416d6491	fact
+Welches Kürzel steht für den Läufer?	Das Kürzel von Läufer ist L.	415ffd98	fact
+Wie wird der König in der Notation abgekürzt?	Das Kürzel von König ist K.	4175ce68	fact
+Erzähl mir etwas über den Springer.	Das weiß ich leider nicht.	4122b570	unsure
+Was weißt du über die Dame?	Das weiß ich leider nicht.	406b4dac	unsure
+Beschreibe den Bauern kurz.	Das weiß ich leider nicht.	3ffaee68	unsure
+Wie viele Bauern ist ein Turm wert?	Der Wert von Bauer: 1 Bauerneinheiten.	41387cd3	fact
+Welchen Wert hat ein Läufer?	Der Wert von Läufer: 3 Bauerneinheiten.	415450d9	fact
+Wie wertvoll ist ein Bauer?	Der Wert von Bauer: 1 Bauerneinheiten.	4159b92c	fact
+Welche Figur ist 9 Bauern wert?	Das weiß ich leider nicht.	3f71fc70	unsure
+Welche Figur hat den Wert 5?	Den Wert 5 haben: Turm.	414f9a60	fact
+Welche Figuren haben den Wert drei?	Das weiß ich leider nicht.	40084208	unsure
+Wie viele Springer hat ein Spieler am Anfang?	Das weiß ich leider nicht.	40920d50	unsure
+Wie viele Damen hat jede Farbe zu Beginn?	Die Anzahl von Dame je Seite: 1.	417c8cf5	fact
+Wie viele Türme bekommt jeder Spieler?	Das Kürzel von Turm ist T.	416e6866	fact
+Welche Figur gibt es achtmal?	Das weiß ich leider nicht.	4125f74c	unsure
+Welche Figuren hat jeder Spieler nur einmal?	Das weiß ich leider nicht.	-	text
+Von welchen Figuren hat man je zwei Stück?	Das weiß ich leider nicht.	40bb29ac	unsure
+Wie bewegt sich der Läufer?	Das weiß ich leider nicht.	3f99fbd8	unsure
+Wie darf der König ziehen?	Das weiß ich leider nicht.	3c19c400	unsure
+In welche Richtungen zieht ein Turm?	Das weiß ich leider nicht.	40707ec0	unsure
+Wie läuft die Dame über das Brett?	So zieht Dame: beliebig weit gerade und schräg.	415f3900	fact
+Wie bewegt sich ein Bauer?	Das weiß ich leider nicht.	4055ec40	unsure
+Auf welchen Feldern beginnen die weißen Springer?	Das weiß ich leider nicht.	409e63c8	unsure
+Wo steht die weiße Dame zu Beginn?	Das weiß ich leider nicht.	4088b63e	unsure
+Wo starten die weißen Läufer?	Das weiß ich leider nicht.	405a71cc	unsure
+Was steht am Anfang auf d1?	Auf d1 steht zu Beginn Dame.	41824ae9	fact
+Welche Figur beginnt auf g1?	Auf g1 steht zu Beginn Springer.	41882a49	fact
+Welche Figur steht zu Beginn auf c1?	Auf c1 steht zu Beginn Läufer.	4174970f	fact
+Welche Figur steht anfangs auf e2?	Auf e2 steht zu Beginn Bauer.	4176948e	fact
+Ist die Dame eine Schwerfigur?	Das weiß ich leider nicht.	3fe5ecc8	unsure
+Ist der Springer eine Leicht- oder eine Schwerfigur?	Das weiß ich leider nicht.	411581a6	unsure
+Gehört der Turm zu den Leichtfiguren?	Das weiß ich leider nicht.	405e6ad8	unsure
+Welche Figuren zählen als Leichtfiguren?	Das weiß ich leider nicht.	4077a318	unsure
+Was sind beim Schach die Schwerfiguren?	Eine Schwerfigur ist: Dame und Turm.	414de2dc	fact
+In welcher Reihe stehen die weißen Figuren am Anfang?	Die Grundreihe von Weiß ist Reihe 1.	4168df5c	fact
+Welche Reihe ist die Grundreihe von Schwarz?	Die Grundreihe von Schwarz ist Reihe 8.	413f7dae	fact
+Welche Farbe hat ihre Grundreihe auf Reihe 8?	Das weiß ich leider nicht.	4117df4e	unsure
+Wer hat seine Grundreihe auf Reihe 1?	Reihe 1 ist die Grundreihe von Weiß.	4157d514	fact
+Darf Schwarz zuerst ziehen?	Zieht Schwarz zuerst? nein.	414fea36	fact
+Fängt Weiß die Partie an?	Zieht Weiß zuerst? ja.	412956c6	fact

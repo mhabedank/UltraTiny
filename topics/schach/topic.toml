@@ -5,3 +5,6 @@ schema_version = 1
 title = "Schachfiguren"
 object_files = ["objects.tsv"]
 fact_files = ["facts/*.tsv"]
+language = "de"
+questions = "questions.toml"  # specs/009
+synonyms = ["synonyms.tsv"]

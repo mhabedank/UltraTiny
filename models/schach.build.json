@@ -17,13 +17,13 @@
   "zug": 6
  },
  "budget_bytes": 58982,
- "bytes": 1744,
- "bytes_per_answerable": 25.28,
+ "bytes": 3832,
+ "bytes_per_answerable": 55.54,
  "classes": {
   "farbe": 2,
   "figur": 6
  },
- "data_sha256": "209cd956e657ffc65babbe7b28b3d2f14c10c724ff5dd98447c511321a047b15",
+ "data_sha256": "f8dd7ed84e21ae3d59975f26f8de98cd6aa9518dbf0cdec9a219a5c6720de26f",
  "derived": [
   {
    "origin": "rule leichtfigur from facts/figuren.tsv:4",
@@ -65,6 +65,30 @@
   "zieht_zuerst": 2,
   "zug": 6
  },
+ "lexicon": {
+  "bytes": 752,
+  "codes_crc": "1e9dd6fa",
+  "entries": 30,
+  "letters": {
+   "anzahl": "e",
+   "anzahl<": "f",
+   "art": "j",
+   "art<": "k",
+   "grundreihe": "l",
+   "grundreihe<": "m",
+   "kuerzel": "a",
+   "profil": "b",
+   "startfelder": "h",
+   "startfelder<": "i",
+   "wert": "c",
+   "wert<": "d",
+   "zieht_zuerst": "n",
+   "zug": "g"
+  },
+  "names": 12,
+  "synonyms": 4,
+  "values": 18
+ },
  "objects": 8,
  "relations": 7,
  "schema_version": 1,
@@ -73,15 +97,16 @@
   "columns": 40,
   "header": 80,
   "keyidx": 16,
+  "lexicon": 752,
   "lists": 136,
   "objects": 32,
   "relations": 112,
-  "strings": 1068,
+  "strings": 2404,
   "texts": 12,
   "values": 72,
   "views": 168
  },
- "sha256": "475971fe8fe22172563798d8f1d8238d22e09f8527f5ae6145f16c2c2a60160c",
+ "sha256": "decbfd959dc9e8e2d8a037b44fc54c5f4a69f8fac7d2f8a5544cf05ae5eafd14",
  "topic": "schach",
  "views": 14
 }

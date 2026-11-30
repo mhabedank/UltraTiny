@@ -1,0 +1,39 @@
+# Question understanding for the chess topic on CPU (specs/009 research R12, task T034): proves
+# that a new topic gets a question side from its data alone.
+#   cd training && uv run ut pipeline --config configs/schach-009.toml --out runs/schach-009 --device cpu
+name = "schach-009"
+
+[model]
+d_model = 64
+n_layers = 2
+n_heads = 4
+n_kv_heads = 1
+d_ff = 192
+ctx_len = 104
+
+[data]
+questions = true
+knowledge_topic = "../topics/schach"
+free_facts = ["../topics/schach/texts.tsv"]
+noisy_copies = 8
+max_answer_len = 50
+forms_per_combo = 11
+combo_holdout = 0.0
+explain_holdout = 0.0
+typo_rate = 0.15
+inflect_rate = 0.15
+val_share = 0.10
+mix_facts = 0.70
+mix_explain = 0.0
+
+[train]
+steps = 3000
+batch_size = 64
+lr = 3e-3
+min_lr = 2e-4
+warmup_steps = 100
+dropout = 0.2
+qat_steps = 0
+
+[eval]
+golden_cases = 24
