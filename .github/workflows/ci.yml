@@ -54,6 +54,7 @@ jobs:
           uv sync
           uv run python ../tools/budget_report.py --board nodemcu --model ../models/nodemcu.utny
           uv run python ../tools/budget_report.py --board nodemcu --model ../runtime/tests/fixtures/tiny_v2.utny --facts ../models/chemie.utki
+          uv run python ../tools/budget_report.py --board nodemcu --model ../runtime/tests/fixtures/q_tiny.utny --facts ../models/chemie.utki --qc ../runtime/tests/fixtures/q_tiny.utqc
           uv run python ../tools/budget_report.py --board esp32 --model ../models/starter.utny
       - name: Benchmark board mode against the host console (specs/007, parity sample)
         working-directory: training

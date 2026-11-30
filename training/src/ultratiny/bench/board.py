@@ -233,8 +233,9 @@ def run_board(
     board_name: str = "",
     firmware: Path | None = None,
     log=print,
+    qc: Path | None = None,
 ) -> dict:
-    subject = load_subject(model, facts)
+    subject = load_subject(model, facts, qc)
     ident = subject.identity()
     run = BoardRun(dev, suite, subject, log, has_reset)
     boot = dev.reset() if has_reset else dev.read_until(devlib().PROMPT, timeout=30)
@@ -395,6 +396,7 @@ def main(a) -> int:
             has_reset,
             name,
             Path(a.firmware) if a.firmware else None,
+            qc=Path(a.qc) if getattr(a, "qc", None) else None,
         )
     except SuiteError as e:
         print(f"bench: {e}", file=sys.stderr)

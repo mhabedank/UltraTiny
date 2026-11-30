@@ -52,8 +52,8 @@ def all_items(suite: Suite, only: set[str] | None = None) -> list[Item]:
 _W: dict = {}
 
 
-def _init(model, facts):
-    _W["s"] = load_subject(model, facts)
+def _init(model, facts, qc=None):
+    _W["s"] = load_subject(model, facts, qc)
 
 
 def _ask(q: str) -> tuple[str, bool]:
@@ -82,7 +82,8 @@ class Progress:
             )
 
 
-def answer_all(subject, questions: list[str], model, facts, jobs: int, log=print) -> list:
+def answer_all(subject, questions: list[str], model, facts, jobs: int, log=print,
+               qc=None) -> list:  # fmt: skip
     prog = Progress("Fragen", len(questions), log)
     if jobs <= 1 or len(questions) < 2 * jobs:
         out = []
@@ -93,7 +94,9 @@ def answer_all(subject, questions: list[str], model, facts, jobs: int, log=print
     ctx = mp.get_context("spawn")
     out = []
     with ctx.Pool(
-        jobs, initializer=_init, initargs=(str(model), str(facts) if facts else None)
+        jobs,
+        initializer=_init,
+        initargs=(str(model), str(facts) if facts else None, str(qc) if qc else None),
     ) as p:
         for res in p.imap(_ask, questions, chunksize=8):  # keeps the question order
             out.append(res)
@@ -140,12 +143,13 @@ def run_pc(
     train_data: Path | None = None,
     host: str | None = None,
     log=print,
+    qc: Path | None = None,
 ) -> dict:
-    subject = load_subject(model, facts)
+    subject = load_subject(model, facts, qc)
     scorer = Scorer(suite)
     items = all_items(suite, only)
     log(f"bench: {len(items)} questions, {len(suite.s1)} S1 sections, {len(suite.s2)} S2 probes")
-    answers = answer_all(subject, [it.question for it in items], model, facts, jobs, log)
+    answers = answer_all(subject, [it.question for it in items], model, facts, jobs, log, qc)
     records = []
     for it, (ans, too_long) in zip(items, answers, strict=True):
         if too_long:

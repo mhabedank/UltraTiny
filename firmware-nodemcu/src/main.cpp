@@ -28,7 +28,13 @@ static uint8_t arena[UT_ARENA_MAX] __attribute__((aligned(16)));
 static ut_model model;
 static ut_ctx ctx;
 static ut_console console;
-static ut_kb kb; /* knowledge image (specs/008 UTKI v1) */
+static ut_kb kb; /* knowledge image (specs/008 UTKI v1, specs/009 v2 with lexicon) */
+static ut_qc qc; /* question classifier, design B (specs/009) */
+
+static int qc_read(void *, uint32_t off, void *buf, uint32_t n) {
+    if (off > UT_QC_AREA_SIZE || n > UT_QC_AREA_SIZE - off) return -1;
+    return ESP.flashRead(UT_QC_FLASH_OFFSET + off, (uint32_t *)buf, n) ? 0 : -1;
+}
 
 /* Knowledge image reads: aligned offset, length and buffer, as ESP.flashRead requires. Yields every
  * 4 KB so the boot-time CRC over the whole table does not starve the watchdog. */
@@ -93,6 +99,8 @@ void setup() {
     /* Open the knowledge image before the console, so the console can compare the model's topic
      * with the image (specs/008 research R11) and print the "Wissen:" line in the banner. */
     ut_kb_open(&kb, facts_read, nullptr, UT_FACTS_AREA_SIZE);
+    /* design B only with a valid classifier for this image (specs/009 model-io.md §3) */
+    if (ut_qc_open(&qc, qc_read, nullptr, UT_QC_AREA_SIZE, &kb) == UT_QC_OK) io.qc = &qc;
 
     ut_status st = ut_model_open(&model, (const void *)UT_MODEL_ADDR, UT_MODEL_AREA_SIZE);
     size_t need = st == UT_OK ? ut_arena_size(&model) : 0;

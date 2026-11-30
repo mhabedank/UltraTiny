@@ -50,6 +50,7 @@ def cmd_pc(a) -> int:
             a.jobs,
             only,
             Path(a.train_data) if a.train_data else None,
+            qc=Path(a.qc) if a.qc else None,
         )
     except (ValueError, OSError) as e:
         print(f"bench: {e}", file=sys.stderr)
@@ -128,6 +129,7 @@ def main(argv=None) -> int:
     p.add_argument("--suite", required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--facts", help="knowledge image (.utki)")
+    p.add_argument("--qc", help="design-B question classifier (.utqc, specs/009)")
     p.add_argument("--label", help="step name for grouping seeds (default: model meta name)")
     p.add_argument("--out")
     p.add_argument("--train-data", help="training data (train.txt) for the overlap report")
@@ -141,6 +143,7 @@ def main(argv=None) -> int:
     p.add_argument("--suite", required=True)
     p.add_argument("--model", required=True)
     p.add_argument("--facts")
+    p.add_argument("--qc", help="design-B question classifier (.utqc, specs/009)")
     p.add_argument("--label")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--port")

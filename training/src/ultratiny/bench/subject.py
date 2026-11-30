@@ -33,10 +33,13 @@ def file_identity(path: Path | None) -> dict | None:
 class TransformerSubject:
     """Today's transformer (UTNY v1/v2) through the bit-exact Python reference."""
 
-    def __init__(self, model_path: Path | str, facts_path: Path | str | None = None):
+    def __init__(self, model_path: Path | str, facts_path: Path | str | None = None,
+                 qc_path: Path | str | None = None):  # fmt: skip
         self.model_path = Path(model_path)
         self.facts_path = Path(facts_path) if facts_path else None
+        self.qc_path = Path(qc_path) if qc_path else None
         self.ref = Reference(self.model_path)
+        self.answerer = None  # UTNY v3 (specs/009): the console's question paths A/B
         self.alphabet = self.ref.m.alphabet
         self.ctx_len = self.ref.cfg.ctx_len
         self.window = self.ctx_len
@@ -47,6 +50,13 @@ class TransformerSubject:
                 raise ValueError(f"{self.facts_path}: knowledge image invalid or missing")
         elif self.alphabet.fn:
             self.table = kimage.Image(None)  # v2 model without image: prints the "missing" text
+        if self.alphabet.markers:
+            from ..questions.answer import Answerer
+
+            image = self.facts_path.read_bytes() if self.facts_path else None
+            qc = self.qc_path.read_bytes() if self.qc_path else None
+            self.answerer = Answerer(self.ref.m, image, qc)
+            self.ref = self.answerer.ref
 
     # ---------------------------------------------------------------- answers
 
@@ -63,6 +73,9 @@ class TransformerSubject:
         question = self.console_text(question)
         if len(question) > self.max_question():
             return "", True  # the console refuses the extra characters
+        if self.answerer is not None:
+            a = self.answerer.answer(question, max_len=self.ctx_len - 3)
+            return a["printed"].decode("utf-8", "replace"), False
         toks = self.ref.generate(question, max_len=self.ctx_len - 3)["tokens"]
         text = kimage.answer_bytes(toks, self.alphabet, self.table).decode("utf-8", "replace")
         return text, False
@@ -95,11 +108,15 @@ class TransformerSubject:
                 "data": meta.get("data"),
             }
         )
+        if self.answerer is not None:
+            out["design"] = self.answerer.path  # A, B or missing (specs/009)
+            out["classifier"] = file_identity(self.qc_path)
         return out
 
     def knowledge(self) -> dict | None:
         return file_identity(self.facts_path)
 
 
-def load_subject(model: Path | str, facts: Path | str | None = None) -> TransformerSubject:
-    return TransformerSubject(model, facts)
+def load_subject(model: Path | str, facts: Path | str | None = None,
+                 qc: Path | str | None = None) -> TransformerSubject:  # fmt: skip
+    return TransformerSubject(model, facts, qc)
