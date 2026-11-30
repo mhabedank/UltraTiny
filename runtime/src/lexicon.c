@@ -359,11 +359,13 @@ static int osa(const char *a, int la, const char *b, int lb, int limit) {
     return p1[lb] < big ? p1[lb] : big;
 }
 
+/* Distance of w, or of w without its ending when within the limit of that shorter length. */
 static int min_dist(const char *w, int wl, int wsl, const char *f, int fl, int k) {
     int d = osa(w, wl, f, fl, k);
     if (wsl >= 0) {
-        int d2 = osa(w, wsl, f, fl, k);
-        if (d2 < d) d = d2;
+        int k2 = typo_limit((size_t)wsl);
+        int d2 = osa(w, wsl, f, fl, k2);
+        if (d2 <= k2 && d2 < d) d = d2;
     }
     return d;
 }

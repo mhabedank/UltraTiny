@@ -49,6 +49,15 @@ def _read_tsv(path: Path) -> list[dict[str, str]]:
                 for row in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)]  # fmt: skip
 
 
+_ART_LIKE = ("zur", "zum", "vom", "im", "am", "beim", "ins")
+
+
+def article_free(form: str, articles: list[str]) -> bool:
+    """True when the word before the slot is not already an article (or a contracted one)."""
+    before = form.split("{", 1)[0].split()
+    return not before or before[-1].lower() not in (*articles, *_ART_LIKE)
+
+
 def model_input(question: str, marked, ab: Alphabet) -> str:
     """Path A input: typed characters the model alphabet knows, then one marker per mention."""
     typed = "".join(ch for ch in question if ch in ab)
@@ -187,7 +196,8 @@ class Gen:
         held_combo, held_fam, val = [], [], []
         per_view: Counter = Counter()
         held_f = {}
-        num_words = {v: k for k, v in self.qd.lang.numbers.items() if len(k) > 3}
+        num_words = {str(v): k for k, v in self.qd.lang.numbers.items() if len(k) > 3}
+        articles = list(self.qd.lang.articles)
         for vname, forms in self.qd.forms.items():
             view = self.topic.views[vname]
             iv = self.img.view(vname)
@@ -220,6 +230,12 @@ class Gen:
                             s = rng.choice(surfs)
                             if slot == "name":
                                 s = name_surface(s, rng, d.typo_rate, d.inflect_rate)
+                                if (
+                                    articles
+                                    and rng.random() < 0.4
+                                    and article_free(f.text, articles)
+                                ):
+                                    s = rng.choice(articles) + " " + s
                             elif slot == "v" and s in num_words and rng.random() < 0.2:
                                 s = num_words[s]
                             q = fill(form_noise(f.text, rng), s)

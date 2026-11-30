@@ -70,6 +70,7 @@ class Lang:
     stopwords: frozenset[str]
     numbers: dict[str, int]
     path: Path
+    articles: tuple[str, ...] = ()
 
     def norm(self, s: str) -> str:
         """contracts/lexicon.md §1 (byte-exact with runtime/src/lexicon.c)."""
@@ -103,7 +104,8 @@ def load_lang(code: str, lang_dir: Path = LANG_DIR) -> Lang:
         errors.append(f"{path}: duplicate stop words")
     if errors:
         raise TopicError(errors)
-    return Lang(code, fold, suffixes, frozenset(stop), numbers, path)
+    articles = tuple(str(a) for a in raw.get("articles", []))
+    return Lang(code, fold, suffixes, frozenset(stop), numbers, path, articles)
 
 
 # ---------------------------------------------------------------- forms and synonyms

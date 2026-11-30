@@ -135,6 +135,30 @@ Kurzarbeit, falsche Fakten, Abweisungen). Zurück auf den Mac kopieren als
 das Wissens-Image ist `models/chemie.utki` (aus `topics/chemie`, byte-gleich mit `knowledge.utki`).
 Die Pipeline endet mit `FAILED: …`, wenn ein Ziel aus spec 006 verfehlt ist; das Modell ist trotzdem da.
 
+### Fragen verstehen (specs/009)
+
+Vergleich mit drei Seeds: zuerst der Vorgänger `chemie-hybrid` (spec 006 T044), dann `chemie-009`
+(Lexikon + Platzhalter, Format v3). Die Testmengen `robust.tsv` und `reverse.tsv` müssen vorher
+geprüft und gepinnt sein (spec 009 T004).
+
+```bash
+NAME=chemie-hybrid ../tools/spark/train.sh configs/chemie-hybrid.toml 1234 2345 3456
+NAME=chemie-009 ../tools/spark/train.sh configs/chemie-009.toml 1234 2345 3456
+```
+
+Ergebnis je Seed: `model.utny` (Meta `topic`, `codes`, `classes`, `margin` = Sicherheitsschwelle
+aus der Validierungsmenge), `data/` mit `train_b.tsv` und `val.jsonl`, `eval.json`, `qcases.tsv`.
+Variante B (Klassifikator) läuft danach auf dem Mac in unter zwei Minuten pro Seed:
+
+```bash
+uv run ut questions train-qc --data runs/chemie-009-s1234/data --seed 1234 \
+    --out ../models/chemie-009-s1234.utqc
+uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --model ../models/chemie-009-s1234.utny \
+    --facts ../models/chemie.utki --label chemie-009-A
+uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --model ../models/chemie-009-s1234.utny \
+    --facts ../models/chemie.utki --qc ../models/chemie-009-s1234.utqc --label chemie-009-B
+```
+
 ### Loss live auf dem Mac verfolgen
 
 ```bash

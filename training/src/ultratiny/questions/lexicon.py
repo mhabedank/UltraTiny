@@ -332,8 +332,15 @@ class Lexicon:
         return out
 
     def _min_dist(self, w: bytes, ws: bytes | None, form: bytes, k: int) -> int:
+        """Distance of w, or of w without its ending when that is within the limit of its own
+        (shorter) length ("zauberer" -> "zauber" may be 1 edit from a name, not 2)."""
         d = osa(w, form, k)
-        return min(d, osa(ws, form, k)) if ws is not None else d
+        if ws is not None:
+            k2 = typo_limit(len(ws))
+            d2 = osa(ws, form, k2)
+            if d2 <= k2:
+                d = min(d, d2)
+        return d
 
     def _typo(self, w: bytes) -> list[tuple[int, int]]:
         """(2 + edits, entry index) hits within the typo limit; none when w is a known question

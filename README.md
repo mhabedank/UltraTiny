@@ -23,7 +23,8 @@ Ein Projekt von [Martin Habedank](https://www.linkedin.com/in/martin-habedank/),
 | Modell `nodemcu` (Allgemeinwissen, im Repo) | 583 296 Parameter, 588 KB Flash, 35 KB RAM; Demo 100 %, ungesehene Formulierungen 70 % (PC-Referenz) |
 | Modell `chemie-nodemcu` (DGX Spark, nicht im Repo) | Demo 96 %, Chemie-Held-out 80,9 %; auf dem Board erkennbare Wissenslücken |
 | Klassischer ESP32 | Altbestand: baut in CI, läuft in QEMU; auf echter Hardware nie gemessen |
-| Wissens-Baukasten | [`specs/008-wissens-compiler/`](specs/008-wissens-compiler/): Themen als Daten, Wissens-Image (UTKI) statt Faktentabelle; Board-Messung offen |
+| Wissens-Baukasten | [`specs/008-wissens-compiler/`](specs/008-wissens-compiler/): Themen als Daten, Wissens-Image (UTKI) statt Faktentabelle |
+| Fragen verstehen | [`specs/009-fragen-verstehen/`](specs/009-fragen-verstehen/): Lexikon pro Thema (Tippfehler, Beugung, Synonyme), Platzhalter statt Schlüssel, Klassifikator als Variante B; Spark- und Board-Läufe offen |
 | Nächster Schritt | [`specs/ROADMAP.md`](specs/ROADMAP.md): 006 abschließen (Spark-Training), dann Spec 009 „Fragen verstehen“ |
 
 Messwerte und offene Board-Prüfungen: [`specs/005-nodemcu-port/measurements.md`](specs/005-nodemcu-port/measurements.md).
@@ -207,6 +208,26 @@ make nodemcu-flash-facts PORT=... FACTS=models/chemie.utki                      
 ```
 
 Training auf dem DGX Spark: [`training/SPARK.md`](training/SPARK.md), Abschnitt „Hybrid-Chemielehrer“.
+
+### Fragen verstehen (spec 009)
+
+Jedes Thema bringt ein **Lexikon** mit ([`specs/009-fragen-verstehen/`](specs/009-fragen-verstehen/)):
+Namen, Werte und Synonyme, mit Beugung („des Natriums“), Umlaut-Schreibung und Tippfehlern
+(„Magnesuim“). Das Board ersetzt gefundene Begriffe durch Platzhalter; das Modell wählt nur noch die
+Ansicht und den Platzhalter, nicht mehr den Schlüssel. Ist es unsicher, sagt das Board „Das weiß ich
+leider nicht.“ Variante B nutzt statt des Sprachmodells einen kleinen Klassifikator (eigener
+Flash-Bereich ab 0x110000). `/verstehen` zeigt, wie eine Frage gelesen wurde:
+
+```text
+> /verstehen Wie viele Elektronen hat das Atom des Natriums?
+Lexikon: <0>=Na (Name, gebeugt0)
+Zeile: wie viele elektronen hat das atom des <0>
+```
+
+```bash
+make nodemcu-flash-qc PORT=... QC=models/chemie-009.utqc      # nur Variante B
+make nodemcu-erase-qc PORT=...                                # zurück zu Variante A
+```
 
 ## Selbst trainieren
 

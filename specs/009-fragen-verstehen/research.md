@@ -296,7 +296,7 @@ identical to what the board feeds the network.
 | `chemie-hybrid` (predecessor, 006 T044) | Spark | `configs/chemie-hybrid.toml` | 1234, 2345, 3456 |
 | `chemie-009` design A | Spark | `configs/chemie-009.toml` (dims as `chemie-hybrid`, vocab 102) | 1234, 2345, 3456 |
 | `chemie-009` design B | CPU | classifier on the A data | 1234, 2345, 3456 (B uses the A model of the same seed for text) |
-| `schach-009` A | CPU | `configs/schach-009.toml` (2 × 64, ctx 64, ≈ 4,000 steps) | 1234 |
+| `schach-009` A | CPU | `configs/schach-009.toml` (2 × 64, ctx 104, ≈ 3,000 steps) | 1234 |
 | `schach-009` B | CPU | classifier | 1234 |
 
 The seeds are the project's usual three (training/SPARK.md, `tools/spark/train.sh`; 006 T044 uses

@@ -135,7 +135,7 @@ generator and console path A. Every story builds on them.
 **Independent Test**: the chess change set touches only `topics/schach/`, `training/configs/schach-009.toml` and generated files; chess set ≥ 85 % on the PC (SC-006).
 
 - [ ] T033 [US4] Chess question data: topics/schach/questions.toml (14 views, ≥ 10 forms in ≥ 4 families each), topics/schach/synonyms.tsv (`S Pferd own`, …), topics/schach/texts.tsv (greetings, persona, refusals for the chess model), `language`/`questions`/`synonyms` in topics/schach/topic.toml; rebuild models/schach.utki (v2) and models/schach_cases.tsv. Commit separately; no file outside topics/schach/, models/schach* and training/configs/schach-009.toml may change (SC-006).
-- [ ] T034 [US4] training/configs/schach-009.toml (2 × 64, ctx 64, ≈ 4,000 steps, research R12); run `ut pipeline` on CPU, record wall time (< 30 min), commit models/schach-009.utny and models/schach-009_qcases.tsv; run `tools/bench.py pc --suite ../bench/suites/schach` and record F1/F3/F8 in measurements.md.
+- [ ] T034 [US4] training/configs/schach-009.toml (2 × 64, ctx 104, ≈ 3,000 steps, research R12); run `ut pipeline` on CPU, record wall time (< 30 min), commit models/schach-009.utny and models/schach-009_qcases.tsv; run `tools/bench.py pc --suite ../bench/suites/schach` and record F1/F3/F8 in measurements.md.
 - [ ] T035 [US4] 🔌 Chess on the board: flash models/schach-009.utny and models/schach.utki, run `tools/device_questions.py` with models/schach-009_qcases.tsv (all identical), ask the US4 acceptance questions by hand; record in measurements.md; flash the chemistry files back.
 
 **Checkpoint**: SC-006 met (PC and board).

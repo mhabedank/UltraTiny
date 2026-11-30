@@ -25,6 +25,10 @@ stopwords = [
   "wir", "wird", "wo", "woraus", "zu", "zum", "zur",
 ]
 
+# Articles the training-data generator may put before a name ("Wie zieht der Läufer?"); they are
+# stop words for the lexicon. Not part of the knowledge image.
+articles = ["der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem"]
+
 # Number words become digits before matching ("drei Bauern" -> key 3), also with an ending. "ein/eine" are articles
 # (stop words), not numbers: a word is either a stop word or a number word, never both.
 [numbers]
