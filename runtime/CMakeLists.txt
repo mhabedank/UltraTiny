@@ -103,6 +103,17 @@ foreach(cases ${Q_CASES})
              COMMAND utiny-host --model ${MODELS}/${name}.utny --facts ${MODELS}/${qtopic}.utki
                      --q-cases ${cases})
 endforeach()
+# Hybrid models of a topic (spec 006 format v2, e.g. models/chemie-hybrid-s1234): golden vectors
+# with the topic image models/<topic>.utki.
+file(GLOB TOPIC_GOLDEN ${MODELS}/*-*_golden.json)
+foreach(golden ${TOPIC_GOLDEN})
+    get_filename_component(name ${golden} NAME)
+    string(REPLACE "_golden.json" "" name ${name})
+    string(REGEX REPLACE "-.*" "" gtopic ${name})
+    add_test(NAME golden_${name}
+             COMMAND utiny-host --model ${MODELS}/${name}.utny --facts ${MODELS}/${gtopic}.utki
+                     --golden ${golden})
+endforeach()
 # Design B: models/<model>_bqcases.tsv runs with the classifier models/<model>.utqc.
 file(GLOB QB_CASES ${MODELS}/*_bqcases.tsv)
 foreach(cases ${QB_CASES})
