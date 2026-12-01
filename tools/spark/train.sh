@@ -8,8 +8,9 @@
 #   DOCKER_GPU="--runtime=nvidia -e NVIDIA_VISIBLE_DEVICES=all" tools/spark/train.sh
 #   UT_NO_DOCKER=1 tools/spark/train.sh                    # no Docker: venv from setup_venv.sh
 #
-# Result: models/$NAME.utny (+ _golden.json, _eval.json, _run.json) from the best seed, and a
-# comparison table. All runs stay in training/runs/<config>-s<seed>/.
+# Result: models/$NAME.utny (+ _golden.json, _eval.json, _run.json) from the best seed, every
+# seed as models/$NAME-s<seed>.* (for the three-seed comparison of specs/009), and a comparison
+# table. All runs stay in training/runs/<config>-s<seed>/.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -37,14 +38,11 @@ if [ "${UT_NO_DOCKER:-0}" = "1" ]; then
         ut pipeline --config "$CONFIG" --out "$out" --seed "$seed" --device cuda \
             2>&1 | tee "$REPO/training/$out.log" || true
     done
-    echo "==> Parity: C runtime vs. reference golden vectors (bit-exact)"
+    echo "==> Parity: C runtime vs. reference (golden vectors or question cases, bit-exact)"
     if command -v cmake >/dev/null && command -v cc >/dev/null; then
         cmake -S "$REPO/runtime" -B "$REPO/build-spark" -DCMAKE_BUILD_TYPE=Release >/dev/null
         cmake --build "$REPO/build-spark" -j >/dev/null
-        for d in "$REPO"/training/runs/"$TAG"-s*/; do
-            [ -f "$d/model.utny" ] || continue
-            printf '%s: ' "$d"; "$REPO/build-spark/utiny-host" --model "$d/model.utny" --golden "$d/golden.json"
-        done
+        "$REPO/tools/spark/parity.sh" "$REPO/build-spark/utiny-host" "$REPO"/training/runs/"$TAG"-s*/
     else
         echo "    cmake/cc not found on the host - skipped (run make test-runtime on the Mac)"
     fi
@@ -96,15 +94,12 @@ for seed in "${SEEDS[@]}"; do
         2>&1 | tee "$REPO/training/$out.log" || true
 done
 
-echo "==> Parity: C runtime vs. reference golden vectors (bit-exact)"
+echo "==> Parity: C runtime vs. reference (golden vectors or question cases, bit-exact)"
 "${RUN[@]}" --entrypoint bash "$IMAGE" -c "
     set -e
     cmake -S /work/runtime -B /tmp/build -DCMAKE_BUILD_TYPE=Release >/dev/null
     cmake --build /tmp/build -j >/dev/null
-    for d in runs/$TAG-s*/; do
-        [ -f \$d/model.utny ] || continue
-        printf '%s: ' \"\$d\"; /tmp/build/utiny-host --model \$d/model.utny --golden \$d/golden.json
-    done"
+    /work/tools/spark/parity.sh /tmp/build/utiny-host runs/$TAG-s*/"
 
 echo "==> Selecting the best run"
 python3 "$REPO/tools/spark/select_best.py" --name "$NAME" "$REPO"/training/runs/"$TAG"-s*/

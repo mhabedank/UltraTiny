@@ -137,26 +137,42 @@ Die Pipeline endet mit `FAILED: …`, wenn ein Ziel aus spec 006 verfehlt ist; d
 
 ### Fragen verstehen (specs/009)
 
-Vergleich mit drei Seeds: zuerst der Vorgänger `chemie-hybrid` (spec 006 T044), dann `chemie-009`
-(Lexikon + Platzhalter, Format v3). Die Testmengen `robust.tsv` und `reverse.tsv` müssen vorher
-geprüft und gepinnt sein (spec 009 T004).
+Vergleich mit drei Seeds: der Vorgänger `chemie-hybrid` (spec 006) und `chemie-009` (Lexikon +
+Platzhalter, Format v3). Vorher die Testmengen prüfen (spec 009 T004): die Trainingsdaten lassen
+alle Benchmark-Fragen aus, eine spätere Änderung der Testmengen macht den Lauf unsauber.
 
 ```bash
-NAME=chemie-hybrid ../tools/spark/train.sh configs/chemie-hybrid.toml 1234 2345 3456
-NAME=chemie-009 ../tools/spark/train.sh configs/chemie-009.toml 1234 2345 3456
+git pull
+NAME=chemie-hybrid tools/spark/train.sh configs/chemie-hybrid.toml 1234 2345 3456
+NAME=chemie-009 tools/spark/train.sh configs/chemie-009.toml 1234 2345 3456
 ```
 
-Ergebnis je Seed: `model.utny` (Meta `topic`, `codes`, `classes`, `margin` = Sicherheitsschwelle
-aus der Validierungsmenge), `data/` mit `train_b.tsv` und `val.jsonl`, `eval.json`, `qcases.tsv`.
-Variante B (Klassifikator) läuft danach auf dem Mac in unter zwei Minuten pro Seed:
+Das Skript trainiert jeden Seed, prüft die C-Runtime bit-genau gegen die Referenz (Golden-Vektoren
+beim Hybrid, Fragefälle A und B bei `chemie-009`) und kopiert jeden Seed nach
+`models/<NAME>-s<seed>.*`. Ein `chemie-009`-Lauf trainiert am Ende auch den Klassifikator für
+Variante B (CPU, etwa eine Minute): `model.utqc` und `bqcases.tsv`. Ergebnis in `models/`:
+
+| Datei | Inhalt |
+|-------|--------|
+| `chemie-hybrid-s<seed>.utny`, `_golden.json`, `_eval.json`, `_run.json` | Vorgänger, je Seed |
+| `chemie-009-s<seed>.utny`, `_eval.json`, `_run.json` | Variante A, je Seed (Meta `margin` = Schwelle) |
+| `chemie-009-s<seed>.utqc` | Klassifikator für Variante B |
+| `chemie-009-s<seed>_qcases.tsv`, `_bqcases.tsv` | Fragefälle A und B (CTest prüft sie) |
+
+Danach zurück (aus dem Spark pushen oder per `scp` holen) und auf dem Mac je Seed den Benchmark,
+erst A, dann B, dann der Vergleich (spec 009 T044):
 
 ```bash
-uv run ut questions train-qc --data runs/chemie-009-s1234/data --seed 1234 \
-    --out ../models/chemie-009-s1234.utqc
-uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --model ../models/chemie-009-s1234.utny \
-    --facts ../models/chemie.utki --label chemie-009-A
-uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --model ../models/chemie-009-s1234.utny \
-    --facts ../models/chemie.utki --qc ../models/chemie-009-s1234.utqc --label chemie-009-B
+git add models/chemie-hybrid-s* models/chemie-009-s* && git commit -m "models: chemie-hybrid and chemie-009, three seeds" && git push
+cd training
+for s in 1234 2345 3456; do
+  uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --facts ../models/chemie.utki \
+      --model ../models/chemie-hybrid-s$s.utny --label chemie-hybrid
+  uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --facts ../models/chemie.utki \
+      --model ../models/chemie-009-s$s.utny --label chemie-009-A
+  uv run python ../tools/bench.py pc --suite ../bench/suites/chemie --facts ../models/chemie.utki \
+      --model ../models/chemie-009-s$s.utny --qc ../models/chemie-009-s$s.utqc --label chemie-009-B
+done
 ```
 
 ### Loss live auf dem Mac verfolgen
