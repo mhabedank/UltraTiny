@@ -34,7 +34,8 @@ Passt eine Anfrage nicht zur Rolle, sagt die Session, in welche Gruppe sie gehö
 - Schreiben keinen Code und bleiben kurz: aufnehmen, aufteilen, Kind-Session starten, archivieren.
 - Assess: `/speckit-assess-intake`. Bugs: Fehlerbericht sichten. Sind es zwei oder mehr Vorgänge,
   bekommt jeder einen eigenen Slug und eine eigene Kind-Session; die Aufnahme vermerkt die Aufteilung.
-- Features vergibt die Spec-Nummern, und nur Features. Die nächste Nummer ist die höchste unter
+- Features startet Specs nur mit Freigabe des Nutzers (siehe Übergaben) und vergibt die
+  Spec-Nummern, und nur Features. Die nächste Nummer ist die höchste unter
   `specs/` plus eins; zwei Specs mit derselben Nummer gibt es nicht.
 - Runs startet nur Läufe, die eine Spec in `tasks.md` mit 🖥️ (Spark) oder 🔌 (Board) markiert hat,
   und hält die Reihenfolge ein: Ein Lauf startet erst, wenn die Läufe, von denen er abhängt, gemerged sind.
@@ -52,10 +53,17 @@ Passt eine Anfrage nicht zur Rolle, sagt die Session, in welche Gruppe sie gehö
 ## Übergaben
 
 **Assess → Features** (Urteil `go`)
+
+Ein `go` aus `/speckit-assess-decide` ist eine Empfehlung, kein Startsignal. Eine Spec entsteht erst,
+wenn der Nutzer das Go selbst gibt.
 1. `/speckit-assess-decide` schreibt die Übergabe in `.specify/assessments/<slug>/decision.md`.
-2. Das Assess-Kind schickt diese Übergabe als Nachricht an die Session „Features“.
-3. Features vergibt die Nummer und startet „Spec NNN: <name>“ mit `/speckit-specify` und der Übergabe.
-4. Das Assess-Kind wird archiviert. Sessions lassen sich nicht unter eine andere Gruppe verschieben,
+2. Das Assess-Kind legt dem Nutzer Urteil und Übergabe vor und wartet auf sein Go. Bis dahin schickt
+   es nichts an „Features“, und Features startet keine Spec.
+3. Erst nach dem Go des Nutzers schickt das Assess-Kind die Übergabe als Nachricht an „Features“ und
+   vermerkt in `decision.md` Datum und Freigabe durch den Nutzer.
+4. Features vergibt die Nummer und startet „Spec NNN: <name>“ mit `/speckit-specify` und der Übergabe.
+   Eine Übergabe ohne vermerkte Freigabe nimmt Features nicht an, sondern fragt beim Nutzer nach.
+5. Das Assess-Kind wird archiviert. Sessions lassen sich nicht unter eine andere Gruppe verschieben,
    deshalb immer eine neue Session statt Weiterarbeiten.
 
 **Assess, Urteil `kill`:** wertvolle Ableger in den Ideenspeicher von `specs/ROADMAP.md`, dann archivieren.
