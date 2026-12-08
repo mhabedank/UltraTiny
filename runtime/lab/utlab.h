@@ -22,7 +22,7 @@
 #define UTLB_CORE_R 3
 #define UTLB_KIND_Q8 0  /* int8 rows (cols % 4 == 0) + f32 scale per row */
 #define UTLB_KIND_F32 1 /* f32 vector (rows = 1) */
-#define UTLB_MAX_T 512
+#define UTLB_MAX_T 96 /* R at 600K needs 3 + 4 · 16 + 1 = 68 */
 
 typedef enum { UTLAB_OK = 0, UTLAB_ERR_MAGIC, UTLAB_ERR_VERSION, UTLAB_ERR_CRC, UTLAB_ERR_SHAPE,
                UTLAB_ERR_ARENA } utlab_status;

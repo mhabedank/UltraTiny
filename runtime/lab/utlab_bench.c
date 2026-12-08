@@ -12,6 +12,8 @@
 #include "utlab.h"
 
 #define MAX_REPS 64
+
+static ut_model model_view; /* one copy for profile and split (RAM is tight on the ESP8266) */
 #define FLASH_LO 0x120000u /* first byte after the classifier area (layout.h) */
 #define FLASH_HI 0x500000u /* file system start (eagle.flash.4m.ultratiny.ld) */
 
@@ -68,7 +70,7 @@ static void test_vec(float *x, int n) {
 /* ------------------------------------------------------------------ profile (story 1) */
 
 int utlab_bench_profile(const utlab_env *e, const void *model, uint32_t size) {
-    static ut_model m;
+#define m model_view
     static ut_ctx c;
     if (ut_model_open(&m, model, size) != UT_OK) {
         error(e, "profile", "no UTNY model in the model area");
@@ -113,12 +115,13 @@ int utlab_bench_profile(const utlab_env *e, const void *model, uint32_t size) {
     }
     c.clock_us = NULL;
     return printed;
+#undef m
 }
 
 /* ------------------------------------------------------------------ split (story 1, R10) */
 
 int utlab_bench_split(const utlab_env *e, const void *model, uint32_t size) {
-    static ut_model m;
+#define m model_view
     if (ut_model_open(&m, model, size) != UT_OK) {
         error(e, "split", "no UTNY model in the model area");
         return 0;
@@ -195,6 +198,7 @@ int utlab_bench_split(const utlab_env *e, const void *model, uint32_t size) {
     emit(e, nm, &s, 0, 1, crc_f(y, n), NULL);
     printed++;
     return printed;
+#undef m
 }
 
 /* ------------------------------------------------------------------ kernels (story 3, R11) */

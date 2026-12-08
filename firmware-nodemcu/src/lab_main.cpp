@@ -74,12 +74,12 @@ static void run(const char *cmd) {
     if ((all || !strcmp(cmd, "cores")) && utlb) n += utlab_bench_cores(&e, &image);
     if (all || !strcmp(cmd, "flash")) n += utlab_bench_flash(&e);
     if (!all && strcmp(cmd, "info") && n == 0) {
-        char s[96];
+        char s[160];
         snprintf(s, sizeof s, "{\"error\":\"command needs another model area (%s)\",\"bench\":\"%s\"}",
                  area_kind(), cmd);
         lab_out(s);
     }
-    char s[64];
+    char s[96];
     snprintf(s, sizeof s, "{\"done\":\"%s\",\"n\":%d}", cmd, n);
     lab_out(s);
 }
