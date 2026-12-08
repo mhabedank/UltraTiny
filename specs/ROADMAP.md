@@ -213,6 +213,11 @@ KV-Cache auf 2 Bit (nur falls der
 Transformer bleibt); HDC-Index für unscharfe Begriffssuche; Graph-Einbettungen zum Ergänzen
 fehlender Fakten; Tsetlin-Maschine als Vorlagen-Klassifikator; Logikgatter-Netze; frühes Abbrechen.
 
+Formel-/Alias-Regeln im Wissens-Compiler (`protonen = ordnungszahl`, `neutronen` aus Masse und
+Ordnungszahl) und `int`/`dec`-Werte binär statt als Text: ca. 1,3 KB weniger beim Chemie-Image.
+Ableger der geprüften und verworfenen Polynom-plus-Residual-Kodierung, Bewertung in
+[`.specify/assessments/polynom-residual-wissen/`](../.specify/assessments/polynom-residual-wissen/decision.md).
+
 ## Offene Punkte
 
 - **Constitution:** Neue Kerne (012) und das Flash-Gedächtnis (013) ändern Modellformat und
