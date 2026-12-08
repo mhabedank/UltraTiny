@@ -2,7 +2,9 @@
 
 - **Slug**: tempo-lowlevel
 - **Decided**: 2026-12-08
-- **Verdict**: go (Option B: messen, dann bitgleiche Hebel in die Produkt-Firmware)
+- **Verdict**: go (Option B: messen, dann bitgleiche Hebel in die Produkt-Firmware) — Empfehlung
+- **Freigabe durch den Nutzer**: ausstehend. Die Übergabe ging am 2026-12-08 an „Features“, bevor die
+  Regel „go nur mit Freigabe“ (CLAUDE.md, PR #26) hier ankam. Spec 015 wartet auf das Go des Nutzers.
 - **Artifacts reviewed**: intake.md | research.md | problem.md | concept.md
   (+ reports/ESP8266 Tempo für int8 Inferenz.md, research_notes/)
 
