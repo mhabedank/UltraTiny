@@ -97,7 +97,7 @@ character within 5 %.
 **Acceptance Scenarios**:
 
 1. **Given** the measuring firmware and a model in the model area, **When** the collector asks
-   for the stage profile at context positions 1, 52 and 104, **Then** it receives per stage
+   for the stage profile at context positions 2, 52 and 104 (position 1 is `<bos>`), **Then** it receives per stage
    (embedding, norms, Q/K/V, attention, output projection, FFN, output head, sampling) the time in
    µs, and the sum matches the total per character within 5 %.
 2. **Given** the same run, **When** the report is built, **Then** it splits each character into
@@ -279,7 +279,7 @@ board or GPU; check that each recommendation cites the numbers and the rule it f
 **Time split (story 1)**
 
 - **FR-003**: The measuring firmware MUST time each stage of one character of today's transformer
-  on the board at context positions 1, 52 and 104, with at least 5 repetitions, and report median
+  on the board at context positions 2, 52 and 104, with at least 5 repetitions, and report median
   and worst µs per stage and in total.
 - **FR-004**: The report MUST split the time per character into flash read, int8
   multiply-accumulate, software float and rest, by a stated method (for example the same stage

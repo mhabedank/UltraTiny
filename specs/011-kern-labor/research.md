@@ -153,7 +153,7 @@ comparison).
   `count / (total + distinct)` to its symbols and passes `distinct / (total + distinct)` down;
   order 0 is a uniform floor over the alphabet.
 - **Mixer**: in the log domain, `log p_mix = softmax(w_core · log p_core + w_ppm · log p_ppm +
-  w_o2 · log p_o2)` with the three weights from a gate `11 features → 16 → 3` (227 parameters)
+  w_o2 · log p_o2)` with the three weights from a gate `11 features → 16 → 3` (243 parameters)
   over count features: per order "matched" (8), highest matched order, total count at the highest
   order (log), entropy of the core prediction. Trained on a held-out 5 % of the corpus with the core
   frozen; 3 seeds (the core's seeds).
@@ -198,7 +198,7 @@ of weights (not how the product reads them).
 ## R10 · Splitting the time per character (FR-004)
 
 **Decision**: Three measurements combined:
-1. Stage profile of `ut_forward` at positions 1, 52 and 104 (existing `prof_us` stages, ≥ 5
+1. Stage profile of `ut_forward` at context lengths 2, 52 and 104 (existing `prof_us` stages; position 1 is `<bos>`, fed by `ut_ctx_reset`; ≥ 5
    repetitions, median).
 2. Flash cost per byte: the same int8 matvec (128 × 128) once with weights from the model area and
    once from a RAM copy; `(t_flash − t_ram) / bytes` = extra µs per weight byte read from flash.

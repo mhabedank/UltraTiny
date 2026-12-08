@@ -40,7 +40,19 @@ For the kernel benchmarks (R11): for each of 128 × 128 and 512 × 128: int8 row
 2-bit packed rows (16 per `u32`), ternary bit planes (`plus`, `minus`, 32 per `u32` each), all
 derived from the same float matrix (seeded), so all kernels compute on the same parameter count.
 
-## Golden file (JSON, host test only)
+## Tables and test section
 
-`{"image": "<file>", "tokens": [...], "logits": [[hex f32 …] …]}`: logits after each token from the
-Python int stepper; the C step must match bit for bit.
+Tensors 0 and 1 are the σ and tanh tables (kind F32, 256 entries, `lut[i] = f((i − 128) / 16)`),
+tensor 2 the embedding/head, then the layers, last the final norm (order in `export.tensor_order`).
+
+Test section at `test_off`: `u32 n_mats`, `u32 off_x` (f32 input, 128 values), then per matrix 8 × u32:
+`rows, cols, off_int8, off_scale8, off_bit2, off_scale2, off_tern, off_scale_tern`. bit2: 16 codes per
+u32, code → level {−2, −1, +1, +2}, scale = max|row| / 2. Ternary: per 32 columns two u32 (`plus`,
+`minus`), scale = mean|row|. All from one seeded float matrix.
+
+## Golden file (text, host test only)
+
+`UTLB-GOLDEN 1 <steps> <vocab>`, then one line per step: the token, then the logits after it as
+`vocab` hex words (float32 bit patterns) from the Python int stepper. `utlab-host … golden` must match
+bit for bit. `lab_kernels_expected.txt`: one line `<bench> <crc32>` per kernel/table/core benchmark,
+computed by `export.expected_checksums`.

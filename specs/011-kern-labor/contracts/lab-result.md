@@ -31,9 +31,10 @@ S1 (topic, general) and S2.
 
 ## Hybrid (`format: "lab-hybrid/1"`)
 
-`bench/results/lab/hybrid/<core>.json`: `core`, `seeds`, `tables` (per size: `size_bytes`, `rows`,
-`sha256`, `corpus_sha256`, `settings`), `s1_topic` per seed for `core`, `ppm@<MB>`, `mix@<MB>`,
-`mixer_params`, `arena_core`, `arena_mix`, `env`.
+`bench/results/lab/hybrid/<core>.json`: `core`, `size` (of the partner LM run), `seeds`, `corpus`,
+`tables` (per table size in MB: `size_bytes`, `rows`, `orders`, `sha256`, `corpus_sha256`,
+`settings`), `core_s1` (S1 topic half per seed), `ppm` (per MB: one value, seed-independent),
+`mix` (per MB: one value per seed), `mixer_params`, `arena_core`, `arena_mix`, `env`.
 
 ## Board (`format: "lab-board/1"`)
 

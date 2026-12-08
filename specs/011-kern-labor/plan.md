@@ -12,7 +12,7 @@ trained at 60K/200K/600K parameters with 3 seeds on the chess question task (pat
 and, at 200K, on running chemistry text. Each is evaluated in float and in an integer simulation
 that mirrors the board conventions of `reference.py` plus sigmoid/tanh tables (R5), through the
 existing console reference and the spec 007 benchmark (R6). A hybrid pre-experiment mixes the LM
-cores with a hashed 8-order n-gram/PPM table of 0.25/1/2 MB through a 227-parameter gate (R8). On
+cores with a hashed 8-order n-gram/PPM table of 0.25/1/2 MB through a 243-parameter gate (R8). On
 the board, a separate measuring firmware (`nodemcu-lab`) times the stage profile of today's model
 and splits it into flash/MAC/float/rest (R10), runs one step of G/S/R from a lab weight image in
 the model area, the int8/2-bit/ternary/LUT matvec kernels, the sigmoid table and random 32-byte
@@ -112,7 +112,7 @@ training/src/ultratiny/lab/
 ├── train.py         # lab trainer (qa and lm tasks), run.json
 ├── corpus.py        # running-text corpus for the lm task (R7)
 ├── ngram.py         # hashed 8-order table, PPM prediction (R8)
-├── mixer.py         # 227-parameter gate, training, S1 of the mix (R8)
+├── mixer.py         # 243-parameter gate, training, S1 of the mix (R8)
 ├── costs.py         # ops, bytes, arena, µs estimate (R13)
 ├── export.py        # UTLB lab image + golden logits (R9)
 ├── run.py           # one lab run end to end → result JSON

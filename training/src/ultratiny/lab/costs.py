@@ -116,9 +116,14 @@ def us_per_char(s: Shape, c: dict, board: list[dict] | None) -> dict:
     if not board:
         return {"status": "not_measured", "reason": "no board result"}
     by = {e["bench"]: e for e in board if e.get("us_median") is not None}
-    key = f"core/{s.core}/{s.size}"
-    if key in by:
-        return {"value": round(by[key]["us_median"], 1), "source": "board"}
+    steps = [
+        e
+        for e in board
+        if e.get("core") == s.core and e.get("size") == s.size and e.get("us_median") is not None
+    ]
+    if steps:  # the measured step of this core and size; position 50 if present
+        e = max(steps, key=lambda x: x.get("pos", 0))
+        return {"value": round(e["us_median"], 1), "source": "board"}
     mac = by.get("matvec/int8/512x128")
     if mac is None:
         return {"status": "not_measured", "reason": "no int8 matvec on the board"}

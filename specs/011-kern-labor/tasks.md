@@ -117,7 +117,7 @@ US4 hybrid (P2), US5 ternary (P3), US6 report (P1).
 
 - [ ] T039 [US4] Implement the running-text corpus in `training/src/ultratiny/lab/corpus.py` (research R7; 40-character overlap guard against the S1 text) and the `lm` task in `training/src/ultratiny/lab/train.py` / `run.py` (S1/S2 via spec 007)
 - [ ] T040 [US4] Implement the hashed 8-order table and PPM prediction in `training/src/ultratiny/lab/ngram.py` (research R8; data-model.md NgramTable.size_bytes, NgramTable.rows, NgramTable.orders, NgramTable.corpus_sha256, NgramTable.settings, NgramTable.sha256)
-- [ ] T041 [US4] Implement the mixer (227 parameters), its training on the held-out slice and S1 of the mix in `training/src/ultratiny/lab/mixer.py`; `ut lab hybrid` in `training/src/ultratiny/lab/commands.py`; hybrid result per contracts/lab-result.md
+- [ ] T041 [US4] Implement the mixer (243 parameters), its training on the held-out slice and S1 of the mix in `training/src/ultratiny/lab/mixer.py`; `ut lab hybrid` in `training/src/ultratiny/lab/commands.py`; hybrid result per contracts/lab-result.md
 - [ ] T042 [P] [US4] Tests `training/tests/test_lab_ngram.py`: deterministic table bytes, PPM distribution sums to 1, exactly 8 row reads per character, mixer < 1,000 parameters, corpus guard
 - [ ] T043 [US4] Run the `lm` task for all cores at 200k (seeds 1–3 as far as the CPU allows) and `ut lab hybrid` for the best LM core; commit results under `bench/results/lab/runs/chemie/lm/` and `bench/results/lab/hybrid/`
 

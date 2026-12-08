@@ -60,6 +60,20 @@ Wissens-Image). Das Modell nutzt Format v2 mit dem Spezialzeichen `<fn>`; `ut ex
 schreibt das Thema des Images (`topic`) in die Modell-Metadaten, damit das Board ein Image
 eines anderen Themas erkennt.
 
+## Kern-Labor (Spec 011)
+
+`ut lab …` vergleicht Kandidaten-Kerne (T0/T1 Transformer, G minGRU, S sLSTM, R RWKV-7-artig) bei
+60K/200K/600K Parametern, in Gleitkomma und als Ganzzahl-Simulation des Boards:
+
+```bash
+uv run ut lab run --config configs/lab/schach.toml --core G --size 200k --seed 1   # ein Lauf
+uv run ut lab sweep --config configs/lab/schach.toml                              # ganze Tabelle
+uv run ut lab sweep --config configs/lab/lm.toml && uv run ut lab hybrid --config configs/lab/lm.toml --core G
+uv run ut lab report                                                              # Laborbericht
+```
+
+Details: [`specs/011-kern-labor/quickstart.md`](../specs/011-kern-labor/quickstart.md).
+
 ## Reproduzierbarkeit
 
 Gleicher Seed + gleiche Daten + CPU ⇒ byte-identische `model.utny`

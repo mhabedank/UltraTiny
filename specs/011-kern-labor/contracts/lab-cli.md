@@ -29,13 +29,13 @@ training, threshold on validation (`qa`), float and int evaluation, costs, resul
 
 Runs `run` for the product of the lists, skipping cells whose result file exists (resume).
 
-## `ut lab hybrid --config configs/lab/lm.toml --core C --seeds 1,2,3 [--sizes 0.25,1,2]`
+## `ut lab hybrid --config configs/lab/lm.toml --core C [--size 200k] [--seeds 1,2,3] [--sizes 0.25,1,2] [--steps N]`
 
-Needs the `lm` runs of the core. Builds the n-gram tables (`runs/lab/ngram-<MB>.bin`), trains the
-mixer per seed, measures S1 (topic half) for core, PPM and mix, writes
+Needs the `lm` runs of the core (G, S or R) at `--size`. Builds the n-gram tables in memory from the
+training part of the corpus (SHA-256 recorded), trains the mixer per seed and table size, measures S1 (topic half) for core, PPM and mix, writes
 `bench/results/lab/hybrid/<core>.json`.
 
-## `ut lab export --run DIR --out FILE.utlb [--golden FILE.json]`
+## `ut lab export --run DIR --out FILE.utlb [--golden FILE.txt]`
 
 Writes the lab weight image of a G/S/R run (contracts/lab-image.md) and optionally golden logits
 for the C parity test. `--random --core C --size S --vocab N --seed K` writes an image with random
