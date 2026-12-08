@@ -13,7 +13,6 @@ from pathlib import Path
 
 from . import CORES, SIZES
 from .costs import BASE_MS, FLOAT_WEIGHT, rough_ms
-from .shapes import Shape
 from .gates import (
     HIGHER_BETTER,
     board_entries,
@@ -28,6 +27,7 @@ from .gates import (
     load_results,
     stats,
 )
+from .shapes import Shape
 
 REPO = Path(__file__).resolve().parents[4]
 DEFAULT_ROOT = REPO / "bench" / "results" / "lab"
@@ -234,8 +234,12 @@ def core_table(results: list[dict], topic: str, task: str, budget: float = 1) ->
             r.append(
                 f(us.get("value")) + (" (Schätzung)" if us.get("source") == "estimate" else "")
             )
-            est = rough_ms(Shape(**{k: v for k, v in runs[0]["shape"].items() if k != "params"}))
-            r.append(f"{est:.0f} ms ≈ {1000 / est:.1f} Z/s".replace(".", ","))
+            try:
+                sh = Shape(**{k: v for k, v in runs[0]["shape"].items() if k != "params"})
+                est = rough_ms(sh)
+                r.append(f"{est:.0f} ms ≈ {1000 / est:.1f} Z/s".replace(".", ","))
+            except (TypeError, ValueError):  # incomplete shape in the result file
+                r.append(NM)
             el = is_eligible(eligibility(runs))
             r.append({True: "ok", False: "über Budget", None: "offen (Zeit)"}[el])
             rows.append(r)
