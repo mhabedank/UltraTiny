@@ -422,6 +422,14 @@ board or GPU; check that each recommendation cites the numbers and the rule it f
 - "Running text" for S1/S2 and the hybrid experiment is the generated training corpus of the
   topic (about 1 MB, synthetic, licensed as recorded in `DATA_LICENSES.md`); no new external text
   is added.
+- RWKV variant: the roadmap and the session assignment name RWKV-7 with small heads;
+  `rekurrenter-kern` names an RWKV-4-like core and rules out a full matrix state. The lab keeps
+  RWKV-7 with head 8: its matrix state is 8 × 8 per head (d · 8 values per layer, not d × d), so it
+  fits the arena, and RWKV-4's per-channel `exp` would need a second table. RWKV-4 is not a
+  separate candidate (fixed list, FR-005).
+- Multi-turn dialogue and questions over 70 characters are not a goal of this step, so S2 is
+  reported (running-text runs) but is no gate condition; the maximum question length is reported
+  per candidate.
 - The sLSTM uses sigmoid gates instead of exponential gates when the exponential has no cheap
   integer form; RWKV-7 uses a small head size so its matrix state fits the arena.
 - A recurrent candidate's arena estimate includes its state, activation buffers and output
