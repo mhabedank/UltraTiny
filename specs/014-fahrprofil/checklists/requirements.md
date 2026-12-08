@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Mobility Topic
+# Specification Quality Checklist: Drive-Cycle Generator (Fahrprofil)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-08
@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,7 +31,7 @@
 
 ## Notes
 
-- One marker left (FR-008, legal state date); goes to `/speckit-clarify` with the owner's other
-  open questions from the assessment (source prefix, comparison questions).
-- Topic file names and tool names (`ut knowledge check`, `bench/suites/`) appear because the
-  feature *is* topic data in the project's existing format; they name deliverables, not design.
+- The owner's open questions from the handoff (token representation, second dataset, resolution,
+  benchmark link) are left to `/speckit-clarify`; FR-003, FR-010 and FR-011 point there.
+- Board, budget and format terms (UTNY, arena, NodeMCU) are the project's constraints
+  (Constitution I, III), not design choices.
