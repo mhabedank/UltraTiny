@@ -29,3 +29,6 @@ firmware/build-qemu.log
 # observability logs (make observe)
 logs/
 training/runs_*.log
+
+# spec-kit extension catalog cache
+.specify/extensions/.cache/
