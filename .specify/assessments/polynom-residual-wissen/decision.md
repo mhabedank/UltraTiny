@@ -1,27 +1,37 @@
-# Decision: Polynom-plus-Residual-Kodierung
+# Decision: Polynom-plus-Residual-Kodierung als Wissensschicht
 
-Slug `polynom-residual-wissen` · 2026-12-08
+- **Slug**: polynom-residual-wissen
+- **Decided**: 2026-12-08
+- **Verdict**: kill
+- **Artifacts reviewed**: intake.md | research.md | problem.md | concept.md
 
 ## Scorecard
 
-| Kriterium | Bewertung | Begründung |
-|---|---|---|
-| Gültigkeit des Problems | weak | Flash nur zu 57 % belegt; das Problem ist echt, aber nicht drängend (problem.md) |
-| Stärke der Belege | strong | am echten Chemie-Image gemessen (research.md) |
-| Passung zu Roadmap und Constitution | adequate (B) / weak (C, D) | B themenunabhängig und einfach; C/D widersprechen Principle V |
-| Nutzen | weak | ca. 4 % Flash, davon fast nichts durch Polynome |
-| Aufwand | strong (B) | kleine Compiler-Erweiterung |
-| Konzept vorhanden | adequate | Option B in concept.md |
+| Criterion | Rating | Justification |
+|-----------|--------|---------------|
+| Problem validity | weak | Flash zu 57 % belegt; Ersparnis höchstens ca. 4 % (problem.md) |
+| Evidence strength | strong | Am echten Chemie-Image gemessen, reproduzierbar (research.md) |
+| Value vs. inaction | weak | Nichtstun kostet derzeit nichts Sichtbares (problem.md, Cost of Inaction) |
+| Feasibility / appetite | adequate | Option B klein und machbar; Option C mittel bei ca. 70 B Mehrgewinn (concept.md) |
+| Strategic fit | weak | Roadmap-Engpass ist Fragenverstehen/Antworten; C widerspricht Constitution V (research.md) |
+| Risk posture | adequate | Risiken (Rückfragen, Parität) bekannt; bei A keine |
 
-## Urteil
+## Verdict & Rationale
 
-**kill** für die Polynom-plus-Residual-Kodierung (Optionen C und D).
+**kill.** Entscheidend: Die Polynom-Kodierung spart am Chemie-Thema nur ca. 70 B. Die ganze messbare
+Ersparnis von ca. 1,3 KB kommt aus einfachen Ableitungsregeln, und Flash ist derzeit nicht der
+Engpass. Die übrigen Vorschläge des Kommentars (bit-gepackte IDs, Wörterbuch, Flash-Image,
+deterministisches Nachschlagen, Benchmark) sind mit Spec 007–009 schon umgesetzt.
 
-**Entscheidender Grund:** Das Polynom spart am Chemie-Thema nur ca. 70 B. Die ganze messbare Ersparnis
-(ca. 1,3 KB) kommt aus einfachen Ableitungsregeln, und Flash ist derzeit nicht der Engpass.
+Option B (Ableitungsregeln für Zahlenwerte) wird nicht verfolgt, aber als Idee festgehalten
+(`specs/ROADMAP.md`, Ideenspeicher). Wiedervorlage: wenn ein Thema das Flash-Budget eng macht oder
+Spec 010 die Wertetypen anfasst; dann neues Assessment oder direkt `/speckit-specify`.
 
-## Ableger
+## If needs-clarification
 
-Option B (Formel-/Alias-Regeln, `int`/`dec` binär) kommt in den Ideenspeicher von `specs/ROADMAP.md`.
-Wieder aufgreifen, wenn ein Thema das Flash-Budget eng macht oder Spec 010 die Wertetypen anfasst.
-Dann als kleine Spec mit `/speckit-specify` und diesem Ordner als Grundlage.
+- **Blocking questions**: —
+- **Revisit stage**: —
+
+## If go — Handoff to `/speckit-specify`
+
+- Entfällt (kill).

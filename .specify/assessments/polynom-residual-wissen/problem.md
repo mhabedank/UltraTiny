@@ -1,34 +1,43 @@
-# Problem: Polynom-plus-Residual-Kodierung
+# Problem Definition: Polynom-plus-Residual-Kodierung als Wissensschicht
 
-Slug `polynom-residual-wissen`.
+- **Slug**: polynom-residual-wissen
+- **Created**: 2026-12-08
+- **Inputs used**: intake.md | research.md
 
-## Betroffene Nutzer
+## Problem Statement
 
-Themen-Autorinnen und -Autoren des Wissens-Baukastens (`topics/`) und alle, die ein Wissens-Image auf
-die NodeMCU flashen.
+Zahlenwerte, die aus anderen Fakten folgen oder einer einfachen Formel gehorchen, belegen heute
+Flash und müssen in den Faktendateien doppelt gepflegt werden. Im Chemie-Image sind das höchstens
+ca. 1,5 KB von 33,4 KB, bei derzeit 43 % freiem Budget.
 
-## Problem
+## Affected Users & Stakeholders
 
-Zahlenwerte mit Struktur (z. B. protonen = ordnungszahl) liegen heute als Text in Wertetabellen,
-obwohl sie aus anderen Fakten folgen. Das kostet Flash und macht Daten doppelt pflegbar.
+- **Users**: Themen-Autoren — pflegen redundante Werte (z. B. protonen neben ordnungszahl); Nutzer auf dem Board — merken nichts, solange das Budget reicht.
+- **Stakeholders**: Projektinhaber (Martin Habedank) — entscheidet über die Roadmap; Kommentator (Marc Bisson) — Ideengeber, ohne Entscheidungsrecht.
 
-## Ziele
+## Goals
 
-- Weniger Bytes pro Fakt (R5) bei gleichen Antworten (byte-gleich zu heute).
-- Themenunabhängig (Roadmap-Regel 6), bitgleich auf PC und Board (Constitution III).
+- Mehr beantwortbare Fakten pro Byte (R5 runter), wenn Flash knapp wird.
+- Weniger redundante Pflege in den Themendaten.
 
-## Nicht-Ziele
+## Non-Goals
 
-- Mehr Parameter oder ein neuer Modellkern.
-- Verlustbehaftete Kodierung.
-- Kodierung von Texten, Gleichungen oder Namen (anderes Problem: Wörterbuch-Kompression).
+- Mehr Netzparameter oder ein neuer Modellkern.
+- Verlustbehaftete Speicherung.
+- Kompression von Texten, Gleichungen und Namen (eigenes Problem: Wörterbuch).
 
-## Erfolgsmaßstab
+## Success Metrics
 
-- R3 sinkt um mindestens 1 KB beim Chemie-Thema, F7 gleich, alle Antworten byte-gleich.
-- T1 auf dem Board nicht schlechter als die Rauschschwelle aus `bench/suites/*/suite.toml`.
+- R3 (Flash Wissen) beim Chemie-Thema mindestens 1 KB kleiner (baseline: 33.392 B).
+- F7 unverändert (baseline: 3.145), alle Antworten byte-gleich.
+- T1 auf dem Board nicht schlechter als die Rauschschwelle der Suite (baseline: 178 ms aus Spec 007).
 
-## Kosten, wenn nichts passiert
+## Cost of Inaction
 
-Gering. Das Image hat noch 43 % Platz im Budget. Es bleiben ca. 1,3 KB ungenutztes Sparpotenzial und
-leicht redundante Faktendateien.
+Gering. Das Image passt mit 43 % Reserve. Es bleiben ca. 1,3–1,5 KB ungenutzt und einige redundante
+Faktenzeilen.
+
+## Open Questions
+
+- [NEEDS CLARIFICATION: Kommen Themen mit großen Zahlentabellen, die Flash knapp machen?]
+- [NEEDS CLARIFICATION: Board-Tempo berechneter Rückfragen]

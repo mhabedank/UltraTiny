@@ -1,29 +1,42 @@
-# Concept: Polynom-plus-Residual-Kodierung
+# Concept: Polynom-plus-Residual-Kodierung als Wissensschicht
 
-Slug `polynom-residual-wissen`. Nur Konzeptebene; Format, Code und Aufgaben gehören in eine Spec.
+- **Slug**: polynom-residual-wissen
+- **Created**: 2026-12-08
+- **Recommended option**: Option A — Nichts tun (jetzt); Option B als Ideenspeicher-Eintrag
 
-## Optionen
+## Options
 
-| | Option | Ersparnis Chemie | Aufwand | Risiko |
-|---|---|---|---|---|
-| A | **Nichts tun** | 0 | 0 | keins |
-| B | **Formel-/Alias-Regeln im Compiler** (`protonen = ordnungszahl`, `neutronen = round(atommasse) − ordnungszahl`, Ausnahme als Fakt) plus `int`/`dec` binär statt als Text | ca. 1,3–1,5 KB | klein: neue Regelart, Wertetyp-Kodierung, Parität | Rückwärts-Ansichten brauchen einen Rechenweg |
-| C | **Polynom plus Abweichungen** wie vorgeschlagen (ohne `mod p`), pro Zahlen-Beziehung optional | B plus ca. 70 B | mittel: Fit beim Bauen, Ganzzahl-Auswertung in C und Python | mehr Format, kaum Gewinn, schlechter erklärbar |
-| D | **Wie vorgeschlagen mit `mod p`** | ≤ C | mittel | verliert Größenordnung, kein Vorteil |
+### Option A — Nichts tun
+- **Sketch**: Wissens-Image bleibt wie es ist; Aufwand fließt in Fragenverstehen (009) und Antworten bauen (010).
+- **Appetite**: small (null)
+- **Trade-offs**: kostet nichts; ca. 1,3–1,5 KB bleiben ungenutzt, redundante Faktenzeilen bleiben.
+- **Rabbit holes**: keine.
 
-## Grenzen
+### Option B — Ableitungsregeln für Zahlenwerte (kleinste Lösung)
+- **Sketch**: Themen-Autoren können eine Zahl als Formel anderer Fakten angeben (z. B. „protonen = ordnungszahl“), Ausnahmen bleiben normale Fakten; Zahlen werden kompakt statt als Text abgelegt. Für Nutzer ändert sich keine Antwort.
+- **Appetite**: small (Tage)
+- **Trade-offs**: holt fast den ganzen messbaren Gewinn (ca. 1,3–1,5 KB), themenunabhängig, passt zu Recherche 03 §1–3; Rückfragen brauchen einen zweiten Weg, Parität muss neu geprüft werden.
+- **Rabbit holes**: Rückwärts-Ansichten auf berechnete Werte; Rundungsregeln, die auf PC und Board gleich sein müssen.
 
-Budget-Gate (RAM ≤ 35 KB, Flash laut Constitution I), Parität PC/Board, themenunabhängig, Antworten byte-gleich.
+### Option C — Polynom plus Abweichungen wie vorgeschlagen
+- **Sketch**: Für Zahlenbeziehungen sucht der Compiler beim Bauen ein Polynom über dem Ordnungsindex und speichert nur Koeffizienten und Abweichungen; mit oder ohne `mod p`.
+- **Appetite**: medium (Wochen)
+- **Trade-offs**: ca. 70 B mehr als B beim Chemie-Thema; mehr Format und Code, schwerer erklärbar (Constitution V); `mod p` verliert Größenordnung.
+- **Rabbit holes**: Fit-Auswahl und Gradwahl, Ganzzahl-Auswertung bitgleich, Rückfragen, Themen ohne Ordnungsindex.
 
-## Appetit
+## Recommendation
 
-Klein: höchstens ein Arbeitstag für B. C und D rechtfertigen keinen eigenen Schritt.
+**Jetzt nicht umsetzen (Option A).** Kein Erfolgsmaßstab aus problem.md ist dringend, weil Flash nicht
+knapp ist. Option C bringt gegenüber B kaum etwas und widerspricht der Einfachheit. Option B in den
+Ideenspeicher der Roadmap aufnehmen und wieder aufgreifen, sobald ein Thema das Budget eng macht oder
+Spec 010 die Wertetypen anfasst.
 
-## Abwägung
+## Out of Scope (for the recommended option)
 
-B holt fast den ganzen Gewinn mit dem einfachsten Mittel und passt zu Recherche 03 §1–3 (Ableiten beim
-Bauen). C fügt ein Format für ca. 70 B hinzu und widerspricht Constitution V (Einfachheit). D ist
-mathematisch ungeeignet. Wichtiger als jede dieser Optionen ist der Wörterbuch-Hebel
-(strings 19,4 KB) und vor allem das Fragenverstehen; beides steht schon in der Roadmap.
+- Jede Änderung am Image-Format oder Compiler.
+- Polynom- und `mod p`-Kodierung.
 
-**Empfehlung:** B, aber erst wenn Flash knapp wird oder Spec 010 die Wertetypen ohnehin anfasst. C und D nicht weiterverfolgen.
+## Assumptions to Validate
+
+- Flash bleibt für die nächsten Themen unkritisch (prüfen bei jedem neuen Thema über R3 und Budget-Gate).
+- Der Hebel liegt beim Wörterbuch und beim Fragenverstehen, nicht bei Zahlenwerten.

@@ -1,34 +1,52 @@
-# Intake: Polynom-plus-Residual-Kodierung für die Wissensschicht
+# Idea Intake: Polynom-plus-Residual-Kodierung als Wissensschicht
 
-- **Slug:** `polynom-residual-wissen`
-- **Datum:** 2026-12-08
-- **Quelle:** LinkedIn-Kommentar von Marc Bisson (Founder of HIVE) an Martin Habedank, Screenshot vom 2026-12-08.
-- **Durchgeführt:** von Hand nach der Beschreibung der Spec-Kit-Erweiterung `assess` (nicht installiert).
+- **Slug**: polynom-residual-wissen
+- **Created**: 2026-12-08
+- **Source**: pasted text (Screenshot eines LinkedIn-Kommentars, vom Nutzer in die Session eingefügt; keine URL abgerufen)
+- **Type**: improvement
 
-## Idee (sinngemäß, Originaltext englisch)
+## Idea (as captured)
 
-Statt das Netz zu vergrößern, eine komprimierte mathematische Wissensschicht einführen:
+> An architectural idea worth exploring: instead of increasing the transformer size, introduce a
+> compressed mathematical knowledge layer.
+>
+> For structured information, consider polynomial-plus-residual encoding over finite fields:
+>
+> f(x) = [P(x) + r(x)] mod p
+>
+> For example, the sequence 3, 7, 13, 21, 31, 44 can be represented by P(x) = x² + x + 1, for x = 1…6,
+> with a single residual correction of +1 at x = 6.
+>
+> Instead of storing every value, store the polynomial coefficients and exceptions. This could provide
+> substantial compression for larger datasets exhibiting mathematical structure.
+>
+> For arbitrary facts, use bit-packed entity identifiers, shared dictionaries and compact relationships.
+>
+> Store everything directly in flash and reconstruct only the requested information in RAM. Let the
+> transformer interpret questions and formulate responses while deterministic functions handle factual
+> retrieval and arithmetic.
+>
+> Benchmark against conventional lookup tables for flash consumption, RAM, latency and accuracy.
+>
+> Potentially more knowledge without increasing neural parameter count. 😉
 
-1. Strukturierte Daten als Polynom plus Abweichungen über einem endlichen Körper speichern:
-   `f(x) = [P(x) + r(x)] mod p`. Beispiel: 3, 7, 13, 21, 31, 44 = `x² + x + 1` für x = 1…6,
-   mit einer Korrektur +1 bei x = 6. Gespeichert werden nur Koeffizienten und Ausnahmen.
-2. Beliebige Fakten mit bit-gepackten Objekt-IDs, gemeinsamen Wörterbüchern und kompakten Beziehungen.
-3. Alles im Flash, nur die angefragte Information im RAM rekonstruieren.
-4. Das Netz versteht Fragen und formuliert Antworten; deterministische Funktionen liefern Fakten und Rechnungen.
-5. Gegen normale Nachschlagetabellen messen: Flash, RAM, Latenz, Genauigkeit.
+## Restated
 
-Versprechen: mehr Wissen ohne mehr Parameter.
+Zahlenfolgen im Wissensbestand sollen als Polynom-Koeffizienten plus wenige Korrekturwerte
+(über einem endlichen Körper) gespeichert werden statt als einzelne Werte. Zusammen mit kompakten
+Fakten-IDs im Flash und deterministischem Nachschlagen soll das mehr Wissen ohne mehr
+Netzparameter ermöglichen.
 
-## Erste Einordnung
+## Origin & Context
 
-Punkte 2 bis 5 beschreiben die Architektur, die Spec 008 (Wissens-Compiler, UTKI) und Spec 009
-(Fragen verstehen) schon umsetzen; die Messung entspricht den KPIs R3, R4, R5, F7, T1 und R1 aus Spec 007.
-**Neu ist nur Punkt 1.** Die weitere Bewertung betrachtet deshalb vor allem Punkt 1.
+- **Raised by**: Marc Bisson (Founder of HIVE), Kommentar an Martin Habedank auf LinkedIn, 2026-12-08
+- **Trigger**: [NEEDS CLARIFICATION: auf welchen Post von Martin Habedank der Kommentar antwortet]
 
-## Offene Fragen beim ersten Blick (hier nicht beantwortet)
+## First-Glance Unknowns
 
-- Wie viel der Wissens-Images besteht aus Zahlenfolgen mit mathematischer Struktur?
-- Ist Flash überhaupt der Engpass?
-- Was leistet `mod p` für Messwerte?
-- Wie gehen Rückfragen („Welches Element hat die Ordnungszahl 29?“) mit berechneten Werten?
-- Passt das zu Constitution III (Parität) und V (Einfachheit) und zur Themenunabhängigkeit (Roadmap-Regel 6)?
+- [NEEDS CLARIFICATION: Wie viel der Wissens-Images besteht aus Zahlenfolgen mit mathematischer Struktur?]
+- [NEEDS CLARIFICATION: Ist Flash heute der Engpass?]
+- [NEEDS CLARIFICATION: Was bringt `mod p` bei Messwerten?]
+- [NEEDS CLARIFICATION: Wie funktionieren Rückfragen („Welches Element hat die Ordnungszahl 29?“) bei berechneten Werten?]
+- [NEEDS CLARIFICATION: Welche Teile des Vorschlags sind mit Spec 008/009 schon umgesetzt?]
+- [NEEDS CLARIFICATION: Verträglich mit Constitution III (Parität) und V (Einfachheit) und Roadmap-Regel 6 (themenunabhängig)?]

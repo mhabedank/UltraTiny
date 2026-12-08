@@ -1,47 +1,56 @@
-# Research: Polynom-plus-Residual-Kodierung
+# Idea Research: Polynom-plus-Residual-Kodierung als Wissensschicht
 
-Slug `polynom-residual-wissen`. Belege mit Quelle und Sicherheit; nicht belegte Aussagen sind als
-`ASSUMPTION` markiert.
+- **Slug**: polynom-residual-wissen
+- **Created**: 2026-12-08
+- **Evidence confidence (overall)**: high
 
-## Messung am Chemie-Image (Stand 2026-12-08, Branch `claude/serene-davinci-jdj007`)
+Messbasis: Branch `claude/serene-davinci-jdj007`, `uv run ut knowledge build --topic ../topics/chemie`
+(aus `training/`) und Auswertung von `topics/chemie/facts/generated/*.tsv`.
 
-Nachvollziehbar mit:
+## Users & Demand
 
-```bash
-cd training && uv run ut knowledge build --topic ../topics/chemie --out /tmp/chemie.utki
-```
+- Die Nutzer sind Themen-Autoren des Wissens-Baukastens und alle, die Images auf die NodeMCU flashen. Ein Bedarf nach mehr Flash-Platz ist nirgends dokumentiert. — [source: `specs/ROADMAP.md`, Offene Punkte und Kennzahlen] (confidence: high)
+- Die Anfrage stammt von außen (LinkedIn-Kommentar), nicht aus einem gemessenen Engpass. — [source: intake.md] (confidence: high)
 
-Ergebnis: **33.392 B von 58.982 B (57 %)**, F7 3.145, R5 10,62 B. Abschnitte: strings 19.352,
-lexicon 3.652, lists 3.120, columns 2.560, values 1.780, objects 1.292, Rest < 700 B.
-(Die 23.420 B aus Spec 008 stammen aus der Zeit vor dem Lexikon in Spec 009.)
+## Prior Art
 
-Verschiedene Werte-Strings pro Beziehung aus `topics/chemie/facts/generated/*.tsv` (ca. 6,1 KB insgesamt):
+- Bit-gepackte IDs, gemeinsames Wörterbuch, Flash-Index, deterministische Abfrage und Netz nur für Frageart sind umgesetzt: Wissens-Image UTKI. — [source: `specs/008-wissens-compiler/`, `specs/009-fragen-verstehen/`] (confidence: high)
+- Der Vergleich mit Nachschlagetabellen bei Flash, RAM, Latenz und Genauigkeit existiert als KPIs R3/R4/R5, R1, T1/T2 und F1/F2/F7. — [source: `specs/007-benchmark-kpi-bericht/`, `specs/ROADMAP.md`] (confidence: high)
+- Werte beim Bauen aus Regeln ableiten statt auf dem Chip, mit den Regelarten class/chain/table. — [source: Recherche 03 §1–3, `specs/008-wissens-compiler/data-model.md`, Abschnitt Rule] (confidence: high)
+- Polynome über endlichen Körpern sind die Grundlage von Reed-Solomon-Codes (Fehlerkorrektur) und Secret Sharing, nicht von Kompression. — [ASSUMPTION: Standardwissen, hier nicht mit Quelle belegt] (confidence: high)
 
-| Beziehung | Fakten | verschieden | Bytes | Struktur | Sicherheit |
-|---|---|---|---|---|---|
-| ordnungszahl, protonen, elektronen | je 118 | je 118 | je 364 | protonen und elektronen sind für alle 118 gleich der Ordnungszahl | hoch (gemessen) |
-| neutronen | 103 | 80 | 260 | gleich `round(atommasse) − ordnungszahl` bei 102 von 103 | hoch (gemessen) |
-| atommasse | 118 | 114 | 688 | Polynom in Z: Grad 1 max. Abweichung 8,46 u, Grad 3 max. 5,25 u (σ 1,74) | hoch (gemessen) |
-| ion, gleichung, nachweis, molare_masse, gruppe, … | – | – | ca. 3.800 | keine Zahlenfolge über einem Index | hoch |
+## Market & Context
 
-## Belege für die Idee
+- Heute stehen Zahlenwerte als Text in den Wertetabellen pro Beziehung; berechnet wird nichts. — [source: `specs/008-wissens-compiler/data-model.md`] (confidence: high)
+- Kosten des Nichtstuns: Bei 57 % Budgetauslastung keine sichtbaren. — [source: Messung unten] (confidence: high)
 
-- Ein Teil der Daten ist exakt aus anderen Werten berechenbar: ca. 1,0 KB (protonen/elektronen) und ca. 0,25 KB (neutronen). Sicherheit hoch.
-- Werte beim Bauen auszurechnen statt sie zu speichern, empfiehlt auch Recherche 03 §1–3 (Regeln am PC ausrechnen). Sicherheit hoch (Projektrecherche).
-- Ein Polynom lässt sich mit Ganzzahl-Arithmetik auf PC und Board bitgleich auswerten (Constitution III). `ASSUMPTION`: nicht gemessen, aber wahrscheinlich.
+## Data & Constraints
 
-## Belege gegen die Idee
+- Chemie-Image: **33.392 B von 58.982 B (57 %)**, F7 3.145, R5 10,62 B. Davon: strings 19.352, lexicon 3.652, lists 3.120, columns 2.560, values 1.780, objects 1.292, Rest < 700. — [source: Build-Ausgabe] (confidence: high)
+- Verschiedene Werte-Strings aller Beziehungen zusammen: ca. 6,1 KB. — [source: Auswertung der Faktendateien] (confidence: high)
+- protonen und elektronen sind für alle 118 Elemente gleich der Ordnungszahl, je 364 B. — [source: Auswertung] (confidence: high)
+- neutronen = round(atommasse) − ordnungszahl bei 102 von 103 Elementen, 260 B. — [source: Auswertung] (confidence: high)
+- atommasse in Abhängigkeit der Ordnungszahl Z (688 B): Polynom Grad 1 hat maximal 8,46 u Abweichung, Grad 3 maximal 5,25 u (σ 1,74). Als Ganzzahl in Hundertsteln 236 B, mit Grad-3-Polynom plus ca. 11-Bit-Abweichungen ca. 165 B. — [source: `numpy.polyfit` über die Faktendateien] (confidence: high)
+- Gleichungen, Ionen, Nachweise, Gruppen und Zustände (ca. 3,8 KB) haben keine Zahlenfolge über einem Index. — [source: Auswertung] (confidence: high)
+- Bindende Regeln: Parität PC/Board (Constitution III), Einfachheit (V), Budget-Gate und Themenunabhängigkeit (Roadmap-Regeln 4 und 6). — [source: `.specify/memory/constitution.md`, `specs/ROADMAP.md`] (confidence: high)
+- Rückwärts-Ansichten (`ordnungszahl<`, `atommasse<`, `neutronen<`) nutzen Wertetabellen und Posting-Listen. — [source: `specs/008-wissens-compiler/data-model.md`, View] (confidence: high)
 
-- **Geringer Gewinn durch das Polynom selbst.** Atommasse als Ganzzahl in Hundertsteln: 236 B. Mit Polynom 3. Grades plus Abweichung (±525 Hundertstel, ca. 11 Bit): ca. 165 B. Das Polynom spart also nur ca. 70 B. Die Ersparnis bei protonen/elektronen/neutronen kommt aus einfachen Ableitungsregeln (P(x) = x), nicht aus Polynomen.
-- **Gesamtnutzen ca. 1,3 bis 1,5 KB von 33,4 KB (ca. 4 %).** Sicherheit hoch.
-- **Flash ist nicht der Engpass.** Das Image nutzt 57 % des Budgets. Laut `specs/ROADMAP.md` liegen die offenen Ziele beim Fragenverstehen (Schach F8 82,4 %, Ziel 85 %) und bei Spec 010 (Antworten bauen). Sicherheit hoch.
-- **`mod p` bringt nichts.** Polynome über endlichen Körpern dienen der Fehlerkorrektur (Reed-Solomon) und der Interpolation. Für Messwerte wirft `mod p` die Größenordnung weg, und mit n Werten lässt sich ohnehin jedes Polynom vom Grad n−1 interpolieren, ohne etwas zu sparen. Sicherheit hoch (Standardmathematik).
-- **Rückfragen werden schwieriger.** Rückwärts-Ansichten (`ordnungszahl<`, `atommasse<`, `neutronen<`) nutzen heute Wertetabellen und Posting-Listen. Bei berechneten Werten muss das Board alle Objekte durchrechnen oder die Liste trotzdem speichern. Sicherheit mittel: Bei 118 Objekten ist das Durchrechnen wohl schnell genug (`ASSUMPTION`), aber es ist ein zweiter Lookup-Weg.
-- **Strings dominieren.** Laut Recherche 02 §2 und 03 §4–6 ist das Wörterbuch (Namen, Texte) der größte Kostenpunkt; dort liegt der größere Hebel. Hier: strings 19.352 B gegen ca. 1,8 KB Zahlenwerte.
-- **Das Beispiel ist konstruiert.** Die meisten Themen (Schach, Spielregeln, Handbücher) haben kaum Zahlenfolgen über einem Index. `ASSUMPTION` für künftige Themen; für Schach im Repo zutreffend (nur kleine Aufzählungen).
+## Evidence Against the Idea
 
-## Was der Kommentar sonst vorschlägt
+- Das Polynom selbst spart nur ca. 70 B (atommasse 236 B gegen ca. 165 B). Die übrige Ersparnis (ca. 1,25 KB) kommt aus der trivialen Ableitung P(x) = x und aus `round(M) − Z`, also aus einfachen Regeln. — [source: Data & Constraints] (confidence: high)
+- Der Gesamtnutzen liegt bei höchstens ca. 1,3–1,5 KB, rund 4 % des Images. — [source: Data & Constraints] (confidence: high)
+- Flash ist nicht der Engpass (57 %). Offen sind laut Roadmap das Fragenverstehen (Schach F8 82,4 %, Ziel 85 %) und Spec 010. — [source: `specs/ROADMAP.md`] (confidence: high)
+- `mod p` verliert bei Messwerten die Größenordnung. Mit n Stützstellen lässt sich jedes Polynom vom Grad n−1 interpolieren; ohne niedrigen Grad spart das nichts. — [ASSUMPTION: Standardmathematik] (confidence: high)
+- Bei berechneten Werten brauchen Rückfragen einen zweiten Lookup-Weg (alle Objekte durchrechnen) oder doch eine gespeicherte Liste. — [ASSUMPTION: aus dem Datenmodell abgeleitet, Laufzeit nicht gemessen] (confidence: medium)
+- Strings dominieren das Image (19,4 KB); laut Recherche ist das Wörterbuch der größere Hebel. — [source: Recherche 02 §2, 03 §4–6] (confidence: high)
+- Das zweite Thema (Schach) hat kaum Zahlenfolgen; der Nutzen ist also themenabhängig. — [ASSUMPTION: aus `topics/schach/` gesichtet, nicht gemessen] (confidence: medium)
 
-Bit-gepackte IDs, gemeinsame Wörterbücher, Flash-Speicher, deterministisches Nachschlagen und der
-Vergleich mit Nachschlagetabellen sind umgesetzt (Spec 008/009, KPIs aus Spec 007). Daraus ergibt sich
-nichts Neues.
+## Gaps & Open Questions
+
+- [NEEDS CLARIFICATION: Gibt es geplante Themen mit großen Zahlentabellen (z. B. Messreihen, Fahrpläne), bei denen das Polynom mehr bringt?]
+- [NEEDS CLARIFICATION: Tempo einer berechneten Rückfrage auf dem Board (nicht gemessen)]
+
+## Sources
+
+- Repository-Dateien (lokal gelesen, kein Abruf): `specs/ROADMAP.md`, `specs/008-wissens-compiler/data-model.md`, `research/2026-11-architektur/02-domaenenmodell.md`, `research/2026-11-architektur/03-baukasten-potenzial.md`, `.specify/memory/constitution.md`, `topics/chemie/facts/generated/*.tsv`
+- Keine Web-Quellen.
