@@ -3,8 +3,31 @@
 - **Slug**: tempo-lowlevel
 - **Decided**: 2026-12-08
 - **Verdict**: go (Option B: messen, dann bitgleiche Hebel in die Produkt-Firmware) — Empfehlung
-- **Freigabe durch den Nutzer**: ausstehend. Die Übergabe ging am 2026-12-08 an „Features“, bevor die
-  Regel „go nur mit Freigabe“ (CLAUDE.md, PR #26) hier ankam. Spec 015 wartet auf das Go des Nutzers.
+- **Freigabe durch den Nutzer**: 2026-12-08, mit Bedingung. Go für Option B in der kernunabhängigen
+  Fassung (Abschnitt „Freigabe“ unten). **Start erst auf Kommando des Nutzers**, nachdem das Kern-Labor
+  (Spec 011) auf dem Board gemessen hat und so die Referenz liefert. Bis dahin ruht „Spec 015: tempo-board“.
+  (Die erste Übergabe ging am 2026-12-08 an „Features“, bevor die Regel „go nur mit Freigabe“, CLAUDE.md
+  PR #26, hier ankam; Spec 015 wurde daraufhin angehalten.)
+
+## Freigabe (2026-12-08)
+
+Entscheidung des Nutzers:
+
+1. **Reihenfolge**: Zuerst misst das Kern-Labor (Spec 011) auf dem Board: Stufenprofil und Zeitaufteilung
+   des heutigen Modells (FR-003/004), Kernel-Vergleich (FR-014). Das ist die Referenz. Erst danach startet
+   Spec 015, und zwar auf ausdrückliches Kommando des Nutzers.
+2. **Zuschnitt kernunabhängig**: Spec 015 optimiert nicht „den Transformer“, sondern die Bausteine, die
+   jeder Kern nutzt: Flash-Takt/-Modus, Rechenschleifen im IRAM, schnellere int8-Matrix-Vektor-Schleife
+   (bitgleich, Format unverändert). Der heutige Transformer ist nur das Messobjekt, weil er als einziger
+   schon auf dem Board läuft. Spec 012 (neuer Kern, z. B. sLSTM oder minGRU) übernimmt diese Bausteine.
+3. **Transformer-spezifisches** (Ganzzahl-Aufmerksamkeit, Option C) bleibt Wiedervorlage; das rekurrente
+   Gegenstück (Sigmoid/tanh per Tabelle) gehört zu Spec 011 FR-015 und Spec 012.
+4. **Nicht weiterverfolgt** (vorerst): Modelle oberhalb des 1-MB-Fensters per Streaming-Puffer, was eine
+   Änderung von Constitution II bräuchte.
+
+Bei Start von Spec 015 gilt die Übergabe unten mit diesen Änderungen; liegt die Board-Messung aus 011 vor,
+ersetzt sie die erste Messphase von Option B (nur noch fehlende Messungen ergänzen, z. B. 80 vs. 160 MHz,
+Flash-Chip-ID).
 - **Artifacts reviewed**: intake.md | research.md | problem.md | concept.md
   (+ reports/ESP8266 Tempo für int8 Inferenz.md, research_notes/)
 
