@@ -211,7 +211,16 @@ Entscheidungen für 012 und 013 liefert.
 Diese Punkte kommen erst in die Roadmap, wenn ein Schritt sie braucht oder ein Versuch sie stützt:
 KV-Cache auf 2 Bit (nur falls der
 Transformer bleibt); HDC-Index für unscharfe Begriffssuche; Graph-Einbettungen zum Ergänzen
-fehlender Fakten; Tsetlin-Maschine als Vorlagen-Klassifikator; Logikgatter-Netze; frühes Abbrechen.
+fehlender Fakten.
+
+Aus den in der Recherche unbelegten Architektur-Richtungen, jeweils mit Bedingung für die
+Wiederaufnahme: grammatik-beschränkte Ausgabe nach `<fn>` (falls 009 Pfad A wählt und ungültige
+Ansichts-Buchstaben oder Platzhalter-Klassen ≥ 1 % der Fragen ausmachen; die Zählung gehört in die
+009-Vergleichsläufe); Tsetlin-Maschine als Vorlagen-Klassifikator (falls Klassifikator B bei Flash,
+RAM oder Zeit zum Engpass wird); Logikgatter-/LUT-Netze (falls sich Multiplikationen auf dem Board
+als Engpass zeigen); frühes Abbrechen (falls der neue Kern deutlich mehr Schichten hat oder T2 unter
+5 Zeichen/s fällt). Zuordnung aller 14 Richtungen in
+[`.specify/assessments/unbelegte-architekturen/`](../.specify/assessments/unbelegte-architekturen/concept.md).
 
 Formel-/Alias-Regeln im Wissens-Compiler (`protonen = ordnungszahl`, `neutronen` aus Masse und
 Ordnungszahl) und `int`/`dec`-Werte binär statt als Text: ca. 1,3 KB weniger beim Chemie-Image.
