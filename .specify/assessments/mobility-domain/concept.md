@@ -3,8 +3,7 @@
 - **Slug**: mobility-domain
 - **Created**: 2026-12-08 (überarbeitet nach Rückmeldung des Inhabers: mehrere Vorschläge, GenAI
   allgemein)
-- **Recommended option**: keine Festlegung; Favoriten 1 + 2 („ein Modell, zwei Funktionen“), Wahl
-  beim Inhaber
+- **Recommended option**: Option 3 (Fahrprofil-Generator), gewählt vom Inhaber; Favoriten der Recherche waren 1 + 2
 
 Grundlage: [`research/2026-12-mobility/02-generative-ki.md`](../../../research/2026-12-mobility/02-generative-ki.md).
 Alle Vorschläge nutzen dasselbe Prinzip: Das Modell sagt das nächste Token voraus; das Token ist kein
