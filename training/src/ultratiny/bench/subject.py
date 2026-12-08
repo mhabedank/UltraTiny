@@ -117,6 +117,56 @@ class TransformerSubject:
         return file_identity(self.facts_path)
 
 
+class LabSubject:
+    """A lab core (specs/011) behind the console reference: answers through `Answerer` with a
+    `lab.stepref.StepRef`, bits through the same stepper. `info` comes from the lab run (shape,
+    costs) and stands in for the model file identity."""
+
+    def __init__(self, ref, facts_path: Path | str | None, info: dict, window: int | None):
+        from ..questions.answer import Answerer
+
+        self.ref = ref
+        self.facts_path = Path(facts_path) if facts_path else None
+        self.alphabet = ref.m.alphabet
+        self.ctx_len = ref.cfg.ctx_len
+        self.window = window
+        self.info = info
+        self.table = kimage.read(self.facts_path) if self.facts_path else None
+        self.answerer = None
+        if self.alphabet.markers:
+            image = self.facts_path.read_bytes() if self.facts_path else None
+            self.answerer = Answerer(None, image, None, ref=ref)
+
+    max_question = TransformerSubject.max_question
+    console_text = TransformerSubject.console_text
+
+    def answer(self, question: str) -> tuple[str, bool]:
+        question = self.console_text(question)
+        if len(question) > self.max_question():
+            return "", True
+        if self.answerer is not None:
+            a = self.answerer.answer(question, max_len=self.ctx_len - 3)
+            return a["printed"].decode("utf-8", "replace"), False
+        toks = self.ref.generate_ids(self.alphabet.prompt_ids(question),
+                                     max_len=self.ctx_len - 3)["tokens"]  # fmt: skip
+        return kimage.answer_bytes(toks, self.alphabet, self.table).decode("utf-8", "replace"), False
+
+    def reset(self) -> None:
+        self.ref.stepper.reset()
+
+    def feed(self, token: int) -> np.ndarray:
+        return self.ref.stepper.feed(token)
+
+    def identity(self) -> dict:
+        out = dict(self.info)
+        if self.answerer is not None:
+            out["design"] = self.answerer.path
+        return out
+
+    def knowledge(self) -> dict | None:
+        return file_identity(self.facts_path)
+
+
 def load_subject(model: Path | str, facts: Path | str | None = None,
                  qc: Path | str | None = None) -> TransformerSubject:  # fmt: skip
     return TransformerSubject(model, facts, qc)

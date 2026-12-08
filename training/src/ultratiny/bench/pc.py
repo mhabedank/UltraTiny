@@ -144,8 +144,13 @@ def run_pc(
     host: str | None = None,
     log=print,
     qc: Path | None = None,
+    subject=None,
 ) -> dict:
-    subject = load_subject(model, facts, qc)
+    """`subject`: a prebuilt model adapter (specs/011 lab cores); answers then run in-process."""
+    if subject is None:
+        subject = load_subject(model, facts, qc)
+    else:
+        jobs = 1
     scorer = Scorer(suite)
     items = all_items(suite, only)
     log(f"bench: {len(items)} questions, {len(suite.s1)} S1 sections, {len(suite.s2)} S2 probes")

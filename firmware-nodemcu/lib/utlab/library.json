@@ -1,0 +1,12 @@
+{
+  "name": "utlab",
+  "version": "0.1.0",
+  "description": "UltraTiny core lab kernels (../../../runtime/lab), measuring firmware only (specs/011)",
+  "dependencies": [{"name": "utiny"}],
+  "build": {
+    "srcDir": "../../../runtime/lab",
+    "includeDir": "../../../runtime/lab",
+    "srcFilter": ["+<*.c>", "-<host/>", "-<tests/>"],
+    "flags": ["-ffp-contract=off", "-fno-fast-math", "-fsingle-precision-constant", "-std=gnu11", "-I../../../runtime/src", "-I../../../runtime/include"]
+  }
+}

@@ -1,0 +1,12 @@
+matvec/int8/128x128 10c4b65e
+matvec/bit2/128x128 2512e9b0
+matvec/tern/128x128 04ca583b
+matvec/lut/128x128 2512e9b0
+matvec/int8/512x128 48380568
+matvec/bit2/512x128 f5f84b30
+matvec/tern/512x128 1be2219c
+matvec/lut/512x128 f5f84b30
+table/sigmoid f48364be
+table/tanh b83d40d1
+core/G/7608@1 f614b1aa
+core/G/7608@50 3ff78a11

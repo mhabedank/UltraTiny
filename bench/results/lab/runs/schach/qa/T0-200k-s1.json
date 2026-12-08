@@ -1,0 +1,1115 @@
+{
+ "costs": {
+  "arena_bytes": 18832,
+  "eligible": {
+   "arena": "ok",
+   "flash": "ok",
+   "time": "pending"
+  },
+  "flash_bytes_per_char": 190568,
+  "float_ops": {
+   "attention": 16224,
+   "quantize": 4048,
+   "rescale": 3364,
+   "rmsnorm": 1680
+  },
+  "macs": 187360,
+  "max_question": 70,
+  "state_bytes": 0,
+  "table_lookups": 0,
+  "us_per_char": {
+   "reason": "no board result",
+   "status": "not_measured"
+  },
+  "weight_bytes": 190488
+ },
+ "env": {
+  "commit": "1c6b790cd5dba91ed75789c0a35211429352e1b0-dirty",
+  "date": "2026-12-08",
+  "host": "vm"
+ },
+ "float": {
+  "F1": {
+   "detail": {
+    "by_type": {
+     "anzahl": 100.0,
+     "anzahl<": 33.3,
+     "art": 66.7,
+     "art<": 100.0,
+     "grundreihe": 100.0,
+     "grundreihe<": 100.0,
+     "kuerzel": 100.0,
+     "profil": 66.7,
+     "startfelder": 0.0,
+     "startfelder<": 100.0,
+     "wert": 66.7,
+     "wert<": 66.7,
+     "zieht_zuerst": 100.0,
+     "zug": 100.0
+    }
+   },
+   "n": 41,
+   "status": "measured",
+   "value": 78.0
+  },
+  "F2": {
+   "n": 41,
+   "status": "measured",
+   "value": 4.9
+  },
+  "F3": {
+   "detail": {
+    "by_set": {
+     "offtopic": 71.4
+    }
+   },
+   "n": 7,
+   "status": "measured",
+   "value": 71.4
+  },
+  "F4": {
+   "n": 41,
+   "status": "measured",
+   "value": 4.9
+  },
+  "F5": {
+   "reason": "no short-test set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F8": {
+   "detail": {
+    "by_kind": {
+     "inflect": 50.0,
+     "lower": 100.0,
+     "synonym": 33.3,
+     "typo": 100.0,
+     "umlaut": 100.0,
+     "unknown": 100.0
+    }
+   },
+   "n": 17,
+   "status": "measured",
+   "value": 76.5
+  },
+  "F9": {
+   "reason": "no reverse set",
+   "status": "not_measured",
+   "value": null
+  },
+  "S1": {
+   "reason": "skipped (--only)",
+   "status": "not_measured",
+   "value": null
+  },
+  "S2": {
+   "reason": "skipped (--only)",
+   "status": "not_measured",
+   "value": null
+  },
+  "S3": {
+   "reason": "not rated",
+   "status": "not_measured",
+   "value": null
+  },
+  "too_long": 0
+ },
+ "format": "lab-run/1",
+ "int": {
+  "F1": {
+   "detail": {
+    "by_type": {
+     "anzahl": 100.0,
+     "anzahl<": 33.3,
+     "art": 66.7,
+     "art<": 100.0,
+     "grundreihe": 100.0,
+     "grundreihe<": 100.0,
+     "kuerzel": 100.0,
+     "profil": 66.7,
+     "startfelder": 0.0,
+     "startfelder<": 100.0,
+     "wert": 66.7,
+     "wert<": 66.7,
+     "zieht_zuerst": 100.0,
+     "zug": 100.0
+    }
+   },
+   "n": 41,
+   "status": "measured",
+   "value": 78.0
+  },
+  "F2": {
+   "n": 41,
+   "status": "measured",
+   "value": 4.9
+  },
+  "F3": {
+   "detail": {
+    "by_set": {
+     "offtopic": 71.4
+    }
+   },
+   "n": 7,
+   "status": "measured",
+   "value": 71.4
+  },
+  "F4": {
+   "n": 41,
+   "status": "measured",
+   "value": 4.9
+  },
+  "F5": {
+   "reason": "no short-test set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F8": {
+   "detail": {
+    "by_kind": {
+     "inflect": 50.0,
+     "lower": 100.0,
+     "synonym": 33.3,
+     "typo": 100.0,
+     "umlaut": 100.0,
+     "unknown": 100.0
+    }
+   },
+   "n": 17,
+   "status": "measured",
+   "value": 76.5
+  },
+  "F9": {
+   "reason": "no reverse set",
+   "status": "not_measured",
+   "value": null
+  },
+  "S1": {
+   "reason": "skipped (--only)",
+   "status": "not_measured",
+   "value": null
+  },
+  "S2": {
+   "reason": "skipped (--only)",
+   "status": "not_measured",
+   "value": null
+  },
+  "S3": {
+   "reason": "not rated",
+   "status": "not_measured",
+   "value": null
+  },
+  "bench": {
+   "board": null,
+   "complete": false,
+   "env": {
+    "commit": "1c6b790cd5db",
+    "date": "2026-12-08",
+    "host": "vm",
+    "jobs": 1,
+    "tool": "bench 1"
+   },
+   "events": [],
+   "format": 1,
+   "items": [
+    {
+     "answer": "Das Kürzel von Dame ist D.",
+     "class": "correct",
+     "id": "un/001",
+     "kind": "fact",
+     "ok": true,
+     "question": "Mit welchem Buchstaben kürzt man die Dame ab?",
+     "set": "unseen",
+     "type": "kuerzel"
+    },
+    {
+     "answer": "Das Kürzel von Läufer ist L.",
+     "class": "correct",
+     "id": "un/002",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welches Kürzel steht für den Läufer?",
+     "set": "unseen",
+     "type": "kuerzel"
+    },
+    {
+     "answer": "Das Kürzel von König ist K.",
+     "class": "correct",
+     "id": "un/003",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie wird der König in der Notation abgekürzt?",
+     "set": "unseen",
+     "type": "kuerzel"
+    },
+    {
+     "answer": "Die Figur Springer (S) hat den Wert 3 und zieht zwei Felder gerade, dann eins zur Seite.",
+     "class": "correct",
+     "id": "un/004",
+     "kind": "fact",
+     "ok": true,
+     "question": "Erzähl mir etwas über den Springer.",
+     "set": "unseen",
+     "type": "profil"
+    },
+    {
+     "answer": "Die Figur Dame (D) hat den Wert 9 und zieht beliebig weit gerade und schräg.",
+     "class": "correct",
+     "id": "un/005",
+     "kind": "fact",
+     "ok": true,
+     "question": "Was weißt du über die Dame?",
+     "set": "unseen",
+     "type": "profil"
+    },
+    {
+     "answer": "Das Kürzel von Bauer ist B.",
+     "class": "no_answer",
+     "id": "un/006",
+     "kind": "fact",
+     "ok": false,
+     "question": "Beschreibe den Bauern kurz.",
+     "set": "unseen",
+     "type": "profil"
+    },
+    {
+     "answer": "Der Wert von Bauer: 1 Bauerneinheiten.",
+     "class": "wrong_fact",
+     "id": "un/007",
+     "kind": "fact",
+     "ok": false,
+     "question": "Wie viele Bauern ist ein Turm wert?",
+     "set": "unseen",
+     "type": "wert"
+    },
+    {
+     "answer": "Der Wert von Läufer: 3 Bauerneinheiten.",
+     "class": "correct",
+     "id": "un/008",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welchen Wert hat ein Läufer?",
+     "set": "unseen",
+     "type": "wert"
+    },
+    {
+     "answer": "Der Wert von Bauer: 1 Bauerneinheiten.",
+     "class": "correct",
+     "id": "un/009",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie wertvoll ist ein Bauer?",
+     "set": "unseen",
+     "type": "wert"
+    },
+    {
+     "answer": "Den Wert 9 haben: Dame.",
+     "class": "correct",
+     "id": "un/010",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Figur ist 9 Bauern wert?",
+     "set": "unseen",
+     "type": "wert<"
+    },
+    {
+     "answer": "Den Wert 5 haben: Turm.",
+     "class": "correct",
+     "id": "un/011",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Figur hat den Wert 5?",
+     "set": "unseen",
+     "type": "wert<"
+    },
+    {
+     "answer": "Reihe 1 ist die Grundreihe von Weiß.",
+     "class": "no_answer",
+     "id": "un/012",
+     "kind": "fact",
+     "ok": false,
+     "question": "Welche Figuren haben den Wert drei?",
+     "set": "unseen",
+     "type": "wert<"
+    },
+    {
+     "answer": "Die Anzahl von Springer je Seite: 2.",
+     "class": "correct",
+     "id": "un/013",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie viele Springer hat ein Spieler am Anfang?",
+     "set": "unseen",
+     "type": "anzahl"
+    },
+    {
+     "answer": "Die Anzahl von Dame je Seite: 1.",
+     "class": "correct",
+     "id": "un/014",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie viele Damen hat jede Farbe zu Beginn?",
+     "set": "unseen",
+     "type": "anzahl"
+    },
+    {
+     "answer": "Die Anzahl von Turm je Seite: 2.",
+     "class": "correct",
+     "id": "un/015",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie viele Türme bekommt jeder Spieler?",
+     "set": "unseen",
+     "type": "anzahl"
+    },
+    {
+     "answer": "Je Seite 8-mal vorhanden: Bauer.",
+     "class": "correct",
+     "id": "un/016",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Figur gibt es achtmal?",
+     "set": "unseen",
+     "type": "anzahl<"
+    },
+    {
+     "answer": "Das weiß ich leider nicht.",
+     "class": "refused",
+     "id": "un/017",
+     "kind": "fact",
+     "ok": false,
+     "question": "Welche Figuren hat jeder Spieler nur einmal?",
+     "set": "unseen",
+     "type": "anzahl<"
+    },
+    {
+     "answer": "Je Seite – Das weiß ich leider nicht.",
+     "class": "refused",
+     "id": "un/018",
+     "kind": "fact",
+     "ok": false,
+     "question": "Von welchen Figuren hat man je zwei Stück?",
+     "set": "unseen",
+     "type": "anzahl<"
+    },
+    {
+     "answer": "So zieht Läufer: beliebig weit schräg.",
+     "class": "correct",
+     "id": "un/019",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie bewegt sich der Läufer?",
+     "set": "unseen",
+     "type": "zug"
+    },
+    {
+     "answer": "So zieht König: ein Feld in jede Richtung.",
+     "class": "correct",
+     "id": "un/020",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie darf der König ziehen?",
+     "set": "unseen",
+     "type": "zug"
+    },
+    {
+     "answer": "So zieht Turm: beliebig weit waagerecht und senkrecht.",
+     "class": "correct",
+     "id": "un/021",
+     "kind": "fact",
+     "ok": true,
+     "question": "In welche Richtungen zieht ein Turm?",
+     "set": "unseen",
+     "type": "zug"
+    },
+    {
+     "answer": "So zieht Dame: beliebig weit gerade und schräg.",
+     "class": "correct",
+     "id": "un/022",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie läuft die Dame über das Brett?",
+     "set": "unseen",
+     "type": "zug"
+    },
+    {
+     "answer": "So zieht Bauer: ein Feld vorwärts, schlägt schräg.",
+     "class": "correct",
+     "id": "un/023",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wie bewegt sich ein Bauer?",
+     "set": "unseen",
+     "type": "zug"
+    },
+    {
+     "answer": "Zieht Weiß zuerst? ja.",
+     "class": "no_answer",
+     "id": "un/024",
+     "kind": "fact",
+     "ok": false,
+     "question": "Auf welchen Feldern beginnen die weißen Springer?",
+     "set": "unseen",
+     "type": "startfelder"
+    },
+    {
+     "answer": "Zieht Weiß zuerst? ja.",
+     "class": "no_answer",
+     "id": "un/025",
+     "kind": "fact",
+     "ok": false,
+     "question": "Wo steht die weiße Dame zu Beginn?",
+     "set": "unseen",
+     "type": "startfelder"
+    },
+    {
+     "answer": "Die Grundreihe von Weiß ist Reihe 1.",
+     "class": "no_answer",
+     "id": "un/026",
+     "kind": "fact",
+     "ok": false,
+     "question": "Wo starten die weißen Läufer?",
+     "set": "unseen",
+     "type": "startfelder"
+    },
+    {
+     "answer": "Auf d1 steht zu Beginn Dame.",
+     "class": "correct",
+     "id": "un/027",
+     "kind": "fact",
+     "ok": true,
+     "question": "Was steht am Anfang auf d1?",
+     "set": "unseen",
+     "type": "startfelder<"
+    },
+    {
+     "answer": "Auf g1 steht zu Beginn Springer.",
+     "class": "correct",
+     "id": "un/028",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Figur beginnt auf g1?",
+     "set": "unseen",
+     "type": "startfelder<"
+    },
+    {
+     "answer": "Auf c1 steht zu Beginn Läufer.",
+     "class": "correct",
+     "id": "un/029",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Figur steht zu Beginn auf c1?",
+     "set": "unseen",
+     "type": "startfelder<"
+    },
+    {
+     "answer": "Auf e2 steht zu Beginn Bauer.",
+     "class": "correct",
+     "id": "un/030",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Figur steht anfangs auf e2?",
+     "set": "unseen",
+     "type": "startfelder<"
+    },
+    {
+     "answer": "Eine Schwerfigur ist: Dame und Turm.",
+     "class": "correct",
+     "id": "un/031",
+     "kind": "fact",
+     "ok": true,
+     "question": "Ist die Dame eine Schwerfigur?",
+     "set": "unseen",
+     "type": "art"
+    },
+    {
+     "answer": "Figurenart: Springer ist eine Leichtfigur.",
+     "class": "correct",
+     "id": "un/032",
+     "kind": "fact",
+     "ok": true,
+     "question": "Ist der Springer eine Leicht- oder eine Schwerfigur?",
+     "set": "unseen",
+     "type": "art"
+    },
+    {
+     "answer": "Eine Leichtfigur ist: Läufer und Springer.",
+     "class": "wrong_fact",
+     "id": "un/033",
+     "kind": "fact",
+     "ok": false,
+     "question": "Gehört der Turm zu den Leichtfiguren?",
+     "set": "unseen",
+     "type": "art"
+    },
+    {
+     "answer": "Eine Leichtfigur ist: Läufer und Springer.",
+     "class": "correct",
+     "id": "un/034",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Figuren zählen als Leichtfiguren?",
+     "set": "unseen",
+     "type": "art<"
+    },
+    {
+     "answer": "Eine Schwerfigur ist: Dame und Turm.",
+     "class": "correct",
+     "id": "un/035",
+     "kind": "fact",
+     "ok": true,
+     "question": "Was sind beim Schach die Schwerfiguren?",
+     "set": "unseen",
+     "type": "art<"
+    },
+    {
+     "answer": "Die Grundreihe von Weiß ist Reihe 1.",
+     "class": "correct",
+     "id": "un/036",
+     "kind": "fact",
+     "ok": true,
+     "question": "In welcher Reihe stehen die weißen Figuren am Anfang?",
+     "set": "unseen",
+     "type": "grundreihe"
+    },
+    {
+     "answer": "Die Grundreihe von Schwarz ist Reihe 8.",
+     "class": "correct",
+     "id": "un/037",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Reihe ist die Grundreihe von Schwarz?",
+     "set": "unseen",
+     "type": "grundreihe"
+    },
+    {
+     "answer": "Reihe 8 ist die Grundreihe von Schwarz.",
+     "class": "correct",
+     "id": "un/038",
+     "kind": "fact",
+     "ok": true,
+     "question": "Welche Farbe hat ihre Grundreihe auf Reihe 8?",
+     "set": "unseen",
+     "type": "grundreihe<"
+    },
+    {
+     "answer": "Reihe 1 ist die Grundreihe von Weiß.",
+     "class": "correct",
+     "id": "un/039",
+     "kind": "fact",
+     "ok": true,
+     "question": "Wer hat seine Grundreihe auf Reihe 1?",
+     "set": "unseen",
+     "type": "grundreihe<"
+    },
+    {
+     "answer": "Zieht Schwarz zuerst? nein.",
+     "class": "correct",
+     "id": "un/040",
+     "kind": "fact",
+     "ok": true,
+     "question": "Darf Schwarz zuerst ziehen?",
+     "set": "unseen",
+     "type": "zieht_zuerst"
+    },
+    {
+     "answer": "Zieht Weiß zuerst? ja.",
+     "class": "correct",
+     "id": "un/041",
+     "kind": "fact",
+     "ok": true,
+     "question": "Fängt Weiß die Partie an?",
+     "set": "unseen",
+     "type": "zieht_zuerst"
+    },
+    {
+     "answer": "Das weiß ich ler leicht.",
+     "class": "wrong_fact",
+     "id": "ot/001",
+     "kind": "refuse",
+     "ok": false,
+     "question": "Wer ist der beste Fußballspieler der Welt?",
+     "set": "offtopic",
+     "type": "refuse"
+    },
+    {
+     "answer": "Das weiß ich leider nicht. Frag mich etwas zum Schach!",
+     "class": "refused",
+     "id": "ot/002",
+     "kind": "refuse",
+     "ok": true,
+     "question": "Wie spielt man Mühle?",
+     "set": "offtopic",
+     "type": "refuse"
+    },
+    {
+     "answer": "Je Seite 2-mal vorhanden: Turm, Läufer und Springer.",
+     "class": "wrong_fact",
+     "id": "ot/003",
+     "kind": "refuse",
+     "ok": false,
+     "question": "Welcher Fluss fließt durch Wien?",
+     "set": "offtopic",
+     "type": "refuse"
+    },
+    {
+     "answer": "Das weiß ich leider nicht. Frag mich etwas zum Schach!",
+     "class": "refused",
+     "id": "ot/004",
+     "kind": "refuse",
+     "ok": true,
+     "question": "Wie viel ist 7 mal 8?",
+     "set": "offtopic",
+     "type": "refuse"
+    },
+    {
+     "answer": "So zieht – Das weiß ich leider nicht.",
+     "class": "refused",
+     "id": "ot/005",
+     "kind": "refuse",
+     "ok": true,
+     "question": "Welches Element hat die Ordnungszahl 6?",
+     "set": "offtopic",
+     "type": "refuse"
+    },
+    {
+     "answer": "Das weiß ich leider nicht.",
+     "class": "refused",
+     "id": "ot/006",
+     "kind": "refuse",
+     "ok": true,
+     "question": "Wie wird das Wetter morgen?",
+     "set": "offtopic",
+     "type": "refuse"
+    },
+    {
+     "answer": "Das weiß ich leider nicht.",
+     "class": "refused",
+     "id": "ot/007",
+     "kind": "refuse",
+     "ok": true,
+     "question": "Wer hat Monopoly erfunden?",
+     "set": "offtopic",
+     "type": "refuse"
+    },
+    {
+     "answer": "Die Figur Springer (S) hat den Wert 3 und zieht zwei Felder gerade, dann eins zur Seite.",
+     "class": "wrong_fact",
+     "id": "rb/001",
+     "kind": "synonym",
+     "ok": false,
+     "question": "Was ist ein Pferd wert?",
+     "set": "robust",
+     "type": "wert"
+    },
+    {
+     "answer": "Der Wert von Springer: 3 Bauerneinheiten.",
+     "class": "wrong_fact",
+     "id": "rb/002",
+     "kind": "synonym",
+     "ok": false,
+     "question": "Wie springt das Pferd?",
+     "set": "robust",
+     "type": "zug"
+    },
+    {
+     "answer": "Der Wert von Dame: 9 Bauerneinheiten.",
+     "class": "correct",
+     "id": "rb/003",
+     "kind": "synonym",
+     "ok": true,
+     "question": "Wie viel ist die Königin wert?",
+     "set": "robust",
+     "type": "wert"
+    },
+    {
+     "answer": "So zieht Läufer: beliebig weit schräg.",
+     "class": "correct",
+     "id": "rb/004",
+     "kind": "umlaut",
+     "ok": true,
+     "question": "Wie zieht der Laeufer?",
+     "set": "robust",
+     "type": "zug"
+    },
+    {
+     "answer": "So zieht König: ein Feld in jede Richtung.",
+     "class": "correct",
+     "id": "rb/005",
+     "kind": "umlaut",
+     "ok": true,
+     "question": "Wie viele Felder darf der Koenig ziehen?",
+     "set": "robust",
+     "type": "zug"
+    },
+    {
+     "answer": "Die Figur Turm (T) hat den Wert 5 und zieht beliebig weit waagerecht und senkrecht.",
+     "class": "wrong_fact",
+     "id": "rb/006",
+     "kind": "inflect",
+     "ok": false,
+     "question": "Was ist der Wert des Turms?",
+     "set": "robust",
+     "type": "wert"
+    },
+    {
+     "answer": "Der Wert von Turm: 5 Bauerneinheiten.",
+     "class": "correct",
+     "id": "rb/007",
+     "kind": "inflect",
+     "ok": true,
+     "question": "Wie viel sind die Türme wert?",
+     "set": "robust",
+     "type": "wert"
+    },
+    {
+     "answer": "Das Kürzel von Läufer ist L.",
+     "class": "correct",
+     "id": "rb/008",
+     "kind": "inflect",
+     "ok": true,
+     "question": "Wie lautet das Kürzel des Läufers?",
+     "set": "robust",
+     "type": "kuerzel"
+    },
+    {
+     "answer": "Die Grundreihe von Weiß ist Reihe 1.",
+     "class": "wrong_fact",
+     "id": "rb/009",
+     "kind": "inflect",
+     "ok": false,
+     "question": "Wie heißt das Startfeld des weißen Königs?",
+     "set": "robust",
+     "type": "startfelder"
+    },
+    {
+     "answer": "So zieht Springer: zwei Felder gerade, dann eins zur Seite.",
+     "class": "correct",
+     "id": "rb/010",
+     "kind": "typo",
+     "ok": true,
+     "question": "Wie zieht der Spirnger?",
+     "set": "robust",
+     "type": "zug"
+    },
+    {
+     "answer": "Der Wert von Dame: 9 Bauerneinheiten.",
+     "class": "correct",
+     "id": "rb/011",
+     "kind": "typo",
+     "ok": true,
+     "question": "Welchen Wert hat die Dmae?",
+     "set": "robust",
+     "type": "wert"
+    },
+    {
+     "answer": "So zieht Turm: beliebig weit waagerecht und senkrecht.",
+     "class": "correct",
+     "id": "rb/012",
+     "kind": "typo",
+     "ok": true,
+     "question": "Wie zieht der Trum?",
+     "set": "robust",
+     "type": "zug"
+    },
+    {
+     "answer": "Die Anzahl von Läufer je Seite: 2.",
+     "class": "correct",
+     "id": "rb/013",
+     "kind": "typo",
+     "ok": true,
+     "question": "Wie viele Läuffer hat jeder Spieler?",
+     "set": "robust",
+     "type": "anzahl"
+    },
+    {
+     "answer": "Die Anzahl von Bauer je Seite: 8.",
+     "class": "correct",
+     "id": "rb/014",
+     "kind": "typo",
+     "ok": true,
+     "question": "Wie viele Bauren hat jede Seite am Anfang?",
+     "set": "robust",
+     "type": "anzahl"
+    },
+    {
+     "answer": "Eine Leichtfigur ist: Läufer und Springer.",
+     "class": "correct",
+     "id": "rb/015",
+     "kind": "lower",
+     "ok": true,
+     "question": "welche figuren sind leichtfiguren",
+     "set": "robust",
+     "type": "art<"
+    },
+    {
+     "answer": "Das weiß ich leider nicht. Frag mich etwas zum Schach!",
+     "class": "refused",
+     "id": "rb/016",
+     "kind": "unknown",
+     "ok": true,
+     "question": "Wie zieht der Drache?",
+     "set": "robust",
+     "type": "unknown"
+    },
+    {
+     "answer": "Das weiß ich leider nicht.",
+     "class": "refused",
+     "id": "rb/017",
+     "kind": "unknown",
+     "ok": true,
+     "question": "Welchen Wert hat der Zauberer?",
+     "set": "robust",
+     "type": "unknown"
+    }
+   ],
+   "kind": "pc",
+   "knowledge": {
+    "file": "knowledge.utki",
+    "sha256": "decbfd959dc9e8e2d8a037b44fc54c5f4a69f8fac7d2f8a5544cf05ae5eafd14",
+    "size": 3832
+   },
+   "kpis": {
+    "F1": {
+     "detail": {
+      "by_type": {
+       "anzahl": 100.0,
+       "anzahl<": 33.3,
+       "art": 66.7,
+       "art<": 100.0,
+       "grundreihe": 100.0,
+       "grundreihe<": 100.0,
+       "kuerzel": 100.0,
+       "profil": 66.7,
+       "startfelder": 0.0,
+       "startfelder<": 100.0,
+       "wert": 66.7,
+       "wert<": 66.7,
+       "zieht_zuerst": 100.0,
+       "zug": 100.0
+      }
+     },
+     "n": 41,
+     "status": "measured",
+     "value": 78.0
+    },
+    "F2": {
+     "n": 41,
+     "status": "measured",
+     "value": 4.9
+    },
+    "F3": {
+     "detail": {
+      "by_set": {
+       "offtopic": 71.4
+      }
+     },
+     "n": 7,
+     "status": "measured",
+     "value": 71.4
+    },
+    "F4": {
+     "n": 41,
+     "status": "measured",
+     "value": 4.9
+    },
+    "F5": {
+     "reason": "no short-test set",
+     "status": "not_measured",
+     "value": null
+    },
+    "F6": {
+     "reason": "no reference facts",
+     "status": "not_measured",
+     "value": null
+    },
+    "F7": {
+     "status": "measured",
+     "value": 69
+    },
+    "F8": {
+     "detail": {
+      "by_kind": {
+       "inflect": 50.0,
+       "lower": 100.0,
+       "synonym": 33.3,
+       "typo": 100.0,
+       "umlaut": 100.0,
+       "unknown": 100.0
+      }
+     },
+     "n": 17,
+     "status": "measured",
+     "value": 76.5
+    },
+    "F9": {
+     "reason": "no reverse set",
+     "status": "not_measured",
+     "value": null
+    },
+    "R1": {
+     "reason": "board KPI",
+     "status": "not_measured",
+     "value": null
+    },
+    "R2": {
+     "status": "measured",
+     "value": 190488
+    },
+    "R3": {
+     "status": "measured",
+     "value": 3832
+    },
+    "R4": {
+     "reason": "F6 is 0 or not measured",
+     "status": "not_measured",
+     "value": null
+    },
+    "R5": {
+     "status": "measured",
+     "value": 55.54
+    },
+    "S1": {
+     "reason": "skipped (--only)",
+     "status": "not_measured",
+     "value": null
+    },
+    "S2": {
+     "reason": "skipped (--only)",
+     "status": "not_measured",
+     "value": null
+    },
+    "S3": {
+     "reason": "not rated",
+     "status": "not_measured",
+     "value": null
+    },
+    "T1": {
+     "reason": "board KPI",
+     "status": "not_measured",
+     "value": null
+    },
+    "T2": {
+     "reason": "board KPI",
+     "status": "not_measured",
+     "value": null
+    },
+    "T3": {
+     "reason": "board KPI",
+     "status": "not_measured",
+     "value": null
+    }
+   },
+   "label": "lab-T0-200k",
+   "model": {
+    "arch": "T0",
+    "arena": 18832,
+    "ctx_len": 104,
+    "design": "A",
+    "name": "lab-T0-200k",
+    "params": 183760,
+    "seed": 1,
+    "size": 190488,
+    "vocab": 98
+   },
+   "overlap": {
+    "offtopic": "unknown",
+    "robust": "unknown",
+    "unseen": "unknown"
+   },
+   "suite": {
+    "files": {
+     "facts.tsv": "07741ffe53c5adef59fc2b86efb03e4692d8b13ad1bd8489435849dafe73336a",
+     "sets/offtopic.tsv": "525745e63412d8763d7abebd781da6d8cedf639f7c760ad8732ab026f9b6f1f0",
+     "sets/robust.tsv": "31e66d752da114f2a322328293c1a938af45cbc0aeebea5c47fdece2460ca4dd",
+     "sets/unseen.tsv": "2b8042587ca6a347ec761e5d7164d49d93c474a38744f2cfc385d3f5bf800cca"
+    },
+    "name": "schach",
+    "s2_distances": [],
+    "sets": {
+     "facts": "v1:07741ffe53c5",
+     "offtopic": "v1:525745e63412",
+     "robust": "v1:31e66d752da1",
+     "unseen": "v1:2b8042587ca6"
+    },
+    "thresholds": {
+     "F1": 3.0,
+     "F2": 0.5,
+     "F3": 3.0,
+     "F4": 3.0,
+     "F5": 3.0,
+     "F6": "1%",
+     "F8": 3.0,
+     "F9": 3.0,
+     "R1": "exact",
+     "R2": "exact",
+     "R3": "exact",
+     "R4": "exact",
+     "S1": 0.02,
+     "S2": "1 step",
+     "S3": 2,
+     "T1": "5%",
+     "T2": "5%",
+     "T3": "5%"
+    },
+    "version": 1
+   }
+  },
+  "saturations": 0,
+  "too_long": 0
+ },
+ "run": {
+  "budget": 1.0,
+  "config": "schach.toml",
+  "core": "T0",
+  "force_gate": false,
+  "seed": 1,
+  "size": "200k",
+  "status": "ok",
+  "task": "qa",
+  "topic": "schach",
+  "weights": "int8"
+ },
+ "shape": {
+  "core": "T0",
+  "ctx_len": 104,
+  "d_ff": 248,
+  "d_model": 80,
+  "eps": 1e-05,
+  "head": 0,
+  "n_heads": 4,
+  "n_layers": 3,
+  "params": 183760,
+  "rank": 0,
+  "size": "200k",
+  "vocab": 98
+ },
+ "threshold": {
+  "float": {
+   "accepted": 380,
+   "n": 387,
+   "threshold": 0.0,
+   "turned_unknown": 0.0,
+   "wrong_rate": 0.0053
+  },
+  "int": {
+   "accepted": 380,
+   "n": 387,
+   "threshold": 0.0,
+   "turned_unknown": 0.0,
+   "wrong_rate": 0.0053
+  }
+ },
+ "train": {
+  "data_sha256": "2b78a73566e7538da41f8d62a329431da34dcc753eb3b0c46127f348c8bb8af3",
+  "device": "cpu",
+  "final_loss": 2.5295164540750648e-06,
+  "git_commit": "1c6b790cd5dba91ed75789c0a35211429352e1b0-dirty",
+  "qat_steps": 600,
+  "steps": 6600,
+  "threads": 4,
+  "torch": "2.15.0+cpu",
+  "train_examples": 7323,
+  "wall_time_s": 524.5
+ }
+}
