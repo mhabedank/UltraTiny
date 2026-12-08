@@ -139,6 +139,29 @@ def us_per_char(s: Shape, c: dict, board: list[dict] | None) -> dict:
     return {"value": round(us, 1), "source": "estimate"}
 
 
+# Rough speed (not a measurement): the one board value we have is today's model, T0 at 600K,
+# T2 = 4.8 characters/s (bench/results/chemie-nodemcu_chemie_board_20261124.json), i.e. ~208 ms
+# per answer character at about position 40. Every candidate is scaled from it by its operations
+# per character: int8 MACs + table lookups + FLOAT_WEIGHT × software float operations. The weight
+# is an assumption until the board split (story 1) measures it.
+BASE_MS = 1000 / 4.8
+BASE_POS = 40
+FLOAT_WEIGHT = 10.0
+
+
+def rough_ops(s: Shape) -> float:
+    c = costs(s, pos=BASE_POS if s.core in ("T0", "T1") else None)
+    return c["macs"] + c["table_lookups"] + FLOAT_WEIGHT * sum(c["float_ops"].values())
+
+
+def rough_ms(s: Shape) -> float:
+    """Rough time per character on the board (ms), scaled from the measured T0 600K."""
+    from .shapes import find_shape
+
+    base = find_shape("T0", "600k", s.vocab)
+    return BASE_MS * rough_ops(s) / rough_ops(base)
+
+
 def eligible(c: dict, us: dict) -> dict:
     t = (
         "pending"

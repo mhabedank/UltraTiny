@@ -40,12 +40,13 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 <h2>Zeit pro Zeichen auf dem Board (Geschichte 1)</h2>
 <p>Stufenprofil: nicht gemessen (Board-Lauf `lab_board.py profile`).</p>
 <h2>Kernvergleich Schach, Fragen (Pfad A)</h2>
-<table><thead><tr><th>Kern</th><th>Größe</th><th>Parameter</th><th>Gewichte B</th><th>Arena B</th><th>Zustand B</th><th>F1 int</th><th>F3 int</th><th>F4 int</th><th>F1 float</th><th>F1 vs T0</th><th>max. Frage</th><th>µs/Zeichen</th><th>Budget</th></tr></thead><tbody>
-<tr><td>T0</td><td>200k</td><td>183.760</td><td>190.488</td><td>18.832</td><td>0</td><td>78.0 (1)</td><td>71.4 (1)</td><td>4.9 (1)</td><td>78.0 (1)</td><td>Referenz</td><td>70</td><td>nicht gemessen</td><td>offen (Zeit)</td></tr>
-<tr><td>T1</td><td>200k</td><td>183.600</td><td>190.232</td><td>9.360</td><td>0</td><td>61.0 (1)</td><td>71.4 (1)</td><td>4.9 (1)</td><td>61.0 (1)</td><td>schlechter (-17, Schwelle 3)</td><td>44</td><td>nicht gemessen</td><td>offen (Zeit)</td></tr>
-<tr><td>G</td><td>200k</td><td>218.328</td><td>226.112</td><td>3.920</td><td>1.056</td><td>70.7 (1)</td><td>100.0 (1)</td><td>0.0 (1)</td><td>70.7 (1)</td><td>schlechter (-7.3, Schwelle 3)</td><td>Zustand</td><td>nicht gemessen</td><td>offen (Zeit)</td></tr>
-<tr><td>S</td><td>200k</td><td>219.600</td><td>231.992</td><td>5.840</td><td>2.880</td><td>80.5 (1)</td><td>100.0 (1)</td><td>2.4 (1)</td><td>80.5 (1)</td><td>gleich (+2.5, Schwelle 3)</td><td>Zustand</td><td>nicht gemessen</td><td>offen (Zeit)</td></tr>
+<table><thead><tr><th>Kern</th><th>Größe</th><th>Parameter</th><th>Gewichte B</th><th>Arena B</th><th>Zustand B</th><th>F1 int</th><th>F3 int</th><th>F4 int</th><th>F1 float</th><th>F1 vs T0</th><th>max. Frage</th><th>µs/Zeichen (Board)</th><th>Tempo grob geschätzt</th><th>Budget</th></tr></thead><tbody>
+<tr><td>T0</td><td>200k</td><td>183.760</td><td>190.488</td><td>18.832</td><td>0</td><td>78.0 (1)</td><td>71.4 (1)</td><td>4.9 (1)</td><td>78.0 (1)</td><td>Referenz</td><td>70</td><td>nicht gemessen</td><td>82 ms ≈ 12,2 Z/s</td><td>offen (Zeit)</td></tr>
+<tr><td>T1</td><td>200k</td><td>183.600</td><td>190.232</td><td>9.360</td><td>0</td><td>61.0 (1)</td><td>71.4 (1)</td><td>4.9 (1)</td><td>61.0 (1)</td><td>schlechter (-17, Schwelle 3)</td><td>44</td><td>nicht gemessen</td><td>91 ms ≈ 11,0 Z/s</td><td>offen (Zeit)</td></tr>
+<tr><td>G</td><td>200k</td><td>218.328</td><td>226.112</td><td>3.920</td><td>1.056</td><td>70.7 (1)</td><td>100.0 (1)</td><td>0.0 (1)</td><td>70.7 (1)</td><td>schlechter (-7.3, Schwelle 3)</td><td>Zustand</td><td>nicht gemessen</td><td>66 ms ≈ 15,1 Z/s</td><td>offen (Zeit)</td></tr>
+<tr><td>S</td><td>200k</td><td>219.600</td><td>231.992</td><td>5.840</td><td>2.880</td><td>80.5 (1)</td><td>100.0 (1)</td><td>2.4 (1)</td><td>80.5 (1)</td><td>gleich (+2.5, Schwelle 3)</td><td>Zustand</td><td>nicht gemessen</td><td>71 ms ≈ 14,0 Z/s</td><td>offen (Zeit)</td></tr>
 </tbody></table>
+<p>„Tempo grob geschätzt“ ist keine Messung: die Board-Messung des heutigen Modells (T0 600K, 4,8 Zeichen/s ≈ 208 ms pro Zeichen) skaliert mit den Rechenoperationen pro Zeichen (int8-MACs + Tabellenzugriffe + 10 × Software-Gleitkomma; der Faktor 10 ist angenommen, bis die Zeitaufteilung auf dem Board ihn misst). Zielwert ≥ 5 Zeichen/s.</p>
 <p>nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, R 200k, T0 600k, T1 600k, G 600k, S 600k, R 600k.</p>
 <h2>Kernvergleich Chemie, Fragen (Pfad A)</h2>
 <p>nicht gemessen.</p>

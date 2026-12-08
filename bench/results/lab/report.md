@@ -48,12 +48,14 @@ Stufenprofil: nicht gemessen (Board-Lauf `lab_board.py profile`).
 
 ## Kernvergleich Schach, Fragen (Pfad A)
 
-| Kern | Größe | Parameter | Gewichte B | Arena B | Zustand B | F1 int | F3 int | F4 int | F1 float | F1 vs T0 | max. Frage | µs/Zeichen | Budget |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| T0 | 200k | 183.760 | 190.488 | 18.832 | 0 | 78.0 (1) | 71.4 (1) | 4.9 (1) | 78.0 (1) | Referenz | 70 | nicht gemessen | offen (Zeit) |
-| T1 | 200k | 183.600 | 190.232 | 9.360 | 0 | 61.0 (1) | 71.4 (1) | 4.9 (1) | 61.0 (1) | schlechter (-17, Schwelle 3) | 44 | nicht gemessen | offen (Zeit) |
-| G | 200k | 218.328 | 226.112 | 3.920 | 1.056 | 70.7 (1) | 100.0 (1) | 0.0 (1) | 70.7 (1) | schlechter (-7.3, Schwelle 3) | Zustand | nicht gemessen | offen (Zeit) |
-| S | 200k | 219.600 | 231.992 | 5.840 | 2.880 | 80.5 (1) | 100.0 (1) | 2.4 (1) | 80.5 (1) | gleich (+2.5, Schwelle 3) | Zustand | nicht gemessen | offen (Zeit) |
+| Kern | Größe | Parameter | Gewichte B | Arena B | Zustand B | F1 int | F3 int | F4 int | F1 float | F1 vs T0 | max. Frage | µs/Zeichen (Board) | Tempo grob geschätzt | Budget |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| T0 | 200k | 183.760 | 190.488 | 18.832 | 0 | 78.0 (1) | 71.4 (1) | 4.9 (1) | 78.0 (1) | Referenz | 70 | nicht gemessen | 82 ms ≈ 12,2 Z/s | offen (Zeit) |
+| T1 | 200k | 183.600 | 190.232 | 9.360 | 0 | 61.0 (1) | 71.4 (1) | 4.9 (1) | 61.0 (1) | schlechter (-17, Schwelle 3) | 44 | nicht gemessen | 91 ms ≈ 11,0 Z/s | offen (Zeit) |
+| G | 200k | 218.328 | 226.112 | 3.920 | 1.056 | 70.7 (1) | 100.0 (1) | 0.0 (1) | 70.7 (1) | schlechter (-7.3, Schwelle 3) | Zustand | nicht gemessen | 66 ms ≈ 15,1 Z/s | offen (Zeit) |
+| S | 200k | 219.600 | 231.992 | 5.840 | 2.880 | 80.5 (1) | 100.0 (1) | 2.4 (1) | 80.5 (1) | gleich (+2.5, Schwelle 3) | Zustand | nicht gemessen | 71 ms ≈ 14,0 Z/s | offen (Zeit) |
+
+„Tempo grob geschätzt“ ist keine Messung: die Board-Messung des heutigen Modells (T0 600K, 4,8 Zeichen/s ≈ 208 ms pro Zeichen) skaliert mit den Rechenoperationen pro Zeichen (int8-MACs + Tabellenzugriffe + 10 × Software-Gleitkomma; der Faktor 10 ist angenommen, bis die Zeitaufteilung auf dem Board ihn misst). Zielwert ≥ 5 Zeichen/s.
 
 nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, R 200k, T0 600k, T1 600k, G 600k, S 600k, R 600k.
 

@@ -12,6 +12,8 @@ import json
 from pathlib import Path
 
 from . import CORES, SIZES
+from .costs import BASE_MS, FLOAT_WEIGHT, rough_ms
+from .shapes import Shape
 from .gates import (
     HIGHER_BETTER,
     board_entries,
@@ -189,7 +191,8 @@ def core_table(results: list[dict], topic: str, task: str, budget: float = 1) ->
         f"{kp[0]} float",
         f"{kp[0]} vs T0",
         "max. Frage",
-        "µs/Zeichen",
+        "µs/Zeichen (Board)",
+        "Tempo grob geschätzt",
         "Budget",
     ]
     rows = []
@@ -231,6 +234,8 @@ def core_table(results: list[dict], topic: str, task: str, budget: float = 1) ->
             r.append(
                 f(us.get("value")) + (" (Schätzung)" if us.get("source") == "estimate" else "")
             )
+            est = rough_ms(Shape(**{k: v for k, v in runs[0]["shape"].items() if k != "params"}))
+            r.append(f"{est:.0f} ms ≈ {1000 / est:.1f} Z/s".replace(".", ","))
             el = is_eligible(eligibility(runs))
             r.append({True: "ok", False: "über Budget", None: "offen (Zeit)"}[el])
             rows.append(r)
@@ -345,6 +350,13 @@ def build_doc(root: Path) -> Doc:
             doc.p(f"{NM}.")
             continue
         doc.table(t[0], t[1:])
+        doc.p(
+            "„Tempo grob geschätzt“ ist keine Messung: die Board-Messung des heutigen Modells "
+            f"(T0 600K, 4,8 Zeichen/s ≈ {BASE_MS:.0f} ms pro Zeichen) skaliert mit den "
+            "Rechenoperationen pro Zeichen (int8-MACs + Tabellenzugriffe + "
+            f"{FLOAT_WEIGHT:g} × Software-Gleitkomma; der Faktor {FLOAT_WEIGHT:g} ist angenommen, "
+            "bis die Zeitaufteilung auf dem Board ihn misst). Zielwert ≥ 5 Zeichen/s."
+        )
         have = {(r[0], r[1]) for r in t[1:]}
         missing = [f"{c} {z}" for z in SIZES for c in CORES if (c, z) not in have]
         if missing:
