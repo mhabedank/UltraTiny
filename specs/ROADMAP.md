@@ -188,6 +188,10 @@ Entscheidungen für 012 und 013 liefert.
     gegen die heutige int8-Multiplikation, inklusive Entpacken der Bits. Erwartung laut Recherche
     vorsichtig: bei 60K Parametern +5 % Fehlerwert (Transformer) bis +28 % (SSM), auf dem ESP32-S3
     nur 1,71× schneller als Gleitkomma ([01 §3–4](../research/2026-11-architektur/01-performance-boost.md)).
+    Bewertung vom 2026-12-08 ([`subbit-gewichte`](../.specify/assessments/subbit-gewichte/decision.md)):
+    Ziel ist Tempo bei gleicher Parameterzahl, nicht 4× Parameter (mehr Parameter kosten Tempo, T2
+    liegt schon unter Budget). Reihenfolge: erst Zeit pro Zeichen auf dem Board aufteilen (Flash,
+    MAC, Gleitkomma), dann Kernel-Vergleich mit Arena-Bedarf, ternäres Training erst danach.
 - **Demo:** Laborbericht mit Empfehlung; Mikrobenchmark-Firmware läuft auf dem Board.
 
 ### Schritt 7 · Spec 012: Neuer Kern auf dem Board
@@ -211,7 +215,16 @@ Entscheidungen für 012 und 013 liefert.
 Diese Punkte kommen erst in die Roadmap, wenn ein Schritt sie braucht oder ein Versuch sie stützt:
 KV-Cache auf 2 Bit (nur falls der
 Transformer bleibt); HDC-Index für unscharfe Begriffssuche; Graph-Einbettungen zum Ergänzen
-fehlender Fakten; Tsetlin-Maschine als Vorlagen-Klassifikator; Logikgatter-Netze; frühes Abbrechen.
+fehlender Fakten.
+
+Aus den in der Recherche unbelegten Architektur-Richtungen, jeweils mit Bedingung für die
+Wiederaufnahme: grammatik-beschränkte Ausgabe nach `<fn>` (falls 009 Pfad A wählt und ungültige
+Ansichts-Buchstaben oder Platzhalter-Klassen ≥ 1 % der Fragen ausmachen; die Zählung gehört in die
+009-Vergleichsläufe); Tsetlin-Maschine als Vorlagen-Klassifikator (falls Klassifikator B bei Flash,
+RAM oder Zeit zum Engpass wird); Logikgatter-/LUT-Netze (falls sich Multiplikationen auf dem Board
+als Engpass zeigen); frühes Abbrechen (falls der neue Kern deutlich mehr Schichten hat oder T2 unter
+5 Zeichen/s fällt). Zuordnung aller 14 Richtungen in
+[`.specify/assessments/unbelegte-architekturen/`](../.specify/assessments/unbelegte-architekturen/concept.md).
 
 Formel-/Alias-Regeln im Wissens-Compiler (`protonen = ordnungszahl`, `neutronen` aus Masse und
 Ordnungszahl) und `int`/`dec`-Werte binär statt als Text: ca. 1,3 KB weniger beim Chemie-Image.
