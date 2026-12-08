@@ -9,9 +9,9 @@
 
 Grundlage: Deep-Research-Lauf vom 2026-12-08 auf ausdrücklichen Wunsch des Nutzers (Aufnahme in der
 Session „Assess“). Bericht und Notizen liegen im Repo unter
-[`research/2026-12-mobility/`](../../../research/2026-12-mobility/README.md); diese Datei zitiert daraus
-mit Kürzeln: **[R]** = Bericht, **[A]** = `notes/anwendungsfaelle.md`, **[D]** =
-`notes/daten_lizenzen.md`, **[K]** = `notes/risiken.md`. Die Web-Quellen mit URL stehen dort.
+[`research/2026-12-mobility/`](../../../research/2026-12-mobility/README.md) (erste Runde: `01-regelwissen.md`); diese Datei zitiert daraus
+mit Kürzeln: **[R]** = Bericht, **[A]** = `notes/regelwissen/anwendungsfaelle.md`, **[D]** =
+`notes/regelwissen/daten_lizenzen.md`, **[K]** = `notes/regelwissen/risiken.md`. Die Web-Quellen mit URL stehen dort.
 
 **Abweichung von der URL-Policy:** Die Recherche hat Hosts außerhalb der Allowlist der
 Assess-Skills abgerufen (Web-Suche, Behörden-, Ratgeber- und Herstellerseiten). Grund: Der Nutzer hat
@@ -169,9 +169,50 @@ Daten behandelt. Gesperrt waren laut den Agenten: adac.de, hackster.io, gesetze-
 - Sensor- und Fahrzeugdaten sind laut Recherche ein eigener Vorgang (anderes Datenmodell, andere
   Hardware), nicht Teil dieses Themenwechsels.
 
+## Zweite Runde: generative KI allgemein (2026-12-08)
+
+Rückmeldung des Inhabers nach der ersten Fassung: zu eng. „Erstmal würde ich mich frei machen davon,
+dass wir hier mit einem Sprachmodell arbeiten. Wir wollen eher genereller GenAI nutzen … ich habe
+erwartet, dass du mir mehrere Vorschläge machst. Das hier ist ein PoC. Nichts ist rechtlich
+problematisch.“ Haftung und Rechtsfolgen sind damit kein Kriterium mehr; Datenlizenzen werden nur
+noch notiert (Constitution IV bleibt: Quelle und Lizenz aufschreiben).
+
+Zweiter Deep-Research-Lauf: [`02-generative-ki.md`](../../../research/2026-12-mobility/02-generative-ki.md),
+Notizen unter `notes/genai/` (Kürzel **[G]** = Bericht).
+
+- **Kernbefund:** Das Modell ist eine Vorhersage-Maschine für Token-Folgen. Ein Token kann ein
+  Zeichen sein, aber auch eine Geschwindigkeitsklasse, Haltestelle, Gitterzelle, CAN-ID oder ein
+  Fehlercode. Mit derselben Fähigkeit: verlustfrei komprimieren, Überraschung als Alarm, Fahrten
+  erzeugen, nächsten Halt vorhersagen, Codes ↔ Text übersetzen. — [source: G] (confidence: high als
+  Prinzip, Delétang et al. ICLR 2024)
+- **Lücke:** Mobilitätsdaten als Token-Folgen sind Forschungsstand (CAN-BERT, TrajGPT, MobilityGPT),
+  eine Umsetzung auf einem Mikrocontroller für wenige Euro fand die Recherche für keinen der Fälle.
+  Verlustfreie neuronale Kompression auf einem MCU ebenfalls nicht. — [source: G; notes/genai/*]
+  (confidence: medium; „nicht gefunden“ ist kein Beweis)
+- **Hardware-Faustregel:** bei ca. 5 Token/s passen Ströme mit ≤ 1 Wert/s (GPS, Akku, Haltestellen).
+  IMU/Vibration (50–100 Hz) brauchen Merkmal-Token oder ESP32-S3. CAN in Echtzeit nicht: 37 µs pro
+  Frame gegen 200 ms pro Token. — [source: G] (confidence: medium)
+- **LoRaWAN:** max. 51 Byte Nutzlast bei langsamen EU868-Datenraten, TTN 30 s Sendezeit pro Tag;
+  Tracker 10 Jahre bei 1 Fix/Tag, ca. 2 Jahre bei 1 Fix/Stunde. — [source: G] (confidence: medium)
+- **Laden:** 86 % Ladeerfolg (P3), also scheitert etwa jeder siebte Vorgang; Bündnis für
+  Ladequalität im November 2026. — [source: G] (confidence: medium)
+- **Datensätze:** comma2k19 (MIT; CAN, GNSS, IMU), Citi Bike („for any lawful purpose“), GeoLife
+  (nicht-kommerziell), HCRL Car-Hacking (akademisch, keine formale Lizenz), DELFI-GTFS (CC BY 4.0).
+  Für OCPP-Logs, Akku- und Schienendaten kein offener Datensatz mit belegter Lizenz. — [source: G]
+  (confidence: medium)
+- **Projektbezug:** Verlustfreie Kompression braucht bitgleiche ganzzahlige Wahrscheinlichkeiten auf
+  PC und Board (Constitution III ist dafür schon ausgelegt, Paritätstests sind bitgenau). Der geplante
+  Pfad aus Spec 013 (Hash-n-Gramme im Flash plus Mischer) ist Context Mixing, also
+  Kompressionstechnik. Neue Token-Vokabulare (Haltestellen, Geschwindigkeitsklassen) könnten UTNY
+  ändern; nicht am Code geprüft. — [source: G; specs/ROADMAP.md Schritt 8; constitution III]
+  (confidence: medium)
+
+Die sieben Vorschläge mit Szene, Daten, Hardware, Messgröße, Demo-Satz und Risiko stehen in [G] und
+in `concept.md`.
+
 ## Sources
 
-Alle Web-Quellen mit URL stehen in `research/2026-12-mobility/README.md` und `notes/*.md`. Policy für
+Alle Web-Quellen mit URL stehen in `research/2026-12-mobility/01-regelwissen.md`, `02-generative-ki.md` und `notes/*/*.md`. Policy für
 alle: confirmed-by-user (Deep Research ausdrücklich verlangt); gesperrte Hosts: auto-refused durch die
 Netzwerk-Allowlist der Umgebung. Wichtigste Hosts: bmv.de, eur-lex.europa.eu, wikidata.org,
 bundesnetzagentur.de, destatis.de, transit.land, github.com (allowlisted), wiki.openstreetmap.org,

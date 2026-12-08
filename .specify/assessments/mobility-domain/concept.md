@@ -1,92 +1,120 @@
-# Concept: Mobility als Regelwissen-Thema
+# Concept: Generative KI für Mobility auf dem Chip
 
 - **Slug**: mobility-domain
-- **Created**: 2026-12-08
-- **Recommended option**: A — Drittes Thema „Wer darf was womit wie schnell?“
+- **Created**: 2026-12-08 (überarbeitet nach Rückmeldung des Inhabers: mehrere Vorschläge, GenAI
+  allgemein)
+- **Recommended option**: keine Festlegung; Favoriten 1 + 2 („ein Modell, zwei Funktionen“), Wahl
+  beim Inhaber
+
+Grundlage: [`research/2026-12-mobility/02-generative-ki.md`](../../../research/2026-12-mobility/02-generative-ki.md).
+Alle Vorschläge nutzen dasselbe Prinzip: Das Modell sagt das nächste Token voraus; das Token ist kein
+Buchstabe, sondern ein Mobilitätsereignis.
 
 ## Options
 
-### Option A — Drittes Thema „Wer darf was womit wie schnell?“
+### Option 1: Funk-Kompressor für LoRa-Tracker
 
-- **Sketch**: Ein neues Thema unter `topics/` mit Regelwissen zu Fahrzeugtypen: Fahrrad, Pedelec,
-  S-Pedelec, E-Scooter, Mofa, Moped, Lastenrad, dazu Führerscheinklassen, Tempolimits nach Fahrzeug-
-  und Straßenart und die EU-Fahrzeugklassen M/N/O/L. Zusammen unter 300 Fakten (ca. 2 KB). Quellen sind
-  StVO, FeV, eKFV und EU-Verordnungen (gemeinfrei nach § 5 UrhG) sowie eigene Fakten des
-  Projektinhabers; jede Zeile trägt eine heute erlaubte Quelle. Das Thema nennt sein Stand-Datum (etwa
-  in der Begrüßung: „Stand: Regeln ab 01.03.2027“). Fragen, Synonyme („E-Roller“, „Speedpedelec“) und
-  eine Benchmark-Suite kommen wie bei Schach dazu, ohne Codeänderung. Auf dem Board entsteht eine
-  Demo mit 10–15 Fragen, die der Projektinhaber fachlich abnimmt. Chemie bleibt Demo- und Messbasis
-  der Roadmap, Schach bleibt Testthema.
-- **Appetite**: small bis medium (ein bis zwei Wochen; Faktenarbeit und Prüfung durch den Inhaber
-  sind der größte Teil, Training wie Schach auf der CPU).
-- **Trade-offs**: Gewinnt ein Thema im Fachgebiet des Inhabers, das er prüfen und zeigen kann; testet
-  die Themenunabhängigkeit mit einem zweiten, anders gebauten Thema (Ja/Nein-Werte, Zahlen, Regeln).
-  Ändert keine Lizenzliste, kein Format, keine Messbasis. Opfert: wenig Wissen (300 statt 3.145
-  Fakten), also keine Aussage zu Wissensdichte; Regeln veralten (eKFV ab 01.03.2027, EU-Führerschein
-  bis ca. 2030), das Thema braucht Pflege.
-- **Rabbit holes**:
-  - Fragen, die Rechnen verlangen („Darf ich mit 15 Mofa fahren?“) sind Vergleiche, keine
-    Nachschlagefragen. Das System beantwortet „Mindestalter Mofa: 15“; echtes Folgern wäre neue Logik.
-  - Fälle mit Bedingungen („Radweg nur, wenn freigegeben“, „Helm empfohlen, nicht Pflicht“) passen
-    schlecht in einen einzelnen Wert. Grenze: Text-Werte statt Regel-Logik.
-  - Primärquellen (§ 3 StVO, § 6 FeV, eKFV-Novelle) sind noch nicht im Wortlaut geprüft.
-  - Fragen-Verstehen: Schach verfehlt F8 85 % noch; ein neues Thema kann dasselbe Problem zeigen.
-  - Rechtsfolgen (Bußgeld, Punkte, Grenzwerte) würden Haftung und Änderungstakt stark erhöhen.
+- **Sketch**: Ein Tracker an Lastenrad, Palette oder Paket. Das Modell sagt die nächste Position
+  voraus (Gitterzelle oder Delta plus Zeitklasse), ein arithmetischer Kodierer schreibt nur die
+  Abweichung. Im Backend dekodiert dasselbe Modell bitgenau. Gezeigt wird: wie viele Fixes in ein
+  51-Byte-LoRa-Paket passen, gegen Rohdaten, Bit-Packing, LZ4, Heatshrink.
+- **Daten**: comma2k19 (MIT), eigene Fahrten auf der Demo-Route.
+- **Appetite**: medium (arithmetischer Kodierer, bitgenaue Integer-Wahrscheinlichkeiten).
+- **Trade-offs**: Am neuesten (verlustfrei neuronal auf MCU nicht gefunden), am besten messbar,
+  spricht Flotten- und IoT-Budgets an; nutzt die Roadmap (Spec 013 Mischer = Context Mixing). Opfert:
+  wenig „sichtbare“ KI, die Demo ist eine Zahl.
+- **Rabbit holes**: eine einzige abweichende Wahrscheinlichkeit zerstört die Nachricht; Kompression
+  auf fremden Routen; Token-Vokabular evtl. Formatänderung (UTNY).
 
-### Option B — Mobility ersetzt Chemie als Demo-Thema
+### Option 2: Überraschung als Alarm
 
-- **Sketch**: Wie A, aber Mobility wird das Haupt-Demo-Thema der Roadmap: Demo-Skripte, Baseline-
-  Vergleiche und Berichte laufen künftig auf Mobility. Damit das Thema groß genug ist, kämen
-  Verkehrszeichen (500–1.000 Fakten), Ladestecker, Reifen, Warnleuchten dazu; für Bahnhöfe oder
-  Statistiken müsste die Lizenzliste um CC BY 4.0 und DL-DE-BY 2.0 wachsen.
-- **Appetite**: large (Monate): neue Baseline, neue Testmengen für alle KPIs (F1–F9, S1–S3), neue
-  Board-Messungen, evtl. Constitution-Änderung.
-- **Trade-offs**: Gewinnt eine durchgehende Mobility-Geschichte. Opfert die Vergleichbarkeit mit
-  `chemie-nodemcu` und den offenen Läufen aus 006/008/009, die alle auf Chemie messen; verschiebt die
-  Roadmap. Lizenz-Erweiterung ist ein eigener Vorgang.
-- **Rabbit holes**: Baseline neu messen ohne Mobility-Vorgängermodell; Verkehrszeichen ohne Bild;
-  NOTICE-Pflichten bei CC BY im Binary; Haftung bei größerem Rechtsumfang.
+- **Sketch**: Das Modell kennt nur Normalfahrt und zeigt live eine Überraschungskurve (negative
+  Log-Likelihood). Varianten: E-Bike-Akku (1 Hz), CAN-Log als Replay, Scooter-Bewegung, Schienen-
+  Vibration. Kein Training auf Fehlern nötig.
+- **Daten**: comma2k19 (MIT) für Normalfahrt, HCRL Car-Hacking (akademisch) für Angriffe; Akku und
+  Schiene nur mit eigenen Messungen.
+- **Appetite**: medium.
+- **Trade-offs**: Sichtbarer Live-Effekt, F1 direkt mit CAN-BERT vergleichbar, gleiches Modell wie
+  Option 1 (viele Bits = viel Überraschung). Opfert: CAN nur als Replay; IMU/Vibration braucht
+  Merkmal-Token oder ESP32-S3.
+- **Rabbit holes**: Echtzeit-Anspruch am CAN-Bus; Datenbeschaffung für Akku/Schiene.
 
-### Option C — Nichts bauen
+### Option 3: Fahrprofil-Generator
 
-- **Sketch**: Chemie und Schach bleiben. Der Projektinhaber erzählt auf LinkedIn mit Chemie-
-  Ergebnissen und zieht die Verbindung zu Mobility nur im Text.
-- **Appetite**: none.
-- **Trade-offs**: Kein Aufwand, Roadmap unverändert. Opfert das Ziel aus dem Intake: fachlich
-  prüfbare, berufsnahe Ergebnisse.
-- **Rabbit holes**: keine.
+- **Sketch**: Knopf „Stadtbus / Überland / Berufsverkehr“, das Board zeichnet ein neues
+  Geschwindigkeitsprofil Sekunde für Sekunde. Variante: Leihrad lädt nur erzeugte statt echte Fahrten
+  hoch (Datenschutz).
+- **Daten**: comma2k19 (MIT), Citi Bike.
+- **Appetite**: small.
+- **Trade-offs**: Einfach, sehr „generativ“, schnell sichtbar. Opfert: Fachpublikum sieht schnell
+  Spielerei, Nutzen (Testdaten, Prüfstand, Datenschutz) muss benannt werden.
+- **Rabbit holes**: Gütemaß für erzeugte Zyklen.
+
+### Option 4: Nächster Halt / nächste Abbiegung
+
+- **Sketch**: Fahrradcomputer ohne Karte ahnt die nächste Abbiegung; Leihrad-Station ahnt das Ziel;
+  Bus-Knoten ahnt nächsten Halt und Haltezeit. Top-3 mit Wahrscheinlichkeit.
+- **Daten**: Citi Bike, DELFI-GTFS (CC BY 4.0), eigene Routen.
+- **Appetite**: small.
+- **Trade-offs**: Leicht verständlich, strukturell das heutige Modell mit anderem Vokabular. Opfert:
+  wenig neu; muss die Markov-Kette sichtbar schlagen.
+- **Rabbit holes**: „Kann das nicht eine Tabelle?“
+
+### Option 5: Code wird Klartext (Ladesäule erklärt sich)
+
+- **Sketch**: Wallbox oder Ladesäule liest OCPP-Ereignisse und schreibt einen Satz („Fahrzeug hat bei
+  80 % gestoppt – Grenze im Fahrzeug“). Zahlen kommen aus einer Tabelle, das Modell formuliert.
+  Variante ÖPNV: Störungscode → Fahrgasttext.
+- **Daten**: kein offener OCPP-Datensatz; eigene Wallbox-Logs, OCPP-Simulator oder eigene Paare.
+- **Appetite**: medium bis large (Daten fehlen).
+- **Trade-offs**: Größter Wow-Effekt (jeder siebte Ladevorgang scheitert, Bündnis 11/2026). Opfert:
+  Textqualität eines 0,6M-Modells; ohne echte Logs wirkt es gestellt.
+- **Rabbit holes**: Datenbeschaffung; mehrsprachig passt nicht ins Flash; Sprachausgabe nur ESP32-S3.
+
+### Option 6: Freitext wird Befehl (LoRa-Bericht)
+
+- **Sketch**: „Tank leer A7 km 120“ → 20-Byte-Störungsbericht mit Code, Ort, Dringlichkeit; eine
+  Grammatik-Maske lässt nur gültige Ausgaben zu. Variante: „Wie komme ich zum Hbf?“ → Befehl →
+  Fahrplan im Flash.
+- **Daten**: eigene Paare (MIT), GTFS.
+- **Appetite**: medium.
+- **Trade-offs**: Nutzt Spec-009-Vorarbeit (Lexikon, Tippfehler) und Ideenspeicher
+  (grammatik-beschränkte Ausgabe). Opfert: „Reicht nicht ein Formular?“
+- **Rabbit holes**: Wert zeigt sich erst bei freier, fehlerhafter Eingabe.
+
+### Option 7: Regelwissen-Auskunft (erste Fassung)
+
+- **Sketch**: Faktenthema „Wer darf was womit wie schnell?“ (Kleinfahrzeuge, Führerscheinklassen,
+  Tempolimits, EU-Fahrzeugklassen), unter 300 Fakten, ohne Codeänderung.
+- **Appetite**: small. Übergabe an Spec 014 lag bereits vor (angehalten).
+- **Trade-offs**: Sofort machbar, prüfbar. Opfert: kaum „generativ“, dem Inhaber zu eng.
+
+### Option 8: Nichts bauen
+
+- Chemie bleibt. Kein Aufwand, aber kein Mobility-Schaufenster.
 
 ## Recommendation
 
-**Option A.** Sie erfüllt die Ziele aus `problem.md` mit kleinem Einsatz: Der Inhaber kann jede
-Antwort fachlich prüfen (Erfolgsmaß Demo-Abnahme), die Daten sind nach heutiger Liste lizenzklar,
-und der Baukasten muss sich ohne Codeänderung bewähren (Roadmap-Regel 6). Sie berührt weder Formate
-noch Budgets noch die Chemie-Messbasis; offene Läufe in 006/008/009 bleiben vergleichbar. Option B
-hat denselben Nutzen erst nach Monaten und gefährdet die Vergleichbarkeit; sie kann später folgen,
-wenn A zeigt, dass das Thema trägt und Chemie-Läufe abgeschlossen sind.
+Keine Festlegung ohne den Inhaber; er hat ausdrücklich eine Auswahl verlangt. Favoriten der
+Recherche:
 
-## Out of Scope (for the recommended option)
+1. **Option 1 + 2 als ein PoC** („ein Modell, zwei Funktionen“): dasselbe Modell auf denselben
+   Fahrdaten komprimiert die Telemetrie und meldet Überraschung. Am neuesten, am besten messbar,
+   passt zur heutigen Hardware und zur Roadmap (011–013).
+2. **Option 5** als Wow-Thema, wenn eigene Wallbox-Logs möglich sind.
+3. **Option 3 oder 4** als schneller Einstieg (small), der das Vokabular-Prinzip zeigt.
 
-- Live-Daten (Fahrplan, Verspätung, Ladesäulen-Status, Preise, Routen).
-- Sensor- und Fahrzeugdaten (CAN, OBD-II, GPS): eigener Vorgang, falls gewünscht.
-- Rechtsfolgen: Bußgelder, Punkte, Promille- und THC-Grenzwerte.
-- Daten unter CC BY 4.0, DL-DE-BY 2.0, ODbL; KBA- und BASt-Daten. Keine Änderung an
-  `DATA_LICENSES.md` oder Constitution.
-- Verkehrszeichen, Warnleuchten, Bahnhöfe (spätere Erweiterung möglich).
-- Neue Logik für Vergleiche oder Bedingungen; Formatänderungen (Stand-Datum pro Fakt).
-- Wechsel des Roadmap-Demo-Themas oder der Baseline.
+## Out of Scope (für alle Optionen)
+
+- Live-Daten aus dem Netz zur Laufzeit; Echtzeit am CAN-Bus; Produktreife.
 
 ## Assumptions to Validate
 
-- Die Regeln zu Kleinfahrzeugen, Führerscheinklassen und Tempolimits lassen sich als Objekt ×
-  Beziehung → Wert ausdrücken, ohne Bedingungen zu verlieren, die für richtige Antworten nötig sind.
-- Lexikon und Ansichten aus Spec 009 tragen Ja/Nein-Werte, Altersangaben und Geschwindigkeiten ohne
-  Codeänderung (Schach nutzt bereits `int`, `text`, `enum ja/nein`).
-- Ein Stand-Datum pro Thema (Begrüßung, `topic.toml`) reicht; Fakten pro Zeile brauchen keins.
-- Gesetzestexte sind gemeinfrei (§ 5 Abs. 1 UrhG) und dürfen als `public-domain` oder als `own`
-  (selbst formuliert, mit Rechtsgrundlage) geführt werden; welcher Quellen-Präfix passt, klärt die Spec.
-- Die eKFV-Novelle (Rest ab 01.03.2027) ist im Wortlaut verfügbar; die Fakten bilden den Stand ab
-  dem 01.03.2027 ab oder nennen beide Stände.
-- Der Projektinhaber hat Zeit, die Fakten und das Demo-Skript fachlich abzunehmen.
-- Als drittes Thema muss nicht jede spätere Spec Mobility mitpflegen; Schach bleibt das Pflicht-
-  Testthema.
+- Neue Token-Vokabulare (Gitterzellen, Geschwindigkeitsklassen, Haltestellen, CAN-IDs) gehen ohne
+  Bruch der Roadmap-Regel 6 (themenunabhängig); ob UTNY dafür ein neues Feld braucht, ist am Code zu
+  prüfen.
+- Bitgenaue ganzzahlige Wahrscheinlichkeiten auf PC und Board sind mit der heutigen int8-Runtime
+  erreichbar (Parität ist bitgenau für Logits; der Kodierer braucht zusätzlich eine feste
+  Ganzzahl-Softmax).
+- 1-Hz-Daten mit 2–3 Token pro Wert bleiben unter ca. 5 Token/s.
+- Ein Training auf comma2k19 oder eigenen Fahrten ist auf der CPU bzw. dem Spark machbar.
