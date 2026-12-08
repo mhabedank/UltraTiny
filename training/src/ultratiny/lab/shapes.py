@@ -49,9 +49,16 @@ class Shape:
         """Transformer shapes as the product ModelConfig (T0/T1 export to UTNY)."""
         if self.core not in ("T0", "T1"):
             raise ValueError(f"{self.core} is not a transformer")
-        return ModelConfig(vocab_size=self.vocab, d_model=self.d_model, n_layers=self.n_layers,
-                           n_heads=self.n_heads, n_kv_heads=1, d_ff=self.d_ff,
-                           ctx_len=self.ctx_len, norm_eps=self.eps)  # fmt: skip
+        return ModelConfig(
+            vocab_size=self.vocab,
+            d_model=self.d_model,
+            n_layers=self.n_layers,
+            n_heads=self.n_heads,
+            n_kv_heads=1,
+            d_ff=self.d_ff,
+            ctx_len=self.ctx_len,
+            norm_eps=self.eps,
+        )
 
     def to_dict(self) -> dict:
         d = asdict(self)
@@ -126,8 +133,16 @@ def t1_from_t0(t0: Shape) -> Shape:
         for hd in (16, 12, 8):
             if t0.d_model % hd:
                 continue
-            base = Shape("T1", t0.size, t0.vocab, t0.d_model, t0.n_layers, t0.d_ff,
-                         n_heads=t0.d_model // hd, ctx_len=ctx)  # fmt: skip
+            base = Shape(
+                "T1",
+                t0.size,
+                t0.vocab,
+                t0.d_model,
+                t0.n_layers,
+                t0.d_ff,
+                n_heads=t0.d_model // hd,
+                ctx_len=ctx,
+            )
             for ff in range(t0.d_ff, 4 * t0.d_model + 1, 8):
                 s = Shape(**{**asdict(base), "d_ff": ff})
                 if arena_size(s.model_config()) > limit:

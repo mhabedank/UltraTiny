@@ -161,8 +161,9 @@ class _Stepper:
             if self.quant:
                 r = rl.mv_q(sq[hh * hd : (hh + 1) * hd], ss, hh * 4 * hd, (hh + 1) * 4 * hd)
             else:
-                r = seq_dot_rows(rl.w[hh * 4 * hd : (hh + 1) * 4 * hd],
-                                 self.st[li, hh * hd : (hh + 1) * hd])  # fmt: skip
+                r = seq_dot_rows(
+                    rl.w[hh * 4 * hd : (hh + 1) * 4 * hd], self.st[li, hh * hd : (hh + 1) * hd]
+                )
             for j in range(4):
                 rec[j * d + hh * hd : j * d + (hh + 1) * hd] = r[j * hd : (j + 1) * hd]
         g = (pre + rec).astype(F32)

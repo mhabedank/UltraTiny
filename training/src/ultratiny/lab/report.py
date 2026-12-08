@@ -18,8 +18,8 @@ from .gates import (
     compare,
     costs_of,
     eligibility,
-    gate_013,
     gate_012,
+    gate_013,
     gate_ternary,
     group,
     is_eligible,
@@ -90,17 +90,19 @@ class Doc:
 
     def html(self, title: str) -> str:
         e = html.escape
-        o = ["<!doctype html><html lang='de'><head><meta charset='utf-8'>",
-             "<meta name='viewport' content='width=device-width, initial-scale=1'>",
-             f"<title>{e(title)}</title><style>",
-             "body{font-family:system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px;"
-             "line-height:1.45;color:#1d1d1f;background:#fff}",
-             "table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;"
-             "overflow-x:auto}th,td{border:1px solid #ccc;padding:4px 8px;text-align:left;"
-             "white-space:nowrap}th{background:#f2f2f2}",
-             "@media (prefers-color-scheme: dark){body{background:#111;color:#eee}"
-             "th{background:#222}th,td{border-color:#444}}",
-             "</style></head><body><main>"]  # fmt: skip
+        o = [
+            "<!doctype html><html lang='de'><head><meta charset='utf-8'>",
+            "<meta name='viewport' content='width=device-width, initial-scale=1'>",
+            f"<title>{e(title)}</title><style>",
+            "body{font-family:system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px;"
+            "line-height:1.45;color:#1d1d1f;background:#fff}",
+            "table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;"
+            "overflow-x:auto}th,td{border:1px solid #ccc;padding:4px 8px;text-align:left;"
+            "white-space:nowrap}th{background:#f2f2f2}",
+            "@media (prefers-color-scheme: dark){body{background:#111;color:#eee}"
+            "th{background:#222}th,td{border-color:#444}}",
+            "</style></head><body><main>",
+        ]
         for b in self.blocks:
             if b[0] == "h":
                 o.append(f"<h{b[1]}>{e(b[2])}</h{b[1]}>")
@@ -110,8 +112,11 @@ class Doc:
                 o.append("<ul>" + "".join(f"<li>{e(x)}</li>" for x in b[1]) + "</ul>")
             else:
                 _, head, rows = b
-                o.append("<table><thead><tr>" + "".join(f"<th>{e(x)}</th>" for x in head)
-                         + "</tr></thead><tbody>")  # fmt: skip
+                o.append(
+                    "<table><thead><tr>"
+                    + "".join(f"<th>{e(x)}</th>" for x in head)
+                    + "</tr></thead><tbody>"
+                )
                 for r in rows:
                     o.append("<tr>" + "".join(f"<td>{e(x)}</td>" for x in r) + "</tr>")
                 o.append("</tbody></table>")
@@ -137,8 +142,9 @@ def time_split(board: list[dict], t0_costs: dict | None) -> tuple[list[list[str]
             row.append(f(by.get(k, {}).get("us_median")))
         rows.append(row)
     tot = {p: by[f"total@{p}"]["us_median"] for p in positions}
-    ssum = {p: sum(by.get(f"stage/{s}@{p}", {}).get("us_median", 0) for s in stages)
-            for p in positions}  # fmt: skip
+    ssum = {
+        p: sum(by.get(f"stage/{s}@{p}", {}).get("us_median", 0) for s in stages) for p in positions
+    }
     rows.append(["Summe Stufen / gesamt"] + [f"{ssum[p] / tot[p]:.1%}" for p in positions])
     fl, ram = by.get("split/matvec128_flash"), by.get("split/matvec128_ram")
     nos = by.get("split/matvec128_noscale")
@@ -155,8 +161,9 @@ def time_split(board: list[dict], t0_costs: dict | None) -> tuple[list[list[str]
         attn_us = by.get(f"stage/attn@{p}", {}).get("us_median")
         float_parts = [x for x in (rescale_us, quant_us, norm_us, attn_us) if x is not None]
         float_us = sum(float_parts)
-        mac_us = max(0.0, tot[p] - flash_us - float_us
-                     - by.get(f"stage/embed@{p}", {}).get("us_median", 0))  # fmt: skip
+        mac_us = max(
+            0.0, tot[p] - flash_us - float_us - by.get(f"stage/embed@{p}", {}).get("us_median", 0)
+        )
         rest = tot[p] - flash_us - float_us - mac_us
         notes.append(
             f"Aufteilung bei Position {p} ({f(tot[p])} µs): Flash {flash_us / tot[p]:.1%}, "
@@ -164,7 +171,8 @@ def time_split(board: list[dict], t0_costs: dict | None) -> tuple[list[list[str]
             f"{rest / tot[p]:.1%}. Methode: Flash = (Matvec 128×128 aus Flash − aus RAM) je Byte × "
             f"{f(t0_costs['flash_bytes_per_char'])} B pro Zeichen; Gleitkomma = Reskalierung "
             "(Matvec mit − ohne Zeilenskala) + Quantisierung + Norm- und Attention-Stufen; "
-            "MAC = Rest der Matvec-Stufen (research R10).")  # fmt: skip
+            "MAC = Rest der Matvec-Stufen (research R10)."
+        )
     else:
         notes.append("Aufteilung Flash/MAC/Gleitkomma: " + NM + " (`lab_board.py split`).")
     return [["Stufe"] + [f"µs @{p}" for p in positions]] + rows, notes
@@ -177,8 +185,13 @@ def core_table(results: list[dict], topic: str, task: str, budget: float = 1) ->
     else:
         kp = ("S1", "S2")
     head = ["Kern", "Größe", "Parameter", "Gewichte B", "Arena B", "Zustand B"]
-    head += [f"{k} int" for k in kp] + [f"{kp[0]} float", f"{kp[0]} vs T0", "max. Frage",
-                                        "µs/Zeichen", "Budget"]  # fmt: skip
+    head += [f"{k} int" for k in kp] + [
+        f"{kp[0]} float",
+        f"{kp[0]} vs T0",
+        "max. Frage",
+        "µs/Zeichen",
+        "Budget",
+    ]
     rows = []
     for size in SIZES:
         t0 = g.get(("T0", size), [])
@@ -187,8 +200,14 @@ def core_table(results: list[dict], topic: str, task: str, budget: float = 1) ->
             if not runs:
                 continue
             co = costs_of(runs)
-            r = [core, size, f(runs[0]["shape"]["params"]), f(co["weight_bytes"]),
-                 f(co["arena_bytes"]), f(co["state_bytes"])]  # fmt: skip
+            r = [
+                core,
+                size,
+                f(runs[0]["shape"]["params"]),
+                f(co["weight_bytes"]),
+                f(co["arena_bytes"]),
+                f(co["state_bytes"]),
+            ]
             for k in kp:
                 r.append(ms(stats(runs, k), 2 if k == "S1" else 1))
             r.append(ms(stats(runs, kp[0], "float"), 2 if kp[0] == "S1" else 1))
@@ -196,12 +215,22 @@ def core_table(results: list[dict], topic: str, task: str, budget: float = 1) ->
                 r.append("Referenz")
             else:
                 c = compare(stats(runs, kp[0]), stats(t0, kp[0]), kp[0])
-                word = {"better": "besser", "worse": "schlechter", "equal": "gleich",
-                        "not_measured": NM}[c["verdict"]]  # fmt: skip
-                r.append(word if c["diff"] is None else f"{word} ({c['diff']:+g}, Schwelle {c['threshold']:g})")
+                word = {
+                    "better": "besser",
+                    "worse": "schlechter",
+                    "equal": "gleich",
+                    "not_measured": NM,
+                }[c["verdict"]]
+                r.append(
+                    word
+                    if c["diff"] is None
+                    else f"{word} ({c['diff']:+g}, Schwelle {c['threshold']:g})"
+                )
             r.append(str(co["max_question"]) if co["max_question"] != "state" else "Zustand")
             us = co.get("us_per_char") or {}
-            r.append(f(us.get("value")) + (" (Schätzung)" if us.get("source") == "estimate" else ""))
+            r.append(
+                f(us.get("value")) + (" (Schätzung)" if us.get("source") == "estimate" else "")
+            )
             el = is_eligible(eligibility(runs))
             r.append({True: "ok", False: "über Budget", None: "offen (Zeit)"}[el])
             rows.append(r)
@@ -214,17 +243,31 @@ def kernel_table(board: list[dict]) -> list[list[str]]:
         if e["bench"].split("/")[0] not in ("matvec", "table", "float", "core", "flash"):
             continue
         ok = e.get("host_checksum_ok")
-        rows.append([e["bench"], f(e["us_median"]), f(e.get("us_worst")), str(e.get("reps")),
-                     f(e.get("arena")), {True: "gleich", False: "VERSCHIEDEN", None: "–"}[ok]])  # fmt: skip
-    return [["Benchmark", "µs Median", "µs schlechtester", "Wdh.", "Arena B", "Prüfsumme Host"]] + rows
+        rows.append(
+            [
+                e["bench"],
+                f(e["us_median"]),
+                f(e.get("us_worst")),
+                str(e.get("reps")),
+                f(e.get("arena")),
+                {True: "gleich", False: "VERSCHIEDEN", None: "–"}[ok],
+            ]
+        )
+    return [
+        ["Benchmark", "µs Median", "µs schlechtester", "Wdh.", "Arena B", "Prüfsumme Host"]
+    ] + rows
 
 
 def gate_block(doc: Doc, g: dict) -> None:
     doc.p(f"**Urteil: {VERDICT_DE[g['verdict']]}.** {g['recommendation']}")
     if g["conditions"]:
-        doc.table(["Bedingung", "Zustand", "Wert", "Grenze"],
-                  [[c["text"], STATE_DE[c["state"]], _j(c.get("value")), _j(c.get("limit"))]
-                   for c in g["conditions"]])  # fmt: skip
+        doc.table(
+            ["Bedingung", "Zustand", "Wert", "Grenze"],
+            [
+                [c["text"], STATE_DE[c["state"]], _j(c.get("value")), _j(c.get("limit"))]
+                for c in g["conditions"]
+            ],
+        )
 
 
 def _j(v) -> str:
@@ -242,15 +285,18 @@ def build_doc(root: Path) -> Doc:
     runs = load_results(root / "runs")
     board = board_entries(root / "board")
     hybrid = [r for r in load_results(root / "hybrid") if r.get("format") == "lab-hybrid/1"]
-    unknown = sorted({r.get("format") for r in runs if r.get("format") not in ("lab-run/1",)}
-                     - {None})  # fmt: skip
+    unknown = sorted(
+        {r.get("format") for r in runs if r.get("format") not in ("lab-run/1",)} - {None}
+    )
     dates = sorted(r.get("env", {}).get("date", "") for r in runs + hybrid)
     doc = Doc()
     doc.h(1, "Kern-Labor: Laborbericht (Spec 011)")
-    doc.p(f"Erzeugt aus {len(runs)} Lauf-Ergebnissen, {len(board)} Board-Messwerten und "
-          f"{len(hybrid)} Hybrid-Ergebnissen; neuestes Ergebnis {dates[-1] if dates else '–'}. "
-          "Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied "
-          "zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).")  # fmt: skip
+    doc.p(
+        f"Erzeugt aus {len(runs)} Lauf-Ergebnissen, {len(board)} Board-Messwerten und "
+        f"{len(hybrid)} Hybrid-Ergebnissen; neuestes Ergebnis {dates[-1] if dates else '–'}. "
+        "Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied "
+        "zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung)."
+    )
 
     t0_costs = None
     g_sch = group(runs, "schach", "qa")
@@ -288,9 +334,11 @@ def build_doc(root: Path) -> Doc:
     for n in notes:
         doc.p(n)
 
-    for topic, task, title in (("schach", "qa", "Kernvergleich Schach, Fragen (Pfad A)"),
-                               ("chemie", "qa", "Kernvergleich Chemie, Fragen (Pfad A)"),
-                               ("chemie", "lm", "Kernvergleich Chemie, Fließtext (S1/S2)")):  # fmt: skip
+    for topic, task, title in (
+        ("schach", "qa", "Kernvergleich Schach, Fragen (Pfad A)"),
+        ("chemie", "qa", "Kernvergleich Chemie, Fragen (Pfad A)"),
+        ("chemie", "lm", "Kernvergleich Chemie, Fließtext (S1/S2)"),
+    ):
         doc.h(2, title)
         t = core_table(runs, topic, task)
         if len(t) == 1:
@@ -327,9 +375,12 @@ def build_doc(root: Path) -> Doc:
                 rows.append([f"PPM allein, {z} MB", ms(_s(h["ppm"][z]), 3)])
             for z in sorted(h["mix"], key=float):
                 rows.append([f"Mischung, {z} MB", ms(_s(h["mix"][z]), 3)])
-            doc.p(f"Partner-Kern {h['core']} ({h.get('size', '200k')}), S1 Themenhälfte in Bit pro "
-                  f"Zeichen, Mischer {h['mixer_params']} Parameter, Arena Kern {f(h['arena_core'])} B, "
-                  f"mit Mischer {f(h['arena_mix'])} B.")  # fmt: skip
+            doc.p(
+                f"Partner-Kern {h['core']} ({h.get('size', '200k')}), S1 Themenhälfte in Bit pro "
+                f"Zeichen, Mischer {h['mixer_params']} Parameter, "
+                f"Arena Kern {f(h['arena_core'])} B, "
+                f"mit Mischer {f(h['arena_mix'])} B."
+            )
             doc.table(["Variante", "S1 Thema"], rows)
     else:
         doc.p(f"{NM}.")
@@ -340,8 +391,9 @@ def build_doc(root: Path) -> Doc:
         for c in g["conditions"]:
             if c["state"] == "not_measured":
                 open_items.append(f"Gate {g['name']}: {c['text']}")
-    if not any(r.get("run", {}).get("topic") == "chemie" and r["run"].get("task") == "qa"
-               for r in runs):  # fmt: skip
+    if not any(
+        r.get("run", {}).get("topic") == "chemie" and r["run"].get("task") == "qa" for r in runs
+    ):
         open_items.append("Chemie-Fragen auf dem Spark (`configs/lab/chemie.toml --device cuda`).")
     for u in unknown:
         open_items.append(f"Unbekanntes Ergebnisformat ignoriert: {u}")
@@ -352,8 +404,11 @@ def build_doc(root: Path) -> Doc:
 def _s(vals: list[float]) -> dict:
     import statistics
 
-    return {"n": len(vals), "mean": statistics.fmean(vals) if vals else None,
-            "sd": statistics.stdev(vals) if len(vals) > 1 else 0.0}  # fmt: skip
+    return {
+        "n": len(vals),
+        "mean": statistics.fmean(vals) if vals else None,
+        "sd": statistics.stdev(vals) if len(vals) > 1 else 0.0,
+    }
 
 
 def build_report(root: Path | None = None, check: bool = False) -> int:
@@ -362,7 +417,9 @@ def build_report(root: Path | None = None, check: bool = False) -> int:
     md, ht = doc.markdown(), doc.html("Kern-Labor")
     paths = {root / "report.md": md, root / "report.html": ht}
     if check:
-        bad = [p.name for p, t in paths.items() if not p.exists() or p.read_text(encoding="utf-8") != t]
+        bad = [
+            p.name for p, t in paths.items() if not p.exists() or p.read_text(encoding="utf-8") != t
+        ]
         if bad:
             print(f"lab report out of date: {', '.join(bad)} (run `ut lab report`)")
             return 1

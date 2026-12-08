@@ -62,10 +62,13 @@ def train_core(
     decay = [p for _, p in model.named_parameters() if p.dim() >= 2]
     no_decay = [p for _, p in model.named_parameters() if p.dim() < 2]
     opt = torch.optim.AdamW(
-        [{"params": decay, "weight_decay": cfg.train.weight_decay},
-         {"params": no_decay, "weight_decay": 0.0}],
-        lr=cfg.train.lr, betas=(0.9, 0.98),
-    )  # fmt: skip
+        [
+            {"params": decay, "weight_decay": cfg.train.weight_decay},
+            {"params": no_decay, "weight_decay": 0.0},
+        ],
+        lr=cfg.train.lr,
+        betas=(0.9, 0.98),
+    )
     gen = np.random.default_rng(seed)
     main_steps = int(round((steps if steps is not None else cfg.train.steps) * budget))
     qat = 0 if weights == "ternary" else int(round(cfg.train.qat_steps * budget))
@@ -81,8 +84,14 @@ def train_core(
         tokens = np.asarray(data, dtype=np.int64)
         n_train = len(tokens)
     total = main_steps + qat
-    sched = cfg.__class__(**{**cfg.__dict__, "train": cfg.train.__class__(
-        **{**cfg.train.__dict__, "steps": main_steps, "qat_steps": qat})})  # fmt: skip
+    sched = cfg.__class__(
+        **{
+            **cfg.__dict__,
+            "train": cfg.train.__class__(
+                **{**cfg.train.__dict__, "steps": main_steps, "qat_steps": qat}
+            ),
+        }
+    )
     losses: list[float] = []
     model.train()
     model.set_weights("ternary" if weights == "ternary" else "float")
@@ -111,11 +120,14 @@ def train_core(
     model.set_weights("float")
     out_dir.mkdir(parents=True, exist_ok=True)
     state = {k: v.detach().cpu() for k, v in model.state_dict().items()}
-    torch.save({"shape": asdict(shape), "state_dict": state, "weights": weights},
-               out_dir / "core.pt")  # fmt: skip
+    torch.save(
+        {"shape": asdict(shape), "state_dict": state, "weights": weights}, out_dir / "core.pt"
+    )
     if shape.core in ("T0", "T1"):  # product checkpoint format, for cli.cmd_export (UTNY)
-        torch.save({"model_config": shape.model_config().__dict__, "state_dict": state},
-                   out_dir / "ckpt.pt")  # fmt: skip
+        torch.save(
+            {"model_config": shape.model_config().__dict__, "state_dict": state},
+            out_dir / "ckpt.pt",
+        )
     meta = {
         "config": cfg.to_dict(),
         "seed": seed,

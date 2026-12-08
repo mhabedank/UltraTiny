@@ -27,8 +27,13 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
 FORMAT = "lab-board/1"
-PREFIXES = {"profile": ("stage", "total"), "split": ("split",), "flash": ("flash",),
-            "kernels": ("matvec", "table", "float"), "cores": ("core",)}
+PREFIXES = {
+    "profile": ("stage", "total"),
+    "split": ("split",),
+    "flash": ("flash",),
+    "kernels": ("matvec", "table", "float"),
+    "cores": ("core",),
+}
 COMMANDS = ("info", "profile", "split", "kernels", "cores", "flash", "all")
 
 
@@ -58,13 +63,26 @@ def image_info(path: Path | None) -> dict | None:
     if path is None:
         return None
     data = path.read_bytes()
-    out = {"file": path.name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest(),
-           "kind": data[:4].decode("ascii", "replace").lower()}  # fmt: skip
+    out = {
+        "file": path.name,
+        "size": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "kind": data[:4].decode("ascii", "replace").lower(),
+    }
     if data[:4] == b"UTLB":
         _, core, _, vocab, d, layers, ff = struct.unpack_from("<HBBHHHH", data, 4)
         params = struct.unpack_from("<I", data, 20)[0]
-        out.update({"core": "?GSR"[core], "vocab": vocab, "d": d, "layers": layers, "d_ff": ff,
-                    "params": params, "size_label": size_label("?GSR"[core], vocab, params)})  # fmt: skip
+        out.update(
+            {
+                "core": "?GSR"[core],
+                "vocab": vocab,
+                "d": d,
+                "layers": layers,
+                "d_ff": ff,
+                "params": params,
+                "size_label": size_label("?GSR"[core], vocab, params),
+            }
+        )
     return out
 
 
@@ -123,13 +141,19 @@ def collect_board(port: str, cmd: str, timeout: float) -> tuple[dict | None, lis
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("command", choices=COMMANDS)
     ap.add_argument("--port")
     ap.add_argument("--host-only", action="store_true", help="run utlab-host instead of a board")
     ap.add_argument("--image", type=Path, help="UTLB file in the model area (kernels, cores)")
-    ap.add_argument("--model", type=Path, default=REPO / "models" / "nodemcu.utny",
-                    help="UTNY file in the model area (profile, split)")  # fmt: skip
+    ap.add_argument(
+        "--model",
+        type=Path,
+        default=REPO / "models" / "nodemcu.utny",
+        help="UTNY file in the model area (profile, split)",
+    )
     ap.add_argument("--host-exe", type=Path, default=REPO / "build" / "utlab-host")
     ap.add_argument("--out", type=Path, default=REPO / "bench" / "results" / "lab" / "board")
     ap.add_argument("--timeout", type=float, default=900.0)
@@ -138,9 +162,14 @@ def main(argv=None) -> int:
     model = a.model if uses_model else None
     image = a.image if not uses_model else None
     if a.host_only:
-        args = [str(a.host_exe)] + (["--image", str(image)] if image else []) + (
-            ["--model", str(model)] if model else [])  # fmt: skip
-        text = subprocess.run(args + [a.command], capture_output=True, text=True, check=False).stdout
+        args = (
+            [str(a.host_exe)]
+            + (["--image", str(image)] if image else [])
+            + (["--model", str(model)] if model else [])
+        )
+        text = subprocess.run(
+            args + [a.command], capture_output=True, text=True, check=False
+        ).stdout
         ready, entries, errors, _ = parse_lines(text)
         ready = {"lab": 1, "host": True}
     else:
@@ -174,16 +203,24 @@ def main(argv=None) -> int:
         "entries": entries,
         "errors": errors,
         "lost": lost,
-        "env": {"date": date, "host_only": a.host_only,
-                "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
-                                         cwd=REPO).stdout.strip()},  # fmt: skip
+        "env": {
+            "date": date,
+            "host_only": a.host_only,
+            "commit": subprocess.run(
+                ["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=REPO
+            ).stdout.strip(),
+        },
     }
     a.out.mkdir(parents=True, exist_ok=True)
-    path = a.out / f"{date}-{a.command}{'-' + tag if tag else ''}{'-host' if a.host_only else ''}.json"
+    path = (
+        a.out / f"{date}-{a.command}{'-' + tag if tag else ''}{'-host' if a.host_only else ''}.json"
+    )
     path.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     bad = [e["bench"] for e in entries if e.get("host_checksum_ok") is False]
-    print(f"{len(entries)} entries, {len(errors)} errors, lost {lost or '-'}, "
-          f"checksum mismatches {bad or '-'} -> {path}")
+    print(
+        f"{len(entries)} entries, {len(errors)} errors, lost {lost or '-'}, "
+        f"checksum mismatches {bad or '-'} -> {path}"
+    )
     return 1 if bad else 0
 
 

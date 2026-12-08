@@ -149,7 +149,9 @@ class LabSubject:
             return a["printed"].decode("utf-8", "replace"), False
         toks = self.ref.generate_ids(self.alphabet.prompt_ids(question),
                                      max_len=self.ctx_len - 3)["tokens"]  # fmt: skip
-        return kimage.answer_bytes(toks, self.alphabet, self.table).decode("utf-8", "replace"), False
+        return kimage.answer_bytes(toks, self.alphabet, self.table).decode(
+            "utf-8", "replace"
+        ), False
 
     def reset(self) -> None:
         self.ref.stepper.reset()

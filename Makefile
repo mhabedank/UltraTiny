@@ -21,7 +21,8 @@ BOARD              ?= nodemcu
 
 .PHONY: test test-python test-runtime flash-model monitor budget starter nodemcu qemu observe \
 	observe-host nodemcu-build nodemcu-flash nodemcu-flash-model nodemcu-flash-facts nodemcu-monitor \
-	spark-loss hybrid-smoke knowledge questions
+	spark-loss hybrid-smoke knowledge questions lab-smoke lab-host nodemcu-lab-build nodemcu-lab-flash \
+	nodemcu-lab-flash-image nodemcu-restore
 
 test: test-python test-runtime
 
@@ -167,3 +168,34 @@ observe:
 # Same viewer against the PC runtime (build/utiny-host --console), no emulator needed.
 observe-host: test-runtime
 	cd training && uv run python ../tools/observe.py --host --model $(abspath $(MODEL)) $(OBSERVE_LOGARG) $(OBSERVE_ARGS)
+
+# --- Core lab (specs/011-kern-labor/contracts/lab-cli.md) ---
+LAB_SMOKE ?= $(abspath $(BUILD_DIR))/lab-smoke
+
+# One tiny run per core on chess (CI); results go to LAB_SMOKE, not into bench/results/lab.
+lab-smoke:
+	cd training && for c in T0 T1 G S R; do uv run ut lab run --config configs/lab/smoke.toml \
+		--core $$c --size tiny --seed 1 --device cpu --eval-limit 8 \
+		--out $(LAB_SMOKE)/runs --results $(LAB_SMOKE)/results || exit 1; done
+
+# Lab C library on the host: utlab-host and CTest lab_* (bit-exact steps, kernel checksums).
+lab-host:
+	cmake -S runtime -B $(BUILD_DIR) && cmake --build $(BUILD_DIR) -j && ctest --test-dir $(BUILD_DIR) -R lab_ --output-on-failure
+
+nodemcu-lab-build:
+	cd firmware-nodemcu && pio run -e nodemcu-lab
+
+nodemcu-lab-flash:
+	cd firmware-nodemcu && pio run -e nodemcu-lab -t upload --upload-port $(PORT)
+
+# Lab weight image (UTLB) into the model area; `make nodemcu-restore` puts the product back.
+nodemcu-lab-flash-image:
+	@test -f "$(IMAGE)" || { echo "Lab image not found: IMAGE=$(IMAGE)"; exit 1; }
+	@size=$$(wc -c < "$(IMAGE)"); if [ $$size -gt $(NODEMCU_MODEL_MAX) ]; then \
+		echo "Lab image too large for the model area: $$size > $(NODEMCU_MODEL_MAX) bytes"; exit 1; fi
+	@magic=$$(head -c 4 "$(IMAGE)"); if [ "$$magic" != "UTLB" ]; then \
+		echo "Not a UTLB lab image: $(IMAGE)"; exit 1; fi
+	$(ESPTOOL) --port $(PORT) write_flash $(NODEMCU_MODEL_ADDR) "$(IMAGE)"
+
+# Product firmware and model back after a lab session (FR-002); knowledge image untouched.
+nodemcu-restore: nodemcu-flash nodemcu-flash-model

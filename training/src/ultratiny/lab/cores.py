@@ -178,8 +178,11 @@ class RBlock(nn.Module):
         out = []
         for i in range(t):
             sk = torch.einsum("bhvk,bhk->bhv", S, kk[:, i])
-            S = (S * wh[:, i, :, None, :] - sk[..., None] * (ah[:, i] * kk[:, i])[:, :, None, :]
-                 + vh[:, i, :, :, None] * kh[:, i, :, None, :])  # fmt: skip
+            S = (
+                S * wh[:, i, :, None, :]
+                - sk[..., None] * (ah[:, i] * kk[:, i])[:, :, None, :]
+                + vh[:, i, :, :, None] * kh[:, i, :, None, :]
+            )
             out.append(torch.einsum("bhvk,bhk->bhv", S, rh[:, i]).reshape(b, d))
         x = x + self.wo(torch.stack(out, 1))
         h2 = self.cnorm(x)

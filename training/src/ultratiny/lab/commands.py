@@ -22,9 +22,11 @@ def cmd_shapes(a) -> int:
     for s in shapes:
         c = full_costs(s)
         dev = s.params / TARGETS[s.size] - 1
-        print(f"v{s.vocab} {s.core:2} {s.size:>4}  {s.n_layers} × {s.d_model:3}  ff {s.d_ff:3}  "
-              f"heads {s.n_heads:2}  ctx {s.ctx_len:3}  params {s.params:7,} ({dev:+.1%})  "
-              f"weights {c['weight_bytes']:7,} B  arena {c['arena_bytes']:6,} B")  # fmt: skip
+        print(
+            f"v{s.vocab} {s.core:2} {s.size:>4}  {s.n_layers} × {s.d_model:3}  ff {s.d_ff:3}  "
+            f"heads {s.n_heads:2}  ctx {s.ctx_len:3}  params {s.params:7,} ({dev:+.1%})  "
+            f"weights {c['weight_bytes']:7,} B  arena {c['arena_bytes']:6,} B"
+        )
     if a.write:
         write_table(shapes)
         print("written: configs/lab/shapes.toml")
@@ -35,8 +37,21 @@ def cmd_run(a) -> int:
     from .run import load_lab_config, run
 
     lc = load_lab_config(a.config)
-    r = run(lc, a.core, a.size, a.seed, a.task, a.budget, a.weights, a.device, a.steps,
-            a.eval_limit, a.out, a.results, a.force_gate)  # fmt: skip
+    r = run(
+        lc,
+        a.core,
+        a.size,
+        a.seed,
+        a.task,
+        a.budget,
+        a.weights,
+        a.device,
+        a.steps,
+        a.eval_limit,
+        a.out,
+        a.results,
+        a.force_gate,
+    )
     st = r["run"]["status"]
     f1 = r.get("int", {}).get("F1", {}).get("value")
     print(f"{a.core}-{a.size}-s{a.seed}: {st}, int F1 {f1}")
@@ -57,8 +72,20 @@ def cmd_sweep(a) -> int:
                 if p.exists():
                     print(f"skip {p.name} (exists)")
                     continue
-                r = run(lc, core, size, seed, task, a.budget, a.weights, a.device, a.steps,
-                        a.eval_limit, a.out, results)  # fmt: skip
+                r = run(
+                    lc,
+                    core,
+                    size,
+                    seed,
+                    task,
+                    a.budget,
+                    a.weights,
+                    a.device,
+                    a.steps,
+                    a.eval_limit,
+                    a.out,
+                    results,
+                )
                 bad += r["run"]["status"] != "ok"
     return 1 if bad else 0
 
@@ -68,8 +95,16 @@ def cmd_hybrid(a) -> int:
     from .run import load_lab_config
 
     lc = load_lab_config(a.config)
-    run_hybrid(lc, a.core, _list(a.seeds, int) or lc.seeds, _list(a.sizes, float),
-               a.size, a.out, a.results, a.steps)  # fmt: skip
+    run_hybrid(
+        lc,
+        a.core,
+        _list(a.seeds, int) or lc.seeds,
+        _list(a.sizes, float),
+        a.size,
+        a.out,
+        a.results,
+        a.steps,
+    )
     return 0
 
 

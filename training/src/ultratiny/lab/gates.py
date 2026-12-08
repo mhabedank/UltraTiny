@@ -12,8 +12,16 @@ import statistics
 from pathlib import Path
 
 NOISE = {"F1": 3.0, "F2": 0.5, "F3": 3.0, "F4": 3.0, "F5": 3.0, "F8": 3.0, "S1": 0.02, "S3": 2.0}
-HIGHER_BETTER = {"F1": True, "F2": False, "F3": True, "F4": False, "F5": True, "F8": True,
-                 "S1": False, "S3": True}  # fmt: skip
+HIGHER_BETTER = {
+    "F1": True,
+    "F2": False,
+    "F3": True,
+    "F4": False,
+    "F5": True,
+    "F8": True,
+    "S1": False,
+    "S3": True,
+}
 TERNARY_RATIO = 1.5
 FLASH_SHARE_MAX = 0.05
 ARENA_SHARE = 0.5
@@ -40,7 +48,11 @@ def load_results(root: Path) -> list[dict]:
 
 def kpi_value(r: dict, kpi: str, mode: str = "int"):
     v = r.get(mode, {}).get(kpi, {})
-    return v.get("value") if isinstance(v, dict) and v.get("status", "measured") == "measured" else None
+    return (
+        v.get("value")
+        if isinstance(v, dict) and v.get("status", "measured") == "measured"
+        else None
+    )
 
 
 def group(results: list[dict], topic: str, task: str, budget: float = 1, weights: str = "int8"):
@@ -51,7 +63,11 @@ def group(results: list[dict], topic: str, task: str, budget: float = 1, weights
         if r.get("format") != "lab-run/1":
             continue
         if (run.get("topic"), run.get("task"), run.get("budget", 1), run.get("weights")) != (
-                topic, task, budget, weights):  # fmt: skip
+            topic,
+            task,
+            budget,
+            weights,
+        ):
             continue
         if run.get("eval_limit"):
             continue  # smoke runs never decide anything
@@ -116,8 +132,12 @@ def rank(cands: list[str], g: dict, size: str) -> list[str]:
         st = stats(runs, "F1")
         co = costs_of(runs)
         us = (co.get("us_per_char") or {}).get("value")
-        return (-(st["mean"] if st["mean"] is not None else -1e9), co.get("arena_bytes", 1e9),
-                us if us is not None else 1e12, co.get("weight_bytes", 1e9))  # fmt: skip
+        return (
+            -(st["mean"] if st["mean"] is not None else -1e9),
+            co.get("arena_bytes", 1e9),
+            us if us is not None else 1e12,
+            co.get("weight_bytes", 1e9),
+        )
 
     order = sorted(cands, key=key)
     # equal F1 within the noise rule → the tie keys above already decide; nothing else to do
@@ -135,8 +155,13 @@ def gate_012(results: list[dict], topic: str = "schach") -> dict:
     g = group(results, topic, "qa")
     size = next((z for z in SIZE_ORDER if ("T0", z) in g), None)
     if size is None:
-        return {"name": "012", "verdict": "open", "conditions": [],
-                "recommendation": "Noch kein T0-Ergebnis: Kerntabelle nicht gemessen.", "size": None}  # fmt: skip
+        return {
+            "name": "012",
+            "verdict": "open",
+            "conditions": [],
+            "recommendation": "Noch kein T0-Ergebnis: Kerntabelle nicht gemessen.",
+            "size": None,
+        }
     t0 = g[("T0", size)]
     t0_arena = costs_of(t0)["arena_bytes"]
     t0_us = (costs_of(t0).get("us_per_char") or {}).get("value")
@@ -148,10 +173,18 @@ def gate_012(results: list[dict], topic: str = "schach") -> dict:
             return [_cond(f"{core}:runs", f"{core} {size} gemessen", "not_measured")], None
         for k in ("F1", "F3", "F4"):
             c = compare(stats(runs, k), stats(t0, k), k)
-            st = {"better": "met", "equal": "met", "worse": "not_met"}.get(c["verdict"],
-                                                                          "not_measured")
-            conds.append(_cond(f"{core}:{k}", f"{core} {k} nicht schlechter als T0", st, c["diff"],
-                               c["threshold"]))  # fmt: skip
+            st = {"better": "met", "equal": "met", "worse": "not_met"}.get(
+                c["verdict"], "not_measured"
+            )
+            conds.append(
+                _cond(
+                    f"{core}:{k}",
+                    f"{core} {k} nicht schlechter als T0",
+                    st,
+                    c["diff"],
+                    c["threshold"],
+                )
+            )
         co = costs_of(runs)
         arena_ok = co["arena_bytes"] < ARENA_SHARE * t0_arena
         us = (co.get("us_per_char") or {}).get("value")
@@ -161,11 +194,23 @@ def gate_012(results: list[dict], topic: str = "schach") -> dict:
             st = "not_measured"
         else:
             st = "met" if us * SPEEDUP < t0_us else "not_met"
-        conds.append(_cond(f"{core}:gain", f"{core} Arena < ½ T0 ({t0_arena} B) oder > 5 % schneller",
-                           st, co["arena_bytes"], int(ARENA_SHARE * t0_arena)))  # fmt: skip
+        conds.append(
+            _cond(
+                f"{core}:gain",
+                f"{core} Arena < ½ T0 ({t0_arena} B) oder > 5 % schneller",
+                st,
+                co["arena_bytes"],
+                int(ARENA_SHARE * t0_arena),
+            )
+        )
         el = is_eligible(eligibility(runs))
-        conds.append(_cond(f"{core}:budget", f"{core} in den Produkt-Budgets (FR-001)",
-                           {True: "met", False: "not_met", None: "not_measured"}[el]))  # fmt: skip
+        conds.append(
+            _cond(
+                f"{core}:budget",
+                f"{core} in den Produkt-Budgets (FR-001)",
+                {True: "met", False: "not_met", None: "not_measured"}[el],
+            )
+        )
         states = [c["state"] for c in conds]
         ok = False if "not_met" in states else (None if "not_measured" in states else True)
         return conds, ok
@@ -181,26 +226,50 @@ def gate_012(results: list[dict], topic: str = "schach") -> dict:
     conditions += t1_conds
     if t1_ok is not False and best is not None:
         c = compare(stats(g.get(("T1", size), []), "F1"), stats(g[(best, size)], "F1"), "F1")
-        t1_ok = None if c["verdict"] == "not_measured" else (t1_ok if c["verdict"] != "worse"
-                                                              else False)  # fmt: skip
+        t1_ok = (
+            None
+            if c["verdict"] == "not_measured"
+            else (t1_ok if c["verdict"] != "worse" else False)
+        )
     t1_measured = ("T1", size) in g
-    if best is None and not t1_measured:
+    if not rec_ranked and not t1_measured:
         verdict, rec = "open", "Noch keine Kandidaten außer T0 gemessen."
+    elif best is None and not t1_measured:
+        verdict, rec = (
+            "no",
+            (
+                "Kein rekurrenter Kandidat erfüllt die Bedingungen (FR-022 c); "
+                "T1 ist noch nicht gemessen."
+            ),
+        )
     elif t1_ok is True or (t1_ok is None and best is None):
         verdict = "go" if t1_ok else "open"
-        rec = (f"Transformer-Format behalten und auf T1 verschlanken ({_shape_txt(g, 'T1', size)}); "
-               "kein neues Format (FR-022 b).")  # fmt: skip
+        rec = (
+            f"Transformer-Format behalten und auf T1 verschlanken ({_shape_txt(g, 'T1', size)}); "
+            "kein neues Format (FR-022 b)."
+        )
     elif best is not None:
         verdict = "go" if best_ok else "open"
         co = costs_of(g[(best, size)])
-        rec = (f"Spec 012 mit {best} bei {size} starten ({_shape_txt(g, best, size)}), Arena "
-               f"{co['arena_bytes']} B statt T0 {t0_arena} B (FR-022 a).")  # fmt: skip
+        rec = (
+            f"Spec 012 mit {best} bei {size} starten ({_shape_txt(g, best, size)}), Arena "
+            f"{co['arena_bytes']} B statt T0 {t0_arena} B (FR-022 a)."
+        )
     else:
-        verdict, rec = "no", "Der Transformer bleibt (FR-022 c): kein Kandidat erfüllt die Bedingungen."
+        verdict, rec = (
+            "no",
+            "Der Transformer bleibt (FR-022 c): kein Kandidat erfüllt die Bedingungen.",
+        )
     if verdict == "open" and (best is not None or t1_measured):
         rec = "Vorläufig: " + rec + " Offene Bedingungen stehen als nicht gemessen in der Tabelle."
-    return {"name": "012", "size": size, "topic": topic, "verdict": verdict,
-            "conditions": conditions, "recommendation": rec}  # fmt: skip
+    return {
+        "name": "012",
+        "size": size,
+        "topic": topic,
+        "verdict": verdict,
+        "conditions": conditions,
+        "recommendation": rec,
+    }
 
 
 def _shape_txt(g: dict, core: str, size: str) -> str:
@@ -208,7 +277,9 @@ def _shape_txt(g: dict, core: str, size: str) -> str:
     if not runs:
         return "nicht gemessen"
     s = runs[0]["shape"]
-    return f"{s['n_layers']} × {s['d_model']}, d_ff {s['d_ff']}, {s['params']:,} Parameter".replace(",", ".")
+    return f"{s['n_layers']} × {s['d_model']}, d_ff {s['d_ff']}, {s['params']:,} Parameter".replace(
+        ",", "."
+    )
 
 
 # ---------------------------------------------------------------- gate 013 (FR-017)
@@ -217,9 +288,12 @@ def _shape_txt(g: dict, core: str, size: str) -> str:
 def gate_013(hybrid: list[dict], board: list[dict], core_us: dict | None = None) -> dict:
     conds = []
     if not hybrid:
-        return {"name": "013", "verdict": "open", "conditions": [_cond(
-            "hybrid", "Hybrid-Vorversuch gelaufen", "not_measured")],
-            "recommendation": "Hybrid-Vorversuch noch nicht gelaufen."}  # fmt: skip
+        return {
+            "name": "013",
+            "verdict": "open",
+            "conditions": [_cond("hybrid", "Hybrid-Vorversuch gelaufen", "not_measured")],
+            "recommendation": "Hybrid-Vorversuch noch nicht gelaufen.",
+        }
     h = sorted(hybrid, key=lambda x: x["core"])[0]
     sizes = sorted(h["mix"], key=float)
     core_st = _st(h["core_s1"])
@@ -229,32 +303,62 @@ def gate_013(hybrid: list[dict], board: list[dict], core_us: dict | None = None)
         gains[z] = (core_st["mean"] - m["mean"], max(NOISE["S1"], 2 * max(core_st["sd"], m["sd"])))
     big = sizes[-1]
     g, thr = gains[big]
-    conds.append(_cond("s1_gain", f"S1 Mischung@{big} MB um mehr als die Rauschschwelle unter Kern allein (3 Seeds)",
-                       "met" if g > thr and len(h["core_s1"]) >= 3 else "not_met",
-                       round(g, 4), round(thr, 4)))  # fmt: skip
+    conds.append(
+        _cond(
+            "s1_gain",
+            f"S1 Mischung@{big} MB um mehr als die Rauschschwelle unter Kern allein (3 Seeds)",
+            "met" if g > thr and len(h["core_s1"]) >= 3 else "not_met",
+            round(g, 4),
+            round(thr, 4),
+        )
+    )
     mono = all(gains[a][0] <= gains[b][0] for a, b in zip(sizes, sizes[1:], strict=False))
-    conds.append(_cond("grows", "Gewinn wächst mit der Tabellengröße", "met" if mono else "not_met",
-                       {z: round(gains[z][0], 4) for z in sizes}))  # fmt: skip
+    conds.append(
+        _cond(
+            "grows",
+            "Gewinn wächst mit der Tabellengröße",
+            "met" if mono else "not_met",
+            {z: round(gains[z][0], 4) for z in sizes},
+        )
+    )
     fl = next((e for e in board if e.get("bench") == "flash/rand32x8"), None)
     us = (core_us or {}).get(h["core"])
     if fl is None or us is None:
-        conds.append(_cond("flash", "8 zufällige Flash-Lesezugriffe < 5 % der Zeit pro Zeichen "
-                           "des Partner-Kerns", "not_measured"))  # fmt: skip
+        conds.append(
+            _cond(
+                "flash",
+                "8 zufällige Flash-Lesezugriffe < 5 % der Zeit pro Zeichen des Partner-Kerns",
+                "not_measured",
+            )
+        )
     else:
         share = fl["us_median"] / us
-        conds.append(_cond("flash", "8 zufällige Flash-Lesezugriffe < 5 % der Zeit pro Zeichen",
-                           "met" if share < FLASH_SHARE_MAX else "not_met", round(share, 4),
-                           FLASH_SHARE_MAX))  # fmt: skip
+        conds.append(
+            _cond(
+                "flash",
+                "8 zufällige Flash-Lesezugriffe < 5 % der Zeit pro Zeichen",
+                "met" if share < FLASH_SHARE_MAX else "not_met",
+                round(share, 4),
+                FLASH_SHARE_MAX,
+            )
+        )
     conds.append(_cond("s3", "S3 nicht schlechter (Bewertungsbogen)", "not_measured"))
     st = [c["state"] for c in conds]
     verdict = "no" if "not_met" in st else ("open" if "not_measured" in st else "go")
-    rec = {"go": "Spec 013 bauen (Flash-N-Gramm-Gedächtnis mit Mischer).",
-           "no": "Roadmap-Schritt 8 (Spec 013) streichen: das Gate des Vorversuchs ist nicht erfüllt.",
-           "open": "Spec 013 noch nicht entschieden: Bedingungen ohne Messung sind offen."}[verdict]
+    rec = {
+        "go": "Spec 013 bauen (Flash-N-Gramm-Gedächtnis mit Mischer).",
+        "no": "Roadmap-Schritt 8 (Spec 013) streichen: das Gate des Vorversuchs ist nicht erfüllt.",
+        "open": "Spec 013 noch nicht entschieden: Bedingungen ohne Messung sind offen.",
+    }[verdict]
     if verdict == "open" and "not_met" not in st and conds[0]["state"] == "met":
         rec += " Die PC-Bedingungen sind erfüllt."
-    return {"name": "013", "verdict": verdict, "conditions": conds, "recommendation": rec,
-            "core": h["core"]}  # fmt: skip
+    return {
+        "name": "013",
+        "verdict": verdict,
+        "conditions": conds,
+        "recommendation": rec,
+        "core": h["core"],
+    }
 
 
 def _st(vals: list[float]) -> dict:
@@ -281,21 +385,41 @@ def kernel_ratios(board: list[dict]) -> dict:
 def gate_ternary(board: list[dict]) -> dict:
     r = kernel_ratios(board)
     if not r:
-        cond = _cond("ratio", f"bester Sub-Bit-Kernel ≥ {TERNARY_RATIO}× int8 bei gleicher Parameterzahl",
-                     "not_measured")  # fmt: skip
-        return {"name": "ternary", "verdict": "open", "conditions": [cond], "ratios": r,
-                "recommendation": "Sub-Bit-Gewichte: Kernel-Vergleich auf dem Board noch nicht gelaufen."}
+        cond = _cond(
+            "ratio",
+            f"bester Sub-Bit-Kernel ≥ {TERNARY_RATIO}× int8 bei gleicher Parameterzahl",
+            "not_measured",
+        )
+        return {
+            "name": "ternary",
+            "verdict": "open",
+            "conditions": [cond],
+            "ratios": r,
+            "recommendation": "Sub-Bit-Gewichte: Kernel-Vergleich auf dem Board steht aus.",
+        }
     best_k = max(r, key=r.get)
     ok = r[best_k] >= TERNARY_RATIO
-    cond = _cond("ratio", f"bester Sub-Bit-Kernel ≥ {TERNARY_RATIO}× int8 bei gleicher Parameterzahl",
-                 "met" if ok else "not_met", r[best_k], TERNARY_RATIO)  # fmt: skip
-    rec = (f"Ternäres Training verfolgen: {best_k} ist {r[best_k]}× so schnell wie int8 (FR-020)."
-           if ok else
-           f"Sub-Bit-Gewichte nicht verfolgen: bester Kernel {best_k} nur {r[best_k]}× int8. "
-           "Wiedervorlage: ≥ 1,5× pro Zeichen bei gleicher Parameterzahl, oder ein Schritt braucht "
-           "ein Netz über den 672-KB-Bereich bei int8 (subbit-gewichte).")  # fmt: skip
-    return {"name": "ternary", "verdict": "go" if ok else "no", "conditions": [cond],
-            "ratios": r, "recommendation": rec}  # fmt: skip
+    cond = _cond(
+        "ratio",
+        f"bester Sub-Bit-Kernel ≥ {TERNARY_RATIO}× int8 bei gleicher Parameterzahl",
+        "met" if ok else "not_met",
+        r[best_k],
+        TERNARY_RATIO,
+    )
+    rec = (
+        f"Ternäres Training verfolgen: {best_k} ist {r[best_k]}× so schnell wie int8 (FR-020)."
+        if ok
+        else f"Sub-Bit-Gewichte nicht verfolgen: bester Kernel {best_k} nur {r[best_k]}× int8. "
+        "Wiedervorlage: ≥ 1,5× pro Zeichen bei gleicher Parameterzahl, oder ein Schritt braucht "
+        "ein Netz über den 672-KB-Bereich bei int8 (subbit-gewichte)."
+    )
+    return {
+        "name": "ternary",
+        "verdict": "go" if ok else "no",
+        "conditions": [cond],
+        "ratios": r,
+        "recommendation": rec,
+    }
 
 
 def board_entries(board_dir: Path) -> list[dict]:

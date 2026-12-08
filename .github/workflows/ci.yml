@@ -33,6 +33,8 @@ jobs:
         run: >-
           uv run python ../tools/bench.py pc --suite ../bench/suites/allgemein
           --model ../models/nodemcu.utny --check ../bench/results/nodemcu_allgemein_pc.json
+      - name: Core lab report current (specs/011 SC-006; rebuilt from committed results)
+        run: uv run ut lab report --check
 
   runtime-host:
     runs-on: ubuntu-latest
@@ -56,6 +58,11 @@ jobs:
           uv run python ../tools/budget_report.py --board nodemcu --model ../runtime/tests/fixtures/tiny_v2.utny --facts ../models/chemie.utki
           uv run python ../tools/budget_report.py --board nodemcu --model ../runtime/tests/fixtures/q_tiny.utny --facts ../models/chemie.utki --qc ../runtime/tests/fixtures/q_tiny.utqc
           uv run python ../tools/budget_report.py --board esp32 --model ../models/starter.utny
+      - name: Core lab collector against utlab-host (specs/011, checksums host = host)
+        working-directory: training
+        run: >-
+          uv run python ../tools/lab_board.py --host-only all
+          --image ../runtime/lab/tests/fixtures/lab_G.utlb --out /tmp/lab-board
       - name: Benchmark board mode against the host console (specs/007, parity sample)
         working-directory: training
         run: >-
@@ -97,6 +104,8 @@ jobs:
         run: |
           pip install platformio
           cd firmware-nodemcu && pio run
+      - name: Build measuring firmware (specs/011, env nodemcu-lab)
+        run: cd firmware-nodemcu && pio run -e nodemcu-lab
       - name: Budget report (firmware + model)
         run: >-
           python tools/budget_report.py --board nodemcu --model models/nodemcu.utny

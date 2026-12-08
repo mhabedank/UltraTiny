@@ -83,8 +83,18 @@ def qa_data(lc: LabConfig, seed: int, root: Path) -> Path:
 # ---------------------------------------------------------------- steppers and subjects
 
 
-def _subject(mode: str, shape, state, model, out: Path, ab, image: Path | None, meta: dict,
-             info: dict, task: str):  # fmt: skip
+def _subject(
+    mode: str,
+    shape,
+    state,
+    model,
+    out: Path,
+    ab,
+    image: Path | None,
+    meta: dict,
+    info: dict,
+    task: str,
+):
     from ..bench.subject import LabSubject
     from .intsim import FloatStepper, IntStepper, TorchPrefixStepper
     from .stepref import StepRef
@@ -117,8 +127,13 @@ def choose_threshold(subject, data: Path, limit: int | None = None) -> dict:
     res = []
     for r in read_jsonl(data / "val.jsonl")[:limit]:
         a = ans.answer(r["prompt"])
-        res.append({"ok": a["printed"] == expected_answer(ans.img, r), "decision": a["decision"],
-                    "margin": None if a["margin"] is None else float(a["margin"])})  # fmt: skip
+        res.append(
+            {
+                "ok": a["printed"] == expected_answer(ans.img, r),
+                "decision": a["decision"],
+                "margin": None if a["margin"] is None else float(a["margin"]),
+            }
+        )
     th = choose(res)
     ans.threshold = np.float32(th["threshold"])
     subject.ref.m.meta["margin"] = f"{th['threshold']:.6g}"
@@ -182,17 +197,23 @@ def run(
     status, meta, err = "ok", None, None
     for attempt in (1, 2):  # a failed seed is rerun once with the same seed (spec edge case)
         try:
-            meta = train_core(lc.cfg, shape, task, train_data, ab, out, seed, device, budget,
-                              weights, steps, log)  # fmt: skip
+            meta = train_core(
+                lc.cfg, shape, task, train_data, ab, out, seed, device, budget, weights, steps, log
+            )
             break
         except (FloatingPointError, RuntimeError) as e:
             err = str(e)
             log(f"run failed (attempt {attempt}): {e}")
             status = "failed" if attempt == 1 else "unstable"
     if meta is None:
-        result = {"format": RESULT_FORMAT, "run": _run_block(lc, task, core, size, seed, budget,
-                  weights, force_gate, "unstable"), "shape": shape.to_dict(), "error": err,
-                  "costs": full_costs(shape), "env": _env()}  # fmt: skip
+        result = {
+            "format": RESULT_FORMAT,
+            "run": _run_block(lc, task, core, size, seed, budget, weights, force_gate, "unstable"),
+            "shape": shape.to_dict(),
+            "error": err,
+            "costs": full_costs(shape),
+            "env": _env(),
+        }
         _write(result, result_path(results, lc, task, core, size, seed, budget, weights))
         return result
     status = "ok"
@@ -210,13 +231,26 @@ def run(
     if shape.core in ("T0", "T1"):
         from ..cli import cmd_export
 
-        cmd_export(argparse.Namespace(ckpt=str(out / "ckpt.pt"), out=str(out / "model.utny"),
-                                      facts=str(image) if image else None, margin="0"))  # fmt: skip
+        cmd_export(
+            argparse.Namespace(
+                ckpt=str(out / "ckpt.pt"),
+                out=str(out / "model.utny"),
+                facts=str(image) if image else None,
+                margin="0",
+            )
+        )
     board = _board_entries()
     costs = full_costs(shape, board)
-    info = {"arch": core, "size": costs["weight_bytes"], "params": shape.params,
-            "ctx_len": shape.ctx_len, "vocab": shape.vocab, "arena": costs["arena_bytes"],
-            "name": meta_m["name"], "seed": seed}  # fmt: skip
+    info = {
+        "arch": core,
+        "size": costs["weight_bytes"],
+        "params": shape.params,
+        "ctx_len": shape.ctx_len,
+        "vocab": shape.vocab,
+        "arena": costs["arena_bytes"],
+        "name": meta_m["name"],
+        "seed": seed,
+    }
     suite = load_suite(lc.suite)
     blocks, th_all = {}, {}
     for mode in ("float", "int"):
@@ -231,23 +265,44 @@ def run(
             suite_l = _limited(suite, eval_limit)
         else:
             suite_l = suite
-        bench = run_pc(suite_l, model=out, facts=image, label=info["name"], only=only,
-                       log=log, subject=subj)  # fmt: skip
-        blocks[mode] = {**_kpis(bench), "too_long": sum(1 for r in bench["items"]
-                                                         if r.get("too_long"))}  # fmt: skip
+        bench = run_pc(
+            suite_l, model=out, facts=image, label=info["name"], only=only, log=log, subject=subj
+        )
+        blocks[mode] = {
+            **_kpis(bench),
+            "too_long": sum(1 for r in bench["items"] if r.get("too_long")),
+        }
         if mode == "int":
             blocks[mode]["bench"] = bench
             blocks[mode]["saturations"] = 0  # int32 cannot overflow, see intsim.py
     if shape.core in ("T0", "T1") and task == "qa":  # UTNY with the int threshold, for the board
-        cmd_export(argparse.Namespace(ckpt=str(out / "ckpt.pt"), out=str(out / "model.utny"),
-                                      facts=str(image), margin=f"{th_all['int']['threshold']:.6g}"))  # fmt: skip
+        cmd_export(
+            argparse.Namespace(
+                ckpt=str(out / "ckpt.pt"),
+                out=str(out / "model.utny"),
+                facts=str(image),
+                margin=f"{th_all['int']['threshold']:.6g}",
+            )
+        )
     result = {
         "format": RESULT_FORMAT,
         "run": _run_block(lc, task, core, size, seed, budget, weights, force_gate, status),
         "shape": shape.to_dict(),
-        "train": {k: meta[k] for k in ("steps", "qat_steps", "final_loss", "wall_time_s",
-                                       "device", "git_commit", "data_sha256", "torch",
-                                       "threads", "train_examples")},  # fmt: skip
+        "train": {
+            k: meta[k]
+            for k in (
+                "steps",
+                "qat_steps",
+                "final_loss",
+                "wall_time_s",
+                "device",
+                "git_commit",
+                "data_sha256",
+                "torch",
+                "threads",
+                "train_examples",
+            )
+        },
         "threshold": th_all,
         "costs": costs,
         "float": blocks["float"],
@@ -276,9 +331,18 @@ def _limited(suite, n: int):
 
 
 def _run_block(lc, task, core, size, seed, budget, weights, force_gate, status) -> dict:
-    return {"topic": lc.topic, "task": task, "core": core, "size": size, "seed": seed,
-            "budget": budget, "weights": weights, "force_gate": force_gate,
-            "status": status, "config": lc.path.name}  # fmt: skip
+    return {
+        "topic": lc.topic,
+        "task": task,
+        "core": core,
+        "size": size,
+        "seed": seed,
+        "budget": budget,
+        "weights": weights,
+        "force_gate": force_gate,
+        "status": status,
+        "config": lc.path.name,
+    }
 
 
 def _env() -> dict:
@@ -293,5 +357,6 @@ def _board_entries() -> list[dict]:
 
 def _write(result: dict, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
-                    encoding="utf-8")  # fmt: skip
+    path.write_text(
+        json.dumps(result, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
+    )

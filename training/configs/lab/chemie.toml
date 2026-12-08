@@ -1,0 +1,51 @@
+# Core lab (specs/011-kern-labor), chemistry question task (path A of spec 009), on the Spark.
+# Base settings as configs/chemie-009.toml; [model] is replaced by the lab shape of each run.
+#   cd training && uv run ut lab sweep --config configs/lab/chemie.toml --device cuda
+name = "lab-chemie"
+
+[lab]
+topic = "chemie"
+task = "qa"
+suite = "../../../bench/suites/chemie"
+sizes = ["60k", "200k", "600k"]
+seeds = [1, 2, 3]
+cores = ["T0", "T1", "G", "S", "R"]
+
+[model]
+d_model = 128
+n_layers = 4
+n_heads = 4
+n_kv_heads = 1
+d_ff = 384
+ctx_len = 104
+
+[data]
+questions = true
+knowledge_topic = "../topics/chemie"
+explanations = ["data/facts/chemie_kurz.tsv"]
+free_facts = ["data/facts/chemie_persona_nodemcu.tsv", "data/facts/abweisen.tsv"]
+augment_refusals = ["data/augment/abweisen.tsv"]
+kurzarbeit = "data/eval/kurzarbeit.tsv"
+kurzarbeit_sha256 = "cd2a36bfba2b0a267831dba497ad1f0197675a9d3ff39d6c86e87711bcf60aaa"
+noisy_copies = 2
+max_answer_len = 60
+forms_per_combo = 4
+combo_holdout = 0.10
+explain_holdout = 0.10
+typo_rate = 0.15
+inflect_rate = 0.15
+val_share = 0.05
+mix_facts = 0.55
+mix_explain = 0.30
+
+[train]
+steps = 30000
+batch_size = 128
+lr = 2e-3
+min_lr = 1e-4
+warmup_steps = 300
+dropout = 0.1
+qat_steps = 3000
+
+[eval]
+golden_cases = 32

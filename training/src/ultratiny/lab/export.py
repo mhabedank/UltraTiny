@@ -37,10 +37,24 @@ def tensor_order(shape: Shape) -> list[tuple[str, int]]:
         elif shape.core == "S":
             names = [("norm.weight", 1), ("w.weight", 0), ("r.weight", 0), ("wo.weight", 0)]
         else:
-            names = [("norm.weight", 1), ("mix", 1), ("wr.weight", 0), ("wk.weight", 0),
-                     ("wv.weight", 0), ("aw.weight", 0), ("bw.weight", 0), ("bias_w", 1),
-                     ("aa.weight", 0), ("ba.weight", 0), ("bias_a", 1), ("wo.weight", 0),
-                     ("cnorm.weight", 1), ("cmix", 1), ("w1.weight", 0), ("w2.weight", 0)]  # fmt: skip
+            names = [
+                ("norm.weight", 1),
+                ("mix", 1),
+                ("wr.weight", 0),
+                ("wk.weight", 0),
+                ("wv.weight", 0),
+                ("aw.weight", 0),
+                ("bw.weight", 0),
+                ("bias_w", 1),
+                ("aa.weight", 0),
+                ("ba.weight", 0),
+                ("bias_a", 1),
+                ("wo.weight", 0),
+                ("cnorm.weight", 1),
+                ("cmix", 1),
+                ("w1.weight", 0),
+                ("w2.weight", 0),
+            ]
         if shape.core in ("G", "S"):
             names += [("ffn.norm.weight", 1), ("ffn.w1.weight", 0), ("ffn.w2.weight", 0)]
         out += [(p + n, k) for n, k in names]
@@ -71,9 +85,14 @@ def _test_section(buf: _Buf, seed: int) -> int:
         q8, s8 = quantize_rows(w)
         b2codes, s2 = bit2_quantize(w)
         tp, st = ternary_quantize(w)
-        o = [buf.add(q8.tobytes()), buf.add(s8.astype(F32).tobytes()),
-             buf.add(pack_bit2(b2codes).tobytes()), buf.add(s2.tobytes()),
-             buf.add(pack_ternary(tp).tobytes()), buf.add(st.tobytes())]  # fmt: skip
+        o = [
+            buf.add(q8.tobytes()),
+            buf.add(s8.astype(F32).tobytes()),
+            buf.add(pack_bit2(b2codes).tobytes()),
+            buf.add(s2.tobytes()),
+            buf.add(pack_ternary(tp).tobytes()),
+            buf.add(st.tobytes()),
+        ]
         blocks.append((rows, TEST_COLS, *o))
     head = struct.pack("<II", len(blocks), off_x)
     for b in blocks:
@@ -108,8 +127,9 @@ def pack_ternary(t: np.ndarray) -> np.ndarray:
     return np.stack([plus, minus], -1).reshape(rows, -1)
 
 
-def write_image(shape: Shape, state: dict, path: Path, random: bool = False,
-                kernels: bool = True, seed: int = 1) -> bytes:  # fmt: skip
+def write_image(
+    shape: Shape, state: dict, path: Path, random: bool = False, kernels: bool = True, seed: int = 1
+) -> bytes:
     if shape.core not in CORE_ID:
         raise ValueError("UTLB holds G, S or R cores")
     order = tensor_order(shape)
@@ -137,11 +157,23 @@ def write_image(shape: Shape, state: dict, path: Path, random: bool = False,
     hd = shape.head if shape.core == "R" else (shape.n_heads if shape.core == "S" else 0)
     head = b"UTLB" + struct.pack(
         "<HBBHHHHHHIIIIIII",
-        1, CORE_ID[shape.core], 1 if random else 0,
-        shape.vocab, shape.d_model, shape.n_layers, shape.d_ff, hd, shape.rank,
-        shape.params, lab_arena(shape), t_off, len(order), test_off, total,
+        1,
+        CORE_ID[shape.core],
+        1 if random else 0,
+        shape.vocab,
+        shape.d_model,
+        shape.n_layers,
+        shape.d_ff,
+        hd,
+        shape.rank,
+        shape.params,
+        lab_arena(shape),
+        t_off,
+        len(order),
+        test_off,
+        total,
         zlib.crc32(body) & 0xFFFFFFFF,
-    )  # fmt: skip
+    )
     head += struct.pack("<f", shape.eps)
     head += b"\0" * (64 - len(head))
     data = head + body
@@ -187,8 +219,12 @@ def expected_checksums(shape: Shape, state: dict, seed: int = 1) -> list[tuple[s
         out.append((f"matvec/bit2/{rows}x{TEST_COLS}", _crc(y2)))
         t, st = ternary_quantize(w)
         acc = t @ xq.astype(np.int32)
-        out.append((f"matvec/tern/{rows}x{TEST_COLS}",
-                    _crc(((acc.astype(F32) * st).astype(F32) * xs).astype(F32))))  # fmt: skip
+        out.append(
+            (
+                f"matvec/tern/{rows}x{TEST_COLS}",
+                _crc(((acc.astype(F32) * st).astype(F32) * xs).astype(F32)),
+            )
+        )
         out.append((f"matvec/lut/{rows}x{TEST_COLS}", _crc(y2)))
     v = (F32(-8.0) + (np.arange(256, dtype=F32) + F32(0.5)) / F32(16.0)).astype(F32)
     out.append(("table/sigmoid", _crc(lut_sigmoid(v))))
@@ -225,8 +261,9 @@ def random_state(shape: Shape, seed: int, noise: float = 0.05) -> dict:
     return {k: v.detach().numpy().astype(F32) for k, v in m.state_dict().items()}
 
 
-def export_random(core: str, size: str, vocab: int, seed: int, out: Path,
-                  golden: str | None = None) -> None:  # fmt: skip
+def export_random(
+    core: str, size: str, vocab: int, seed: int, out: Path, golden: str | None = None
+) -> None:
     shape = find_shape(core, size, vocab)
     state = random_state(shape, seed)
     write_image(shape, state, out, random=True, seed=seed)

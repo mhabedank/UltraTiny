@@ -24,7 +24,7 @@ def _mats(s: Shape) -> list[tuple[str, int, int]]:
     """(name, rows, cols) of every int8 matrix a step touches, in step order."""
     d, ff, V = s.d_model, s.d_ff, s.vocab
     out = []
-    for li in range(s.n_layers):
+    for _ in range(s.n_layers):
         if s.core in ("T0", "T1"):
             hd = d // s.n_heads
             out += [("wq", d, d), ("wk", hd, d), ("wv", hd, d), ("wo", d, d)]
@@ -35,8 +35,16 @@ def _mats(s: Shape) -> list[tuple[str, int, int]]:
             out += [("w", 4 * d, d), ("r", s.n_heads * 4 * hd, hd), ("wo", d, d)]
         elif s.core == "R":
             r = s.rank
-            out += [("wr", d, d), ("wk", d, d), ("wv", d, d), ("aw", r, d), ("bw", d, r),
-                    ("aa", r, d), ("ba", d, r), ("wo", d, d)]  # fmt: skip
+            out += [
+                ("wr", d, d),
+                ("wk", d, d),
+                ("wv", d, d),
+                ("aw", r, d),
+                ("bw", d, r),
+                ("aa", r, d),
+                ("ba", d, r),
+                ("wo", d, d),
+            ]
         out += [("w1", ff, d), ("w2", d, ff)]
     out.append(("head", V, d))
     return out
@@ -57,7 +65,7 @@ def lab_arena(s: Shape) -> int:
 
 
 def costs(s: Shape, pos: int | None = None) -> dict:
-    d, ff, V, L = s.d_model, s.d_ff, s.vocab, s.n_layers
+    d, V, L = s.d_model, s.vocab, s.n_layers
     mats = _mats(s)
     macs = sum(r * c for _, r, c in mats)
     rows = sum(r for _, r, _ in mats)
@@ -127,8 +135,11 @@ def us_per_char(s: Shape, c: dict, board: list[dict] | None) -> dict:
 
 
 def eligible(c: dict, us: dict) -> dict:
-    t = "pending" if us.get("value") is None else (
-        "ok" if us["value"] <= US_PER_CHAR_LIMIT else "over")  # fmt: skip
+    t = (
+        "pending"
+        if us.get("value") is None
+        else ("ok" if us["value"] <= US_PER_CHAR_LIMIT else "over")
+    )
     return {
         "flash": "ok" if c["weight_bytes"] <= MODEL_LIMIT else "over",
         "arena": "ok" if c["arena_bytes"] <= ARENA_LIMIT else "over",

@@ -28,8 +28,9 @@ class _Model:
 
 
 class StepRef:
-    def __init__(self, stepper, alphabet: Alphabet, ctx_len: int, meta: dict | None = None,
-                 n_params: int = 0):  # fmt: skip
+    def __init__(
+        self, stepper, alphabet: Alphabet, ctx_len: int, meta: dict | None = None, n_params: int = 0
+    ):
         self.stepper = stepper
         self.cfg = _Cfg(ctx_len)
         self.m = _Model(alphabet, dict(meta or {}), n_params)
@@ -45,8 +46,9 @@ class StepRef:
         self.pos += 1
         return self.stepper.feed(token)
 
-    def generate_ids(self, prompt_ids, max_len=200, temperature=None, seed=1,
-                     record_logits=False, mask=None) -> dict:  # fmt: skip
+    def generate_ids(
+        self, prompt_ids, max_len=200, temperature=None, seed=1, record_logits=False, mask=None
+    ) -> dict:
         """Same loop and stop rules as reference.Reference.generate_ids."""
         self.reset()
         ab = self.m.alphabet
@@ -71,5 +73,9 @@ class StepRef:
             if ab.fn and fn_done(out):
                 break
             logits = self.feed(tok)
-        return {"prompt_tokens": prompt_ids, "tokens": out,
-                "text": ab.decode([t for t in out if t != EOS]), "logits": all_logits}  # fmt: skip
+        return {
+            "prompt_tokens": prompt_ids,
+            "tokens": out,
+            "text": ab.decode([t for t in out if t != EOS]),
+            "logits": all_logits,
+        }

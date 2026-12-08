@@ -1,0 +1,49 @@
+# Core lab (specs/011-kern-labor), running-text task (S1/S2) and partner cores of the hybrid
+# pre-experiment, chemistry, CPU. Corpus: the generated data of configs/chemie.toml (spec 003
+# sources) plus the reviewed short explanations, see lab/corpus.py (research R7).
+#   cd training && uv run ut lab sweep --config configs/lab/lm.toml --seeds 1,2,3
+#   cd training && uv run ut lab hybrid --config configs/lab/lm.toml --core G
+name = "lab-lm"
+
+[lab]
+topic = "chemie"
+task = "lm"
+suite = "../../../bench/suites/chemie"
+sizes = ["200k"]
+seeds = [1, 2, 3]
+cores = ["T0", "T1", "G", "S", "R"]
+
+[model]
+d_model = 128
+n_layers = 4
+n_heads = 4
+n_kv_heads = 1
+d_ff = 384
+ctx_len = 104
+
+[data]
+facts = [
+  "data/facts/wikidata_elemente_chemie.tsv",
+  "data/facts/chemie_rlp_*.tsv",
+  "data/facts/chemie_verbindungen.tsv",
+  "data/facts/chemie_reaktionen.tsv",
+  "data/facts/chemie_persona.tsv",
+  "data/facts/abweisen.tsv",
+]
+templates = ["data/templates/chemie.toml"]
+demo_prompts = "data/demo_chemie.tsv"
+explanations = ["data/facts/chemie_kurz.tsv"]
+noisy_copies = 3
+max_answer_len = 160
+
+[train]
+steps = 4000
+batch_size = 64
+lr = 2e-3
+min_lr = 1e-4
+warmup_steps = 100
+dropout = 0.1
+qat_steps = 400
+
+[eval]
+golden_cases = 24
