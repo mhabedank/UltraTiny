@@ -188,6 +188,10 @@ Entscheidungen für 012 und 013 liefert.
     gegen die heutige int8-Multiplikation, inklusive Entpacken der Bits. Erwartung laut Recherche
     vorsichtig: bei 60K Parametern +5 % Fehlerwert (Transformer) bis +28 % (SSM), auf dem ESP32-S3
     nur 1,71× schneller als Gleitkomma ([01 §3–4](../research/2026-11-architektur/01-performance-boost.md)).
+    Bewertung vom 2026-12-08 ([`subbit-gewichte`](../.specify/assessments/subbit-gewichte/decision.md)):
+    Ziel ist Tempo bei gleicher Parameterzahl, nicht 4× Parameter (mehr Parameter kosten Tempo, T2
+    liegt schon unter Budget). Reihenfolge: erst Zeit pro Zeichen auf dem Board aufteilen (Flash,
+    MAC, Gleitkomma), dann Kernel-Vergleich mit Arena-Bedarf, ternäres Training erst danach.
 - **Demo:** Laborbericht mit Empfehlung; Mikrobenchmark-Firmware läuft auf dem Board.
 
 ### Schritt 7 · Spec 012: Neuer Kern auf dem Board
