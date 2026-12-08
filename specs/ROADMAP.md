@@ -218,6 +218,11 @@ Ordnungszahl) und `int`/`dec`-Werte binär statt als Text: ca. 1,3 KB weniger be
 Ableger der geprüften und verworfenen Polynom-plus-Residual-Kodierung, Bewertung in
 [`.specify/assessments/polynom-residual-wissen/`](../.specify/assessments/polynom-residual-wissen/decision.md).
 
+Eigene Hardware (FPGA wie ULX3S/ECP5, eigener Chip über Tiny Tapeout) für Modelle auf Text- und
+Sensordaten: Überschlagsrechnung ohne Gegenprüfung in
+[`research/2026-11-hardware/`](../research/2026-11-hardware/README.md). Erst als Assess mit
+konkreter Frage wieder aufnehmen.
+
 ## Offene Punkte
 
 - **Constitution:** Neue Kerne (012) und das Flash-Gedächtnis (013) ändern Modellformat und
