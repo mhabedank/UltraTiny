@@ -277,9 +277,8 @@ def _shape_txt(g: dict, core: str, size: str) -> str:
     if not runs:
         return "nicht gemessen"
     s = runs[0]["shape"]
-    return f"{s['n_layers']} × {s['d_model']}, d_ff {s['d_ff']}, {s['params']:,} Parameter".replace(
-        ",", "."
-    )
+    params = f"{s['params']:,}".replace(",", ".")
+    return f"{s['n_layers']} × {s['d_model']}, d_ff {s['d_ff']}, {params} Parameter"
 
 
 # ---------------------------------------------------------------- gate 013 (FR-017)

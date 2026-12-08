@@ -6,7 +6,7 @@ Erzeugt aus 4 Lauf-Ergebnissen, 0 Board-Messwerten und 0 Hybrid-Ergebnissen; neu
 
 ### Spec 012: Kern (Schach, Größe 200k)
 
-**Urteil: offen.** Vorläufig: Spec 012 mit S bei 200k starten (3 × 80. d_ff 200. 219.600 Parameter), Arena 5840 B statt T0 18832 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.
+**Urteil: offen.** Vorläufig: Spec 012 mit S bei 200k starten (3 × 80, d_ff 200, 219.600 Parameter), Arena 5840 B statt T0 18832 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.
 
 | Bedingung | Zustand | Wert | Grenze |
 |---|---|---|---|
