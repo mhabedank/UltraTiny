@@ -1,7 +1,7 @@
-# Specification Quality Checklist: Drive-Cycle Generator (Fahrprofil)
+# Specification Quality Checklist: Disruption Notice Writer (Störungstext)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
-**Created**: 2026-12-08
+**Created**: 2026-12-09
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality
@@ -31,7 +31,7 @@
 
 ## Notes
 
-- The owner's open questions from the handoff (token representation, second dataset, resolution,
-  benchmark link) are left to `/speckit-clarify`; FR-003, FR-010 and FR-011 point there.
-- Board, budget and format terms (UTNY, arena, NodeMCU) are the project's constraints
-  (Constitution I, III), not design choices.
+- The owner's open questions (feed and licence, input path, S3 target, fallback target) go to
+  `/speckit-clarify`; the spec carries proposed defaults (SC-001 ≤ 10 % fallback, SC-002 ≥ 90 %).
+- Board, budget and format terms (UTNY, arena, NodeMCU) are project constraints (Constitution I,
+  III, IV), not design choices.
