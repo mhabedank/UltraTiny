@@ -2,7 +2,8 @@
 
 - **Slug**: mobility-domain
 - **Created**: 2026-12-08, überarbeitet 2026-12-09 (dritte Fassung)
-- **Recommended option**: Idee 1 (Störungs-Anzeiger), vom Inhaber am 2026-12-09 freigegeben
+- **Recommended option**: Idee 1 (Störungs-Anzeiger), vom Inhaber am 2026-12-09 freigegeben und
+  geschärft zur persönlichen Störungsauskunft (Fahrt bekannt, 2–3 Störungen, siehe `decision.md`)
 
 ## Verlauf
 
