@@ -123,7 +123,13 @@ def us_per_char(s: Shape, c: dict, board: list[dict] | None) -> dict:
     ]
     if steps:  # the measured step of this core and size; position 50 if present
         e = max(steps, key=lambda x: x.get("pos", 0))
-        return {"value": round(e["us_median"], 1), "source": "board"}
+        p = e.get("params") or s.params
+        if p == s.params:
+            return {"value": round(e["us_median"], 1), "source": "board"}
+        # same core and size, other vocabulary (another topic): scaled by the parameter count
+        return {"value": round(e["us_median"] * s.params / p, 1), "source": "board_scaled"}
+    if s.core == "T0" and s.size == "600k" and "total@52" in by:
+        return {"value": by["total@52"]["us_median"], "source": "board"}  # today's model shape
     mac = by.get("matvec/int8/512x128")
     if mac is None:
         return {"status": "not_measured", "reason": "no int8 matvec on the board"}

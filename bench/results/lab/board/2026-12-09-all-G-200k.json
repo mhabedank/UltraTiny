@@ -1,0 +1,183 @@
+{
+ "board": {
+  "area": "utlb",
+  "arena": 36864,
+  "heap": 10080,
+  "lab": 1,
+  "mhz": 160,
+  "ready": true,
+  "sdk": "2.2.2-dev(38a443e)"
+ },
+ "command": "all",
+ "entries": [
+  {
+   "arena": 640,
+   "bench": "matvec/int8/128x128",
+   "checksum": "10c4b65e",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 1375.0,
+   "us_worst": 3483
+  },
+  {
+   "arena": 640,
+   "bench": "matvec/bit2/128x128",
+   "checksum": "2512e9b0",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 2860.0,
+   "us_worst": 3467
+  },
+  {
+   "arena": 640,
+   "bench": "matvec/tern/128x128",
+   "checksum": "04ca583b",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 1293.0,
+   "us_worst": 1903
+  },
+  {
+   "arena": 2688,
+   "bench": "matvec/lut/128x128",
+   "checksum": "2512e9b0",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 1265.0,
+   "us_worst": 1382
+  },
+  {
+   "arena": 2176,
+   "bench": "matvec/int8/512x128",
+   "checksum": "48380568",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 13844.0,
+   "us_worst": 13863
+  },
+  {
+   "arena": 2176,
+   "bench": "matvec/bit2/512x128",
+   "checksum": "f5f84b30",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 11441.0,
+   "us_worst": 13732
+  },
+  {
+   "arena": 2176,
+   "bench": "matvec/tern/512x128",
+   "checksum": "1be2219c",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 5150.0,
+   "us_worst": 7439
+  },
+  {
+   "arena": 4224,
+   "bench": "matvec/lut/512x128",
+   "checksum": "f5f84b30",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 4473.0,
+   "us_worst": 6087
+  },
+  {
+   "arena": 0,
+   "bench": "table/sigmoid",
+   "checksum": "f48364be",
+   "host_checksum_ok": true,
+   "maxdiff": 0.007812,
+   "n": 256,
+   "reps": 5,
+   "us_median": 885.0,
+   "us_worst": 1104
+  },
+  {
+   "arena": 0,
+   "bench": "float/sigmoid",
+   "checksum": "e877d667",
+   "host_checksum_ok": true,
+   "n": 256,
+   "reps": 5,
+   "us_median": 3755.0,
+   "us_worst": 3892
+  },
+  {
+   "arena": 0,
+   "bench": "table/tanh",
+   "checksum": "b83d40d1",
+   "host_checksum_ok": true,
+   "maxdiff": 0.03124,
+   "n": 256,
+   "reps": 5,
+   "us_median": 885.0,
+   "us_worst": 1014
+  },
+  {
+   "arena": 0,
+   "bench": "float/tanh",
+   "checksum": "d36e5102",
+   "host_checksum_ok": true,
+   "n": 256,
+   "reps": 5,
+   "us_median": 4016.0,
+   "us_worst": 4034
+  },
+  {
+   "arena": 4192,
+   "bench": "core/G/218328@1",
+   "checksum": "bd108d8c",
+   "core": "G",
+   "host_checksum_ok": true,
+   "params": 218328,
+   "pos": 1,
+   "reps": 5,
+   "size": "200k",
+   "us_median": 57767.0,
+   "us_worst": 57830
+  },
+  {
+   "arena": 4192,
+   "bench": "core/G/218328@50",
+   "checksum": "10041993",
+   "core": "G",
+   "host_checksum_ok": true,
+   "params": 218328,
+   "pos": 50,
+   "reps": 5,
+   "size": "200k",
+   "us_median": 57905.0,
+   "us_worst": 57916
+  }
+ ],
+ "env": {
+  "checksum_note": "kernel/table checksums vs utlab-host (container); core checksums vs the Python int stepper on the Mac, same images (torch random weights differ between Mac and Linux)",
+  "commit": "88b9a3c7c52872fde01963e8bb2bb4432dd5cb50",
+  "date": "2026-12-09",
+  "host_only": false
+ },
+ "errors": [
+  {
+   "bench": "flash/rand32x8",
+   "error": "flash read failed"
+  }
+ ],
+ "format": "lab-board/1",
+ "image": {
+  "core": "G",
+  "d": 88,
+  "d_ff": 264,
+  "file": "G-200k.utlb",
+  "kind": "utlb",
+  "layers": 3,
+  "params": 218328,
+  "sha256": "2a3ab611616d1ecd97ef825988efa82a455619a2726ba086c686eaf9c4525927",
+  "size": 361616,
+  "size_label": "200k",
+  "vocab": 98
+ },
+ "lost": [
+  "flash"
+ ]
+}

@@ -1,0 +1,196 @@
+{
+ "board": {
+  "area": "utny",
+  "arena": 36864,
+  "heap": 10080,
+  "lab": 1,
+  "mhz": 160,
+  "ready": true,
+  "sdk": "2.2.2-dev(38a443e)"
+ },
+ "command": "profile",
+ "entries": [
+  {
+   "arena": 0,
+   "bench": "stage/embed@2",
+   "reps": 5,
+   "us_median": 338.0,
+   "us_worst": 338
+  },
+  {
+   "arena": 0,
+   "bench": "stage/norm@2",
+   "reps": 5,
+   "us_median": 3980.0,
+   "us_worst": 3981
+  },
+  {
+   "arena": 0,
+   "bench": "stage/qkv@2",
+   "reps": 5,
+   "us_median": 24439.0,
+   "us_worst": 24444
+  },
+  {
+   "arena": 0,
+   "bench": "stage/attn@2",
+   "reps": 5,
+   "us_median": 5043.0,
+   "us_worst": 5043
+  },
+  {
+   "arena": 0,
+   "bench": "stage/wo@2",
+   "reps": 5,
+   "us_median": 16203.0,
+   "us_worst": 16203
+  },
+  {
+   "arena": 0,
+   "bench": "stage/ffn@2",
+   "reps": 5,
+   "us_median": 86022.0,
+   "us_worst": 86023
+  },
+  {
+   "arena": 0,
+   "bench": "stage/head@2",
+   "reps": 5,
+   "us_median": 3093.0,
+   "us_worst": 3093
+  },
+  {
+   "arena": 35504,
+   "bench": "total@2",
+   "reps": 5,
+   "us_median": 139133.0,
+   "us_worst": 139139
+  },
+  {
+   "arena": 0,
+   "bench": "stage/embed@52",
+   "reps": 5,
+   "us_median": 344.0,
+   "us_worst": 345
+  },
+  {
+   "arena": 0,
+   "bench": "stage/norm@52",
+   "reps": 5,
+   "us_median": 3991.0,
+   "us_worst": 3992
+  },
+  {
+   "arena": 0,
+   "bench": "stage/qkv@52",
+   "reps": 5,
+   "us_median": 24511.0,
+   "us_worst": 24512
+  },
+  {
+   "arena": 0,
+   "bench": "stage/attn@52",
+   "reps": 5,
+   "us_median": 66851.0,
+   "us_worst": 66857
+  },
+  {
+   "arena": 0,
+   "bench": "stage/wo@52",
+   "reps": 5,
+   "us_median": 16325.0,
+   "us_worst": 16325
+  },
+  {
+   "arena": 0,
+   "bench": "stage/ffn@52",
+   "reps": 5,
+   "us_median": 86142.0,
+   "us_worst": 86149
+  },
+  {
+   "arena": 0,
+   "bench": "stage/head@52",
+   "reps": 5,
+   "us_median": 3084.0,
+   "us_worst": 3084
+  },
+  {
+   "arena": 35504,
+   "bench": "total@52",
+   "reps": 5,
+   "us_median": 201264.0,
+   "us_worst": 201271
+  },
+  {
+   "arena": 0,
+   "bench": "stage/embed@104",
+   "reps": 5,
+   "us_median": 342.0,
+   "us_worst": 343
+  },
+  {
+   "arena": 0,
+   "bench": "stage/norm@104",
+   "reps": 5,
+   "us_median": 3988.0,
+   "us_worst": 3989
+  },
+  {
+   "arena": 0,
+   "bench": "stage/qkv@104",
+   "reps": 5,
+   "us_median": 24591.0,
+   "us_worst": 24593
+  },
+  {
+   "arena": 0,
+   "bench": "stage/attn@104",
+   "reps": 5,
+   "us_median": 130702.0,
+   "us_worst": 130702
+  },
+  {
+   "arena": 0,
+   "bench": "stage/wo@104",
+   "reps": 5,
+   "us_median": 16298.0,
+   "us_worst": 16300
+  },
+  {
+   "arena": 0,
+   "bench": "stage/ffn@104",
+   "reps": 5,
+   "us_median": 86332.0,
+   "us_worst": 86332
+  },
+  {
+   "arena": 0,
+   "bench": "stage/head@104",
+   "reps": 5,
+   "us_median": 3095.0,
+   "us_worst": 3099
+  },
+  {
+   "arena": 35504,
+   "bench": "total@104",
+   "reps": 5,
+   "us_median": 265365.0,
+   "us_worst": 265365
+  }
+ ],
+ "env": {
+  "commit": "88b9a3c7c52872fde01963e8bb2bb4432dd5cb50",
+  "date": "2026-12-09",
+  "host_only": false
+ },
+ "errors": [],
+ "format": "lab-board/1",
+ "image": {
+  "file": "nodemcu.utny",
+  "kind": "utny",
+  "sha256": "ef7ab9be0ff676df5338c45af47e12a7f6a826ac60ebdc1ad0884250b0720bb0",
+  "size": 601404
+ },
+ "lost": []
+}

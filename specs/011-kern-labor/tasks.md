@@ -57,9 +57,9 @@ US4 hybrid (P2), US5 ternary (P3), US6 report (P1).
 - [X] T016 [US2] Implement `ut lab run` and `ut lab sweep` (resume, cores/sizes/seeds lists, budget) in `training/src/ultratiny/lab/commands.py`
 - [X] T017 [P] [US2] Tests `training/tests/test_lab_run.py`: smoke run per core on a tiny suite fixture writes a valid result (float and int blocks, costs, not-measured fields are not numbers)
 - [ ] T018 [US2] Run `ut lab shapes` for the chess and chemistry vocabularies and commit `training/configs/lab/shapes.toml`; time one chess run per core at 200k on CPU (SC-009) and note it in `specs/011-kern-labor/measurements.md`
-- [ ] T019 [US2] Run the chess `qa` sweep on CPU as far as the container allows (at least all cores at 200k, seed 1) and commit results under `bench/results/lab/runs/schach/qa/`
-- [ ] T020 [US2] Complete the chess sweep: 5 cores × 3 sizes × 3 seeds (`ut lab sweep --config configs/lab/schach.toml`), plus the second budget for the two best eligible cores at 200k (FR-010)
-- [ ] T021 [US2] 🖥️ Chemistry `qa` sweep on the Spark (`configs/lab/chemie.toml --device cuda`), results under `bench/results/lab/runs/chemie/qa/`
+- [X] T019 [US2] Run the chess `qa` sweep on CPU as far as the container allows (at least all cores at 200k, seed 1) and commit results under `bench/results/lab/runs/schach/qa/`
+- [ ] T020 [US2] 🖥️ Small plan (owner decision 2026-12-09): chemistry 600K, the two best cores + T0 with seeds 2 and 3, and the second budget for the two best (FR-010)
+- [ ] T021 [US2] 🖥️ Chemistry `qa` at 600K, all five cores, seed 1, on the Spark (200K seed 1 done), results under `bench/results/lab/runs/chemie/qa/`
 
 **Checkpoint**: core table cells exist for chess; chemistry cells exist or are open.
 
@@ -74,8 +74,8 @@ US4 hybrid (P2), US5 ternary (P3), US6 report (P1).
 - [X] T022 [US1] Implement split benchmarks in `runtime/lab/utlab_kernels.c` and `runtime/lab/utlab_bench.c`: int8 matvec 128 × 128 from a weight pointer (flash or RAM copy), with and without per-row rescale, `quantize`, `rmsnorm`, `softmax104` (research R10; contracts/lab-serial.md)
 - [X] T023 [US1] Implement `profile` and `split` in `firmware-nodemcu/src/lab_main.cpp`: open the UTNY in the model area with the product runtime, `ut_forward` with `clock_us`, positions 1/52/104, ≥ 5 reps, JSON lines; ready line with board info (data-model.md KernelBenchmark.name, KernelBenchmark.us_median, KernelBenchmark.us_worst, KernelBenchmark.reps, KernelBenchmark.arena, KernelBenchmark.checksum)
 - [X] T024 [US1] Implement the collector `tools/lab_board.py` (serial via `tools/devlib.py`, commands, resume after loss, host checksum comparison with `utlab-host`, board result file per contracts/lab-result.md; data-model.md KernelBenchmark.host_checksum_ok)
-- [ ] T025 [US1] Build `nodemcu-lab` (`pio run -e nodemcu-lab`) and the default env; record sizes in `specs/011-kern-labor/measurements.md`
-- [ ] T026 [US1] 🔌 Run `profile` and `split` with `chemie-nodemcu` (or `models/nodemcu.utny`), commit `bench/results/lab/board/*-profile.json` and `*-split.json`; check stage sum vs total (SC-001) and product vs lab firmware total (story 1 scenario 3)
+- [X] T025 [US1] Build `nodemcu-lab` (`pio run -e nodemcu-lab`) and the default env; record sizes in `specs/011-kern-labor/measurements.md`
+- [X] T026 [US1] 🔌 Run `profile` and `split` with `chemie-nodemcu` (or `models/nodemcu.utny`), commit `bench/results/lab/board/*-profile.json` and `*-split.json`; check stage sum vs total (SC-001) and product vs lab firmware total (story 1 scenario 3)
 
 ---
 
@@ -89,7 +89,7 @@ US4 hybrid (P2), US5 ternary (P3), US6 report (P1).
 - [X] T028 [US3] Implement matvec kernels int8 / 2-bit / ternary / LUT and sigmoid/tanh table vs float in `runtime/lab/utlab_kernels.c` (research R11), CRC32 checksums, arena accounting
 - [X] T029 [US3] Implement the G, S, R step from a UTLB image in `runtime/lab/utlab_cores.c` (static arena, no heap, aligned 32-bit reads only), bit-exact with `lab/intsim.py`
 - [X] T030 [US3] Implement the benchmark runner and `runtime/lab/host/utlab_host.c` (`--image`, `--golden`, commands `kernels`, `cores`, `split`), and tests `runtime/lab/tests/test_lab.c` with fixtures `runtime/lab/tests/fixtures/` (kernel checksums; G/S/R logits vs golden, bit-exact)
-- [X] T031 [US3] Implement `kernels`, `cores`, `flash` (0x120000–0x4FFFFF only, refuses overlaps) and `all` in `firmware-nodemcu/src/lab_main.cpp`
+- [X] T031 [US3] Implement `kernels`, `cores`, `flash` (0x120000–0x2FFFFF only, refuses overlaps) and `all` in `firmware-nodemcu/src/lab_main.cpp`
 - [X] T032 [P] [US3] Tests `training/tests/test_lab_export.py`: UTLB header/CRC, tensor order equals the C list, golden file round trip
 - [ ] T033 [US3] 🔌 Run `all` for G, S, R at 200k and 600k (random lab images), and T1 board speed via `tools/bench.py board` with the exported T1 UTNY; commit board results; `make nodemcu-restore` afterwards
 

@@ -6,7 +6,7 @@
  * - The model area (0x40258000, memory-mapped) holds either the product model (UTNY: commands
  *   profile, split) or a lab image (UTLB: kernels, cores). make nodemcu-restore puts the product
  *   firmware and model back (FR-002). The knowledge and classifier areas are never written.
- * - flash: random 32-byte ESP.flashRead from 0x120000-0x4FFFFF only (utlab_flash_range_ok).
+ * - flash: random 32-byte ESP.flashRead from 0x120000-0x2FFFFF only (utlab_flash_range_ok).
  */
 #include <Arduino.h>
 #include <ESP8266WiFi.h>

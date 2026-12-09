@@ -60,7 +60,7 @@ report rebuild < 1 min (SC-006); board kernel suite < 10 min per lab image.
 **Constraints**: product budgets unchanged and used as eligibility limits (FR-001): weights
 ≤ 619,315 B, arena ≤ 35,840 B, ≥ 5 chars/s, first character ≤ 2 s. Measuring firmware fits the
 firmware area (0x000000–0x057FFF). Knowledge image area and the classifier area are never written.
-Random flash reads only in 0x120000–0x4FFFFF.
+Random flash reads only in 0x120000–0x2FFFFF.
 
 **Scale/Scope**: 5 cores × 3 sizes × 3 seeds × 2 topics (`qa`) + 5 cores × 3 seeds (`lm`) + second
 budget for 2 cores × 3 seeds + hybrid 3 seeds × 3 sizes; 8 lab images on the board.

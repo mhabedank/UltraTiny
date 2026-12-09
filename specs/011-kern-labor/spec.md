@@ -293,8 +293,10 @@ board or GPU; check that each recommendation cites the numbers and the rule it f
   so the state fits the arena. New candidates need a new spec or a change of this list in a
   reviewed pull request.
 - **FR-006**: Each candidate MUST be built at about 60K, 200K and 600K parameters (±10 %), counting
-  all weights including embedding and output head, and trained with 3 seeds on the same data, steps
-  and schedule per topic.
+  all weights including embedding and output head, with the same data, steps and schedule per
+  topic. The decision runs (owner decision 2026-12-09, "kleiner Plan") are chemistry at 600K: all
+  five candidates with 1 seed, then the two best and T0 with 3 seeds. Other sizes and topics are
+  optional cross-checks (one seed is enough).
 - **FR-007**: Each candidate MUST have an integer simulation of its per-character step on the PC
   that uses only what the board kernel would use: int8 weights with one scale per row, int8
   activations, 32-bit integer accumulators, sigmoid/tanh/exp from lookup tables, and float only
@@ -308,8 +310,9 @@ board or GPU; check that each recommendation cites the numbers and the rule it f
   step, arena estimate computed the same way as the runtime computes its arena, operations per
   character (multiply-accumulates, table lookups, float operations) and estimated µs per character
   from the board kernel timings (story 3).
-- **FR-010**: The two best eligible candidates at 200K MUST also be trained at a second training
-  budget (half or double the steps), and the report MUST say whether their order holds.
+- **FR-010**: The two best eligible candidates at 600K (chemistry) MUST also be trained at a second
+  training budget (half or double the steps, one seed), and the report MUST say whether their
+  order holds.
 - **FR-011**: The chess topic MUST be runnable on a CPU-only machine; the chemistry topic MUST be
   runnable on the Spark with the same command and a config switch.
 - **FR-012**: Comparisons MUST use the noise thresholds of spec 007 (F1/F3/F4 ± 3 points, S1
@@ -391,9 +394,8 @@ board or GPU; check that each recommendation cites the numbers and the rule it f
 
 - **SC-001**: The time per character of today's model on the board is split into stages that add
   up to the measured total within 5 %, and into flash/MAC/float/rest.
-- **SC-002**: Every cell of the core table for the chess topic (5 candidates × 3 sizes × 3 seeds)
-  is measured; chemistry cells are measured or marked "not measured" with the Spark run named as
-  the open step.
+- **SC-002**: The chemistry core table at 600K is measured for all five candidates (1 seed) and for
+  the two best plus T0 with 3 seeds; every other cell is measured or marked "not measured".
 - **SC-003**: The integer simulation of T0 matches the C runtime on 100 % of the golden cases;
   every other candidate's integer result is reported next to its float result.
 - **SC-004**: Every board benchmark reports a median of at least 5 repetitions and a checksum
@@ -406,8 +408,9 @@ board or GPU; check that each recommendation cites the numbers and the rule it f
   stays", one for spec 013 and one for sub-bit weights, each citing the numbers and rule it follows.
 - **SC-008**: The product firmware and its tests are unchanged in behaviour: host tests, parity
   tests and the product firmware build pass as before.
-- **SC-009**: A chess-topic lab run of one candidate at one size and seed finishes on a 4-core CPU
-  in under 30 minutes.
+- **SC-009**: A chess-topic lab run of one candidate at 200K and one seed finishes on a 4-core CPU
+  in under 30 minutes (measured: T0 9, G 13, T1 16, S 32, R 48 minutes; R misses it, see
+  measurements.md).
 
 ## Assumptions
 

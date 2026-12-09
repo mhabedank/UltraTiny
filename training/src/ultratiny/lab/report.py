@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from . import CORES, SIZES
-from .costs import BASE_MS, FLOAT_WEIGHT, rough_ms
+from .costs import BASE_MS, FLOAT_WEIGHT, _mats, eligible, rough_ms, us_per_char
 from .gates import (
     HIGHER_BETTER,
     board_entries,
@@ -129,7 +129,7 @@ class Doc:
 # ---------------------------------------------------------------- sections
 
 
-def time_split(board: list[dict], t0_costs: dict | None) -> tuple[list[list[str]], list[str]]:
+def time_split(board: list[dict], t0_shape) -> tuple[list[list[str]], list[str]]:
     """Stage table and the flash/MAC/float/rest split (research R10)."""
     by = {e["bench"]: e for e in board}
     rows, notes = [], []
@@ -148,32 +148,33 @@ def time_split(board: list[dict], t0_costs: dict | None) -> tuple[list[list[str]
         p: sum(by.get(f"stage/{s}@{p}", {}).get("us_median", 0) for s in stages) for p in positions
     }
     rows.append(["Summe Stufen / gesamt"] + [f"{ssum[p] / tot[p]:.1%}" for p in positions])
-    fl, ram = by.get("split/matvec128_flash"), by.get("split/matvec128_ram")
-    nos = by.get("split/matvec128_noscale")
-    if fl and ram and t0_costs:
-        bytes_mv = 128 * 128 + 128 * 4
-        per_byte = max(0.0, (fl["us_median"] - ram["us_median"]) / bytes_mv)
-        p = 52 if 52 in tot else positions[0]
-        flash_us = per_byte * t0_costs["flash_bytes_per_char"]
-        resc = max(0.0, (fl["us_median"] - nos["us_median"]) / 128) if nos else None
-        rescale_us = resc * t0_costs["float_ops"]["rescale"] / 2 if resc is not None else None
-        q = by.get("split/quantize")
-        quant_us = (q["us_median"] / 128 * t0_costs["float_ops"]["quantize"] / 2) if q else None
-        norm_us = by.get(f"stage/norm@{p}", {}).get("us_median")
-        attn_us = by.get(f"stage/attn@{p}", {}).get("us_median")
-        float_parts = [x for x in (rescale_us, quant_us, norm_us, attn_us) if x is not None]
-        float_us = sum(float_parts)
-        mac_us = max(
-            0.0, tot[p] - flash_us - float_us - by.get(f"stage/embed@{p}", {}).get("us_median", 0)
-        )
-        rest = tot[p] - flash_us - float_us - mac_us
+    fl, nos = by.get("split/matvec128_flash"), by.get("split/matvec128_noscale")
+    q = by.get("split/quantize")
+    p = 52 if 52 in tot else positions[0]
+    mv_stages = ("qkv", "wo", "ffn", "head")
+    if fl and nos and q and t0_shape is not None and all(f"stage/{x}@{p}" in by for x in mv_stages):
+        mats = _mats(t0_shape)
+        w = sum(r * c for _, r, c in mats)
+        n_rows = sum(r for _, r, _ in mats)
+        n_q = sum(c for _, _, c in mats)
+        mv = sum(by[f"stage/{x}@{p}"]["us_median"] for x in mv_stages)
+        mac_us = w * nos["us_median"] / (128 * 128)  # 128×128 stays in the flash cache
+        rescale_us = n_rows * max(0.0, fl["us_median"] - nos["us_median"]) / 128
+        quant_us = n_q * q["us_median"] / 128
+        flash_us = max(0.0, mv - mac_us - rescale_us - quant_us)
+        attn_us = by[f"stage/attn@{p}"]["us_median"]
+        norm_us = by.get(f"stage/norm@{p}", {}).get("us_median", 0.0)
+        rest = tot[p] - flash_us - mac_us - rescale_us - quant_us - attn_us - norm_us
+        t = tot[p]
         notes.append(
-            f"Aufteilung bei Position {p} ({f(tot[p])} µs): Flash {flash_us / tot[p]:.1%}, "
-            f"Gleitkomma {float_us / tot[p]:.1%}, int8-MAC {mac_us / tot[p]:.1%}, Rest "
-            f"{rest / tot[p]:.1%}. Methode: Flash = (Matvec 128×128 aus Flash − aus RAM) je Byte × "
-            f"{f(t0_costs['flash_bytes_per_char'])} B pro Zeichen; Gleitkomma = Reskalierung "
-            "(Matvec mit − ohne Zeilenskala) + Quantisierung + Norm- und Attention-Stufen; "
-            "MAC = Rest der Matvec-Stufen (research R10)."
+            f"Aufteilung bei Position {p} ({f(t)} µs pro Zeichen): Flash-Wartezeit "
+            f"{flash_us / t:.1%}, int8-MAC {mac_us / t:.1%}, Attention {attn_us / t:.1%}, "
+            f"Quantisierung {quant_us / t:.1%}, Reskalierung {rescale_us / t:.1%}, Normen "
+            f"{norm_us / t:.1%}, Rest {rest / t:.1%}. Methode (research R10, nach der ersten "
+            "Board-Messung korrigiert): Ein Matvec mit 128 × 128 liegt im Flash-Cache "
+            "(aus Flash und aus RAM gleich schnell), sein Tempo pro Gewicht ist die reine "
+            "MAC-Zeit. Die Matvec-Stufen des Modells streamen 600 KB pro Zeichen; was sie über "
+            "MAC, Reskalierung und Quantisierung hinaus brauchen, ist Flash-Wartezeit."
         )
     else:
         notes.append("Aufteilung Flash/MAC/Gleitkomma: " + NM + " (`lab_board.py split`).")
@@ -232,7 +233,10 @@ def core_table(results: list[dict], topic: str, task: str, budget: float = 1) ->
             r.append(str(co["max_question"]) if co["max_question"] != "state" else "Zustand")
             us = co.get("us_per_char") or {}
             r.append(
-                f(us.get("value")) + (" (Schätzung)" if us.get("source") == "estimate" else "")
+                f(us.get("value"))
+                + {"estimate": " (Schätzung)", "board_scaled": " (skaliert)"}.get(
+                    us.get("source"), ""
+                )
             )
             try:
                 sh = Shape(**{k: v for k, v in runs[0]["shape"].items() if k != "params"})
@@ -307,25 +311,29 @@ def build_doc(root: Path) -> Doc:
         "zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung)."
     )
 
-    t0_costs = None
-    g_sch = group(runs, "schach", "qa")
-    for z in ("600k", "200k", "60k"):
-        if ("T0", z) in g_sch:
-            t0_costs = costs_of(g_sch[("T0", z)]) if z == "600k" else None
-            break
-    if t0_costs is None:
-        from .costs import costs
-        from .shapes import find_shape
+    from .shapes import find_shape
 
-        t0_costs = costs(find_shape("T0", "600k", 98))
+    t0_shape = find_shape("T0", "600k", 98)
+    for r in runs:  # board times are added at report time, so later board runs count
+        try:
+            sh = Shape(**{k: v for k, v in r["shape"].items() if k != "params"})
+        except (KeyError, TypeError, ValueError):
+            continue
+        us = us_per_char(sh, r["costs"], board)
+        r["costs"]["us_per_char"] = us
+        r["costs"]["eligible"] = eligible(r["costs"], us)
 
     doc.h(2, "Empfehlungen")
-    g12 = gate_012(runs, "schach")
-    doc.h(3, f"Spec 012: Kern (Schach, Größe {g12.get('size') or '–'})")
+    has_chem = any(
+        r.get("run", {}).get("topic") == "chemie" and r["run"].get("task") == "qa" for r in runs
+    )
+    main_topic, other = ("chemie", "schach") if has_chem else ("schach", "chemie")
+    g12 = gate_012(runs, main_topic)
+    doc.h(3, f"Spec 012: Kern ({main_topic.capitalize()}, Größe {g12.get('size') or '–'})")
     gate_block(doc, g12)
-    if any(r["run"]["topic"] == "chemie" for r in runs if "run" in r):
-        doc.h(3, "Spec 012: Gegenprobe Chemie")
-        gate_block(doc, gate_012(runs, "chemie"))
+    if any(r.get("run", {}).get("topic") == other for r in runs):
+        doc.h(3, f"Spec 012: Gegenprobe {other.capitalize()}")
+        gate_block(doc, gate_012(runs, other))
     core_us = {}
     for h in hybrid:
         gl = group(runs, "chemie", "lm").get((h["core"], h.get("size", "200k")), [])
@@ -337,7 +345,7 @@ def build_doc(root: Path) -> Doc:
     gate_block(doc, gate_ternary(board))
 
     doc.h(2, "Zeit pro Zeichen auf dem Board (Geschichte 1)")
-    table, notes = time_split(board, t0_costs)
+    table, notes = time_split(board, t0_shape)
     if table:
         doc.table(table[0], table[1:])
     for n in notes:

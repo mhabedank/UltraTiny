@@ -15,7 +15,7 @@
 
 static ut_model model_view; /* one copy for profile and split (RAM is tight on the ESP8266) */
 #define FLASH_LO 0x120000u /* first byte after the classifier area (layout.h) */
-#define FLASH_HI 0x500000u /* file system start (eagle.flash.4m.ultratiny.ld) */
+#define FLASH_HI 0x300000u /* file system start: mapped 0x40500000 = flash offset 0x300000 (eagle.flash.4m.ultratiny.ld) */
 
 typedef struct {
     uint32_t us[MAX_REPS];

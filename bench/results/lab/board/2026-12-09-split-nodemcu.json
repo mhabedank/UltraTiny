@@ -1,0 +1,82 @@
+{
+ "board": {
+  "area": "utny",
+  "arena": 36864,
+  "heap": 10080,
+  "lab": 1,
+  "mhz": 160,
+  "ready": true,
+  "sdk": "2.2.2-dev(38a443e)"
+ },
+ "command": "split",
+ "entries": [
+  {
+   "arena": 0,
+   "bench": "split/matvec128_flash",
+   "checksum": "2466cf91",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 1377.0,
+   "us_worst": 1448
+  },
+  {
+   "arena": 19008,
+   "bench": "split/matvec128_ram",
+   "checksum": "2466cf91",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 1219.0,
+   "us_worst": 1239
+  },
+  {
+   "arena": 0,
+   "bench": "split/matvec128_noscale",
+   "checksum": "235a4464",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 1196.0,
+   "us_worst": 1579
+  },
+  {
+   "arena": 0,
+   "bench": "split/quantize",
+   "checksum": "6af0bec4",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 489.0,
+   "us_worst": 567
+  },
+  {
+   "arena": 0,
+   "bench": "split/rmsnorm",
+   "checksum": "9270332b",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 284.0,
+   "us_worst": 422
+  },
+  {
+   "arena": 0,
+   "bench": "split/softmax104",
+   "checksum": "fabe28c6",
+   "host_checksum_ok": true,
+   "reps": 5,
+   "us_median": 1402.0,
+   "us_worst": 1488
+  }
+ ],
+ "env": {
+  "commit": "88b9a3c7c52872fde01963e8bb2bb4432dd5cb50",
+  "date": "2026-12-09",
+  "host_only": false
+ },
+ "errors": [],
+ "format": "lab-board/1",
+ "image": {
+  "file": "nodemcu.utny",
+  "kind": "utny",
+  "sha256": "ef7ab9be0ff676df5338c45af47e12a7f6a826ac60ebdc1ad0884250b0720bb0",
+  "size": 601404
+ },
+ "lost": []
+}

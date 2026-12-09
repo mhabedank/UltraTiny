@@ -28,6 +28,7 @@ ARENA_SHARE = 0.5
 SPEEDUP = 1.05
 SIZE_ORDER = ("600k", "200k", "60k")
 RECURRENT = ("G", "S", "R")
+MIN_SEEDS = 3
 
 
 # ---------------------------------------------------------------- loading
@@ -201,6 +202,16 @@ def gate_012(results: list[dict], topic: str = "schach") -> dict:
                 st,
                 co["arena_bytes"],
                 int(ARENA_SHARE * t0_arena),
+            )
+        )
+        seeds = min(stats(runs, "F1")["n"], stats(t0, "F1")["n"])
+        conds.append(
+            _cond(
+                f"{core}:seeds",
+                f"{core} und T0 mit mindestens {MIN_SEEDS} Seeds (FR-006)",
+                "met" if seeds >= MIN_SEEDS else "not_measured",
+                seeds,
+                MIN_SEEDS,
             )
         )
         el = is_eligible(eligibility(runs))
