@@ -105,7 +105,9 @@ def train_core(
             idx = gen.integers(0, len(examples), size=cfg.train.batch_size)
             x, y = make_batch(examples, idx, device)
         else:
-            x, y = lm_batch(tokens, gen, cfg.train.batch_size, min(LM_WINDOW, shape.ctx_len), device)
+            x, y = lm_batch(
+                tokens, gen, cfg.train.batch_size, min(LM_WINDOW, shape.ctx_len), device
+            )
         logits = model(x)
         loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1))
         if not torch.isfinite(loss):
