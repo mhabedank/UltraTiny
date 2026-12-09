@@ -6,7 +6,7 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 @media (prefers-color-scheme: dark){body{background:#111;color:#eee}th{background:#222}th,td{border-color:#444}}
 </style></head><body><main>
 <h1>Kern-Labor: Laborbericht (Spec 011)</h1>
-<p>Erzeugt aus 10 Lauf-Ergebnissen, 55 Board-Messwerten und 0 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).</p>
+<p>Erzeugt aus 13 Lauf-Ergebnissen, 55 Board-Messwerten und 1 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).</p>
 <h2>Empfehlungen</h2>
 <h3>Spec 012: Kern (Chemie, Größe 200k)</h3>
 <p>**Urteil: offen.** Vorläufig: Spec 012 mit G bei 200k starten (3 × 80, d_ff 240, 181.520 Parameter), Arena 3856 B statt T0 18800 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.</p>
@@ -65,9 +65,12 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 <tr><td>T1 in den Produkt-Budgets (FR-001)</td><td>erfüllt</td><td>–</td><td>–</td></tr>
 </tbody></table>
 <h3>Spec 013: Flash-Gedächtnis mit Mischer</h3>
-<p>**Urteil: offen.** Hybrid-Vorversuch noch nicht gelaufen.</p>
+<p>**Urteil: offen.** Spec 013 noch nicht entschieden: Bedingungen ohne Messung sind offen. Die PC-Bedingungen sind erfüllt.</p>
 <table><thead><tr><th>Bedingung</th><th>Zustand</th><th>Wert</th><th>Grenze</th></tr></thead><tbody>
-<tr><td>Hybrid-Vorversuch gelaufen</td><td>nicht gemessen</td><td>–</td><td>–</td></tr>
+<tr><td>S1 Mischung@1 MB um mehr als die Rauschschwelle unter Kern allein (3 Seeds)</td><td>erfüllt</td><td>0.3599</td><td>0.0932</td></tr>
+<tr><td>Gewinn wächst mit der Tabellengröße</td><td>erfüllt</td><td>0.25: 0.2748, 1: 0.3599</td><td>–</td></tr>
+<tr><td>8 zufällige Flash-Lesezugriffe &lt; 5 % der Zeit pro Zeichen</td><td>erfüllt</td><td>0.0014</td><td>0.05</td></tr>
+<tr><td>S3 nicht schlechter (Bewertungsbogen)</td><td>nicht gemessen</td><td>–</td><td>–</td></tr>
 </tbody></table>
 <h3>Sub-Bit-Gewichte (ternär / 2 Bit)</h3>
 <p>**Urteil: go.** Ternäres Training verfolgen: lut/512 ist 3.095× so schnell wie int8 (FR-020).</p>
@@ -108,7 +111,11 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 <p>„Tempo grob geschätzt“ ist keine Messung: die Board-Messung des heutigen Modells (T0 600K, 4,8 Zeichen/s ≈ 208 ms pro Zeichen) skaliert mit den Rechenoperationen pro Zeichen (int8-MACs + Tabellenzugriffe + 10 × Software-Gleitkomma; der Faktor 10 ist angenommen, bis die Zeitaufteilung auf dem Board ihn misst). Zielwert ≥ 5 Zeichen/s.</p>
 <p>nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, T0 600k, T1 600k, G 600k, S 600k, R 600k.</p>
 <h2>Kernvergleich Chemie, Fließtext (S1/S2)</h2>
-<p>nicht gemessen.</p>
+<table><thead><tr><th>Kern</th><th>Größe</th><th>Parameter</th><th>Gewichte B</th><th>Arena B</th><th>Zustand B</th><th>S1 int</th><th>S2 int</th><th>S1 float</th><th>S1 vs T0</th><th>max. Frage</th><th>µs/Zeichen (Board)</th><th>Tempo grob geschätzt</th><th>Budget</th></tr></thead><tbody>
+<tr><td>G</td><td>200k</td><td>217.800</td><td>225.560</td><td>4.160</td><td>1.056</td><td>4.07 ± 0.05 (3)</td><td>0.0 ± 0.0 (3)</td><td>4.07 ± 0.05 (3)</td><td>nicht gemessen</td><td>Zustand</td><td>57765.0 (skaliert)</td><td>66 ms ≈ 15,1 Z/s</td><td>ok</td></tr>
+</tbody></table>
+<p>„Tempo grob geschätzt“ ist keine Messung: die Board-Messung des heutigen Modells (T0 600K, 4,8 Zeichen/s ≈ 208 ms pro Zeichen) skaliert mit den Rechenoperationen pro Zeichen (int8-MACs + Tabellenzugriffe + 10 × Software-Gleitkomma; der Faktor 10 ist angenommen, bis die Zeitaufteilung auf dem Board ihn misst). Zielwert ≥ 5 Zeichen/s.</p>
+<p>nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, T0 200k, T1 200k, S 200k, R 200k, T0 600k, T1 600k, G 600k, S 600k, R 600k.</p>
 <h2>Zweites Trainingsbudget (FR-010)</h2>
 <p>nicht gemessen.</p>
 <h2>Kernel und Kern-Schritte auf dem Board (Geschichte 3)</h2>
@@ -140,7 +147,14 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 <tr><td>table/tanh</td><td>885.0</td><td>1.014</td><td>5</td><td>0</td><td>gleich</td></tr>
 </tbody></table>
 <h2>Hybrid-Vorversuch (Geschichte 4)</h2>
-<p>nicht gemessen.</p>
+<p>Partner-Kern G (200k), S1 Themenhälfte in Bit pro Zeichen, Mischer 243 Parameter, Arena Kern 4.160 B, mit Mischer 4.928 B.</p>
+<table><thead><tr><th>Variante</th><th>S1 Thema</th></tr></thead><tbody>
+<tr><td>Kern allein</td><td>3.549 ± 0.047 (3)</td></tr>
+<tr><td>PPM allein, 0.25 MB</td><td>5.193 (1)</td></tr>
+<tr><td>PPM allein, 1 MB</td><td>5.037 (1)</td></tr>
+<tr><td>Mischung, 0.25 MB</td><td>3.274 ± 0.049 (3)</td></tr>
+<tr><td>Mischung, 1 MB</td><td>3.189 ± 0.034 (3)</td></tr>
+</tbody></table>
 <h2>Offene Messungen</h2>
-<ul><li>Gate 012: G und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: R und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: S und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: T1 und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 013: Hybrid-Vorversuch gelaufen</li></ul>
+<ul><li>Gate 012: G und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: R und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: S und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: T1 und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 013: S3 nicht schlechter (Bewertungsbogen)</li></ul>
 </main></body></html>

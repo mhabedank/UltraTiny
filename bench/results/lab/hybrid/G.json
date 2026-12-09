@@ -1,0 +1,78 @@
+{
+ "arena_core": 4160,
+ "arena_mix": 4928,
+ "core": "G",
+ "core_s1": [
+  3.5975,
+  3.5433,
+  3.5047
+ ],
+ "corpus": {
+  "chars": 999949,
+  "dropped_s1_overlap": 0,
+  "holdout": 0.05,
+  "holdout_tokens": 49998,
+  "lines": 13768,
+  "sha256": "c3b6c49218fe472c1068bc903d0caeddbc8ea434b7a3219d1f693f2a927445ca",
+  "train_tokens": 949951
+ },
+ "env": {
+  "commit": "05115500ec7bd234332d231bb1999d614b237959-dirty",
+  "date": "2026-12-09",
+  "host": "vm"
+ },
+ "format": "lab-hybrid/1",
+ "mix": {
+  "0.25": [
+   3.3292,
+   3.2387,
+   3.2532
+  ],
+  "1": [
+   3.2275,
+   3.1666,
+   3.1718
+  ]
+ },
+ "mixer_params": 243,
+ "ppm": {
+  "0.25": [
+   5.1932
+  ],
+  "1": [
+   5.0375
+  ]
+ },
+ "seeds": [
+  1,
+  2,
+  3
+ ],
+ "size": "200k",
+ "tables": {
+  "0.25": {
+   "corpus_sha256": "c3b6c49218fe472c1068bc903d0caeddbc8ea434b7a3219d1f693f2a927445ca",
+   "orders": 8,
+   "rows": 8192,
+   "settings": {
+    "hash": "fnv1a32",
+    "row": 32,
+    "slots": 15
+   },
+   "sha256": "65c0db9df6fac9ddb1f98b498c3209b2a03fc6a7275674798a5a4ddcc4780046",
+   "size_bytes": 262144
+  },
+  "1": {
+   "corpus_sha256": "c3b6c49218fe472c1068bc903d0caeddbc8ea434b7a3219d1f693f2a927445ca",
+   "orders": 8,
+   "rows": 32768,
+   "settings": {
+    "hash": "fnv1a32",
+    "row": 32,
+    "slots": 15
+   },
+   "sha256": "c0a1b09590b574bffbafd1b1126d48de38b9e0280b9fe08dfca7615ca2e18085",
+   "size_bytes": 1048576
+  }
+ }
+}

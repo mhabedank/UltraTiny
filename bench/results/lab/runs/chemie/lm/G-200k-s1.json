@@ -1,0 +1,432 @@
+{
+ "corpus": {
+  "chars": 999949,
+  "dropped_s1_overlap": 0,
+  "holdout": 0.05,
+  "holdout_tokens": 49998,
+  "lines": 13768,
+  "sha256": "c3b6c49218fe472c1068bc903d0caeddbc8ea434b7a3219d1f693f2a927445ca",
+  "train_tokens": 949951
+ },
+ "costs": {
+  "arena_bytes": 4160,
+  "eligible": {
+   "arena": "ok",
+   "flash": "ok",
+   "time": "ok"
+  },
+  "flash_bytes_per_char": 225648,
+  "float_ops": {
+   "cell": 1056,
+   "quantize": 3872,
+   "rescale": 3880,
+   "rmsnorm": 1848
+  },
+  "macs": 217184,
+  "max_question": "state",
+  "state_bytes": 1056,
+  "table_lookups": 264,
+  "us_per_char": {
+   "source": "board_scaled",
+   "value": 57765.0
+  },
+  "weight_bytes": 225560
+ },
+ "env": {
+  "commit": "05115500ec7bd234332d231bb1999d614b237959",
+  "date": "2026-12-09",
+  "host": "vm"
+ },
+ "float": {
+  "F1": {
+   "reason": "no unseen set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F2": {
+   "reason": "no fact items",
+   "status": "not_measured",
+   "value": null
+  },
+  "F3": {
+   "reason": "no unknown/offtopic sets",
+   "status": "not_measured",
+   "value": null
+  },
+  "F4": {
+   "reason": "no unseen set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F5": {
+   "reason": "no short-test set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F8": {
+   "reason": "no robust set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F9": {
+   "reason": "no reverse set",
+   "status": "not_measured",
+   "value": null
+  },
+  "S1": {
+   "detail": {
+    "chars": 20942,
+    "coverage": 100.0,
+    "general": 4.6714,
+    "topic": 3.598
+   },
+   "status": "measured",
+   "value": 4.1148
+  },
+  "S2": {
+   "detail": {
+    "curve": {
+     "128": 0.0,
+     "16": 0.0,
+     "192": 0.0,
+     "256": 0.0,
+     "32": 0.0,
+     "416": 0.0,
+     "64": 0.0,
+     "96": 0.0
+    }
+   },
+   "n": 104,
+   "status": "measured",
+   "value": 0
+  },
+  "S3": {
+   "reason": "not rated",
+   "status": "not_measured",
+   "value": null
+  },
+  "too_long": 0
+ },
+ "format": "lab-run/1",
+ "int": {
+  "F1": {
+   "reason": "no unseen set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F2": {
+   "reason": "no fact items",
+   "status": "not_measured",
+   "value": null
+  },
+  "F3": {
+   "reason": "no unknown/offtopic sets",
+   "status": "not_measured",
+   "value": null
+  },
+  "F4": {
+   "reason": "no unseen set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F5": {
+   "reason": "no short-test set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F8": {
+   "reason": "no robust set",
+   "status": "not_measured",
+   "value": null
+  },
+  "F9": {
+   "reason": "no reverse set",
+   "status": "not_measured",
+   "value": null
+  },
+  "S1": {
+   "detail": {
+    "chars": 20942,
+    "coverage": 100.0,
+    "general": 4.6688,
+    "topic": 3.5975
+   },
+   "status": "measured",
+   "value": 4.1133
+  },
+  "S2": {
+   "detail": {
+    "curve": {
+     "128": 0.0,
+     "16": 0.0,
+     "192": 0.0,
+     "256": 0.0,
+     "32": 0.0,
+     "416": 0.0,
+     "64": 0.0,
+     "96": 0.0
+    }
+   },
+   "n": 104,
+   "status": "measured",
+   "value": 0
+  },
+  "S3": {
+   "reason": "not rated",
+   "status": "not_measured",
+   "value": null
+  },
+  "bench": {
+   "board": null,
+   "complete": false,
+   "env": {
+    "commit": "05115500ec7b",
+    "date": "2026-12-09",
+    "host": "vm",
+    "jobs": 1,
+    "tool": "bench 1"
+   },
+   "events": [],
+   "format": 1,
+   "items": [],
+   "kind": "pc",
+   "knowledge": null,
+   "kpis": {
+    "F1": {
+     "reason": "no unseen set",
+     "status": "not_measured",
+     "value": null
+    },
+    "F2": {
+     "reason": "no fact items",
+     "status": "not_measured",
+     "value": null
+    },
+    "F3": {
+     "reason": "no unknown/offtopic sets",
+     "status": "not_measured",
+     "value": null
+    },
+    "F4": {
+     "reason": "no unseen set",
+     "status": "not_measured",
+     "value": null
+    },
+    "F5": {
+     "reason": "no short-test set",
+     "status": "not_measured",
+     "value": null
+    },
+    "F6": {
+     "reason": "no reference facts",
+     "status": "not_measured",
+     "value": null
+    },
+    "F7": {
+     "reason": "no knowledge image",
+     "status": "not_measured",
+     "value": null
+    },
+    "F8": {
+     "reason": "no robust set",
+     "status": "not_measured",
+     "value": null
+    },
+    "F9": {
+     "reason": "no reverse set",
+     "status": "not_measured",
+     "value": null
+    },
+    "R1": {
+     "reason": "board KPI",
+     "status": "not_measured",
+     "value": null
+    },
+    "R2": {
+     "status": "measured",
+     "value": 225560
+    },
+    "R3": {
+     "status": "measured",
+     "value": 0
+    },
+    "R4": {
+     "reason": "F6 is 0 or not measured",
+     "status": "not_measured",
+     "value": null
+    },
+    "R5": {
+     "reason": "no knowledge image",
+     "status": "not_measured",
+     "value": null
+    },
+    "S1": {
+     "detail": {
+      "chars": 20942,
+      "coverage": 100.0,
+      "general": 4.6688,
+      "topic": 3.5975
+     },
+     "status": "measured",
+     "value": 4.1133
+    },
+    "S2": {
+     "detail": {
+      "curve": {
+       "128": 0.0,
+       "16": 0.0,
+       "192": 0.0,
+       "256": 0.0,
+       "32": 0.0,
+       "416": 0.0,
+       "64": 0.0,
+       "96": 0.0
+      }
+     },
+     "n": 104,
+     "status": "measured",
+     "value": 0
+    },
+    "S3": {
+     "reason": "not rated",
+     "status": "not_measured",
+     "value": null
+    },
+    "T1": {
+     "reason": "board KPI",
+     "status": "not_measured",
+     "value": null
+    },
+    "T2": {
+     "reason": "board KPI",
+     "status": "not_measured",
+     "value": null
+    },
+    "T3": {
+     "reason": "board KPI",
+     "status": "not_measured",
+     "value": null
+    }
+   },
+   "label": "lab-G-200k",
+   "model": {
+    "arch": "G",
+    "arena": 4160,
+    "ctx_len": 104,
+    "name": "lab-G-200k",
+    "params": 217800,
+    "seed": 1,
+    "size": 225560,
+    "vocab": 92
+   },
+   "overlap": {
+    "kurzarbeit": "unknown",
+    "offtopic": "unknown",
+    "reverse": "unknown",
+    "robust": "unknown",
+    "s3": "unknown",
+    "unknown": "unknown",
+    "unseen": "unknown"
+   },
+   "suite": {
+    "files": {
+     "../../../training/data/eval/kurzarbeit.tsv": "cd2a36bfba2b0a267831dba497ad1f0197675a9d3ff39d6c86e87711bcf60aaa",
+     "facts.tsv": "b7accae0d05e9f3884eec895716245464965380412a8d27d9e5c3bad5bb80496",
+     "sets/offtopic.tsv": "ae48d2a704719c41b0c1efa78ea89c57b0173c59de0bd2acfd90d2898982932f",
+     "sets/reverse.tsv": "5df9a6b0549508a2bcb6d657e6702d3ba00b85f8b45c2dd01fb8833d209a65e0",
+     "sets/robust.tsv": "c04419d9abf22b583fe60adb61ba0c352b06231ac1ccfb58828a553bb7c6ac83",
+     "sets/s3.tsv": "a7b44b440895061198542e502326b0a6759fb97b46adfd4064b6eb422492e5af",
+     "sets/unknown.tsv": "911cae0761a5d11129ed97aa579c587da11f0ce229586cbeef9209e2f2ea3a49",
+     "sets/unseen.tsv": "82d67ffebba329d34b2b2d79ec77e1e03602bc47f9d93d4688c0c2cc55b6e6fb",
+     "text/s1.txt": "ee3cd90aebc50cc11da1207677f4e44da3572de16de4074b33bb4073a1414a61",
+     "text/s2.tsv": "8454ea3a470c3f3c245344bfe11ec939d8f5acc34aff2dec43899ec8334da91c"
+    },
+    "name": "chemie",
+    "s2_distances": [
+     16,
+     32,
+     64,
+     96,
+     128,
+     192,
+     256,
+     416
+    ],
+    "sets": {
+     "facts": "v1:b7accae0d05e",
+     "kurzarbeit": "v1:cd2a36bfba2b",
+     "offtopic": "v1:ae48d2a70471",
+     "reverse": "v1:5df9a6b05495",
+     "robust": "v1:c04419d9abf2",
+     "s1": "v1:ee3cd90aebc5",
+     "s2": "v1:8454ea3a470c",
+     "s3": "v1:a7b44b440895",
+     "unknown": "v1:911cae0761a5",
+     "unseen": "v1:82d67ffebba3"
+    },
+    "thresholds": {
+     "F1": 3.0,
+     "F2": 0.5,
+     "F3": 3.0,
+     "F4": 3.0,
+     "F5": 3.0,
+     "F6": "1%",
+     "F8": 3.0,
+     "F9": 3.0,
+     "R1": "exact",
+     "R2": "exact",
+     "R3": "exact",
+     "R4": "exact",
+     "S1": 0.02,
+     "S2": "1 step",
+     "S3": 2,
+     "T1": "5%",
+     "T2": "5%",
+     "T3": "5%"
+    },
+    "version": 1
+   }
+  },
+  "saturations": 0,
+  "too_long": 0
+ },
+ "run": {
+  "budget": 1.0,
+  "config": "lm.toml",
+  "core": "G",
+  "force_gate": false,
+  "seed": 1,
+  "size": "200k",
+  "status": "ok",
+  "task": "lm",
+  "topic": "chemie",
+  "weights": "int8"
+ },
+ "shape": {
+  "core": "G",
+  "ctx_len": 104,
+  "d_ff": 264,
+  "d_model": 88,
+  "eps": 1e-05,
+  "head": 0,
+  "n_heads": 0,
+  "n_layers": 3,
+  "params": 217800,
+  "rank": 0,
+  "size": "200k",
+  "vocab": 92
+ },
+ "threshold": {},
+ "train": {
+  "data_sha256": "d25696a6fe7654c99d435e239252b81fec8632ef91cc7bac2c018aff2771ca0e",
+  "device": "cpu",
+  "final_loss": 0.3499477869272232,
+  "git_commit": "05115500ec7bd234332d231bb1999d614b237959",
+  "qat_steps": 400,
+  "steps": 4400,
+  "threads": 4,
+  "torch": "2.15.0+cpu",
+  "train_examples": 949951,
+  "wall_time_s": 848.3
+ }
+}

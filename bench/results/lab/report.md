@@ -1,6 +1,6 @@
 # Kern-Labor: Laborbericht (Spec 011)
 
-Erzeugt aus 10 Lauf-Ergebnissen, 55 Board-Messwerten und 0 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).
+Erzeugt aus 13 Lauf-Ergebnissen, 55 Board-Messwerten und 1 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).
 
 ## Empfehlungen
 
@@ -68,11 +68,14 @@ Erzeugt aus 10 Lauf-Ergebnissen, 55 Board-Messwerten und 0 Hybrid-Ergebnissen; n
 
 ### Spec 013: Flash-Gedächtnis mit Mischer
 
-**Urteil: offen.** Hybrid-Vorversuch noch nicht gelaufen.
+**Urteil: offen.** Spec 013 noch nicht entschieden: Bedingungen ohne Messung sind offen. Die PC-Bedingungen sind erfüllt.
 
 | Bedingung | Zustand | Wert | Grenze |
 |---|---|---|---|
-| Hybrid-Vorversuch gelaufen | nicht gemessen | – | – |
+| S1 Mischung@1 MB um mehr als die Rauschschwelle unter Kern allein (3 Seeds) | erfüllt | 0.3599 | 0.0932 |
+| Gewinn wächst mit der Tabellengröße | erfüllt | 0.25: 0.2748, 1: 0.3599 | – |
+| 8 zufällige Flash-Lesezugriffe < 5 % der Zeit pro Zeichen | erfüllt | 0.0014 | 0.05 |
+| S3 nicht schlechter (Bewertungsbogen) | nicht gemessen | – | – |
 
 ### Sub-Bit-Gewichte (ternär / 2 Bit)
 
@@ -128,7 +131,13 @@ nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, T0 600k, T1 600k, G 600k, S
 
 ## Kernvergleich Chemie, Fließtext (S1/S2)
 
-nicht gemessen.
+| Kern | Größe | Parameter | Gewichte B | Arena B | Zustand B | S1 int | S2 int | S1 float | S1 vs T0 | max. Frage | µs/Zeichen (Board) | Tempo grob geschätzt | Budget |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| G | 200k | 217.800 | 225.560 | 4.160 | 1.056 | 4.07 ± 0.05 (3) | 0.0 ± 0.0 (3) | 4.07 ± 0.05 (3) | nicht gemessen | Zustand | 57765.0 (skaliert) | 66 ms ≈ 15,1 Z/s | ok |
+
+„Tempo grob geschätzt“ ist keine Messung: die Board-Messung des heutigen Modells (T0 600K, 4,8 Zeichen/s ≈ 208 ms pro Zeichen) skaliert mit den Rechenoperationen pro Zeichen (int8-MACs + Tabellenzugriffe + 10 × Software-Gleitkomma; der Faktor 10 ist angenommen, bis die Zeitaufteilung auf dem Board ihn misst). Zielwert ≥ 5 Zeichen/s.
+
+nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, T0 200k, T1 200k, S 200k, R 200k, T0 600k, T1 600k, G 600k, S 600k, R 600k.
 
 ## Zweites Trainingsbudget (FR-010)
 
@@ -166,7 +175,15 @@ nicht gemessen.
 
 ## Hybrid-Vorversuch (Geschichte 4)
 
-nicht gemessen.
+Partner-Kern G (200k), S1 Themenhälfte in Bit pro Zeichen, Mischer 243 Parameter, Arena Kern 4.160 B, mit Mischer 4.928 B.
+
+| Variante | S1 Thema |
+|---|---|
+| Kern allein | 3.549 ± 0.047 (3) |
+| PPM allein, 0.25 MB | 5.193 (1) |
+| PPM allein, 1 MB | 5.037 (1) |
+| Mischung, 0.25 MB | 3.274 ± 0.049 (3) |
+| Mischung, 1 MB | 3.189 ± 0.034 (3) |
 
 ## Offene Messungen
 
@@ -174,4 +191,4 @@ nicht gemessen.
 - Gate 012: R und T0 mit mindestens 3 Seeds (FR-006)
 - Gate 012: S und T0 mit mindestens 3 Seeds (FR-006)
 - Gate 012: T1 und T0 mit mindestens 3 Seeds (FR-006)
-- Gate 013: Hybrid-Vorversuch gelaufen
+- Gate 013: S3 nicht schlechter (Bewertungsbogen)
