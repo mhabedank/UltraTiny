@@ -33,7 +33,10 @@ def test_smoke_run(core, tmp_path):
             v = saved[mode][k]
             assert v.get("status") == "measured" and isinstance(v["value"], (int, float))
         assert saved[mode]["S1"].get("value") is None  # qa runs never claim S1
-    assert saved["costs"]["eligible"]["time"] == "pending"
+    # time: "pending" without board results, else from the committed board measurements
+    assert saved["costs"]["eligible"]["time"] in ("pending", "ok", "over")
+    us = saved["costs"]["us_per_char"]
+    assert us.get("status") == "not_measured" or us["value"] > 0
     assert r["shape"]["core"] == core
 
 
