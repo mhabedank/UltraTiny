@@ -163,6 +163,7 @@ def run(
     out_root: Path | None = None,
     results: Path | None = None,
     force_gate: bool = False,
+    board_dir: Path | None = None,
     log=print,
 ) -> dict:
     from ..bench.pc import run_pc
@@ -173,10 +174,11 @@ def run(
     task = task or lc.task
     out_root = Path(out_root or TRAINING / "runs" / "lab")
     results = Path(results or REPO / "bench" / "results" / "lab" / "runs")
+    board_dir = Path(board_dir or REPO / "bench" / "results" / "lab" / "board")
     if weights == "ternary":
         from .gates import ternary_gate_open
 
-        ok, why = ternary_gate_open(REPO / "bench" / "results" / "lab" / "board")
+        ok, why = ternary_gate_open(board_dir)
         if not ok and not force_gate:
             raise SystemExit(f"kernel gate not met ({why}); ternary training refused (FR-020)")
 
@@ -239,7 +241,7 @@ def run(
                 margin="0",
             )
         )
-    board = _board_entries()
+    board = _board_entries(board_dir)
     costs = full_costs(shape, board)
     info = {
         "arch": core,
@@ -349,10 +351,10 @@ def _env() -> dict:
     return {"commit": git_commit(), "date": dt.date.today().isoformat(), "host": platform.node()}
 
 
-def _board_entries() -> list[dict]:
+def _board_entries(board_dir: Path | None = None) -> list[dict]:
     from .gates import board_entries
 
-    return board_entries(REPO / "bench" / "results" / "lab" / "board")
+    return board_entries(board_dir)
 
 
 def _write(result: dict, path: Path) -> None:

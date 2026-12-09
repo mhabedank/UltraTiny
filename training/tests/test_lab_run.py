@@ -54,6 +54,7 @@ def test_ternary_refused_without_board_gate(tmp_path):
             eval_limit=2,
             out_root=tmp_path / "o",
             results=tmp_path / "r",
+            board_dir=tmp_path / "no-board",  # no kernel result: the gate is not met
             log=lambda *a: None,
         )
 
