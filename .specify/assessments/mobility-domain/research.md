@@ -210,9 +210,45 @@ Notizen unter `notes/genai/` (Kürzel **[G]** = Bericht).
 Die sieben Vorschläge mit Szene, Daten, Hardware, Messgröße, Demo-Satz und Risiko stehen in [G] und
 in `concept.md`.
 
+## Dritte Runde: lesbarer Text auf dem Chip (2026-12-09)
+
+Entscheidung des Inhabers am Morgen danach: „Der Punkt des PoCs ist ja, dass wir ein LLM haben, also
+lesbaren Text auf einem MCU ausgeben. Das war auf LinkedIn auch der Knaller … das sollten wir
+beibehalten, aber eben Mobilitäts-Domain, bitte da nochmal 5 Ideen recherchieren.“ Der
+Fahrprofil-Generator aus Runde 2 erzeugt keinen Text und ist damit überholt.
+
+Dritter Deep-Research-Lauf: [`03-text-auf-dem-chip.md`](../../../research/2026-12-mobility/03-text-auf-dem-chip.md),
+Notizen unter `notes/text/` (Kürzel **[T]**).
+
+- **Wo kurzer Text heute entsteht:** Störungsinfos nach VDV 736 (deutsche Form von SIRI-SX) mit
+  Ursache, Auswirkung, Empfehlung; DB-Sofortprogramm mit 50 Mio. € bis 2027 und KI-Assistentin
+  Kiana (dass Texte generativ formuliert werden, ist nicht belegt); DB Regio übersetzt Fahrgastinfos
+  mit SUMM AI in Leichte Sprache; Ladesäulen zeigen oft nichtssagende Meldungen zu OCPP-Codes;
+  Fahrerfeedback aus Telematik (Braun/Reiter 2015, DrivingBeacon 2022) verbessert Fahrverhalten. —
+  [source: T] (confidence: medium, teils Such-Auszüge)
+- **Was ein 0,6M-Modell gut schreibt:** kurze, formelhafte Sätze aus einem Datensatz (60–150
+  Zeichen, geschlossenes Vokabular); Zahlen und Namen über Platzhalter, nie frei. TinyStories:
+  Modelle unter 10M Parametern schreiben in enger Domäne flüssig; Kohärenz ab Breite 128. Greedy
+  wiederholt ca. 43 % der n-Gramme, Top-p mit Wiederholungssperre ist Standard. Data-to-Text ohne
+  Kopieren erreicht teils nur ca. 20 % Faktentreue. — [source: T; notes/text/tiny_llm_text.md]
+  (confidence: medium)
+- **Öffentliche Vorbilder:** llama2.c-Ports auf ESP32-S3 mit PSRAM (260K bis 28,9M Parameter),
+  englische Kindergeschichten, keine Fragen; slvDev/esp32-ai ca. 253 HN-Punkte. Kein Transformer
+  auf ESP8266-Klasse gefunden. Viral machte sie: eine Kontrastzahl, Text, der sich live aufbaut,
+  offener Code. — [source: T] (confidence: medium; „nicht gefunden“ ist kein Beweis)
+- **Korpus:** synthetisch im TinyStories-Stil mit lokalem Apache-2.0-LLM (Gemma 4, Qwen3,
+  gpt-oss), nur Satzrahmen mit Platzhaltern; Fakten aus der Tabelle. Faustregel 1–10 MB
+  deduplizierter Text (Hochrechnung, nicht gemessen). Daten: DELFI-GTFS (CC BY 4.0), Wikidata
+  (CC0), Gesetze (gemeinfrei), OCPP-Codenamen (Spezifikation CC BY-ND, Erklärungen selbst
+  schreiben), Wikipedia/Wikivoyage (CC BY-SA). — [source: T; notes/text/daten_korpora.md]
+  (confidence: medium)
+- **Projektbezug:** Heute darf ein LLM laut `DATA_LICENSES.md` nur Fragen liefern, keine
+  Antworten. Ein synthetischer Satzrahmen-Korpus wäre eine Erweiterung dieser Regel (Fakten bleiben
+  aus der Tabelle). — [source: DATA_LICENSES.md] (confidence: high)
+
 ## Sources
 
-Alle Web-Quellen mit URL stehen in `research/2026-12-mobility/01-regelwissen.md`, `02-generative-ki.md` und `notes/*/*.md`. Policy für
+Alle Web-Quellen mit URL stehen in `research/2026-12-mobility/01-regelwissen.md`, `02-generative-ki.md`, `03-text-auf-dem-chip.md` und `notes/*/*.md`. Policy für
 alle: confirmed-by-user (Deep Research ausdrücklich verlangt); gesperrte Hosts: auto-refused durch die
 Netzwerk-Allowlist der Umgebung. Wichtigste Hosts: bmv.de, eur-lex.europa.eu, wikidata.org,
 bundesnetzagentur.de, destatis.de, transit.land, github.com (allowlisted), wiki.openstreetmap.org,

@@ -1,119 +1,104 @@
-# Concept: Generative KI für Mobility auf dem Chip
+# Concept: Lesbarer Mobility-Text auf dem Chip
 
 - **Slug**: mobility-domain
-- **Created**: 2026-12-08 (überarbeitet nach Rückmeldung des Inhabers: mehrere Vorschläge, GenAI
-  allgemein)
-- **Recommended option**: Option 3 (Fahrprofil-Generator), gewählt vom Inhaber; Favoriten der Recherche waren 1 + 2
+- **Created**: 2026-12-08, überarbeitet 2026-12-09 (dritte Fassung)
+- **Recommended option**: keine Festlegung; Favorit der Recherche Idee 1 (Störungs-Anzeiger), Zweiter
+  Idee 2 (Ladesäule). Wahl beim Inhaber.
 
-Grundlage: [`research/2026-12-mobility/02-generative-ki.md`](../../../research/2026-12-mobility/02-generative-ki.md).
-Alle Vorschläge nutzen dasselbe Prinzip: Das Modell sagt das nächste Token voraus; das Token ist kein
-Buchstabe, sondern ein Mobilitätsereignis.
+## Verlauf
+
+1. Fassung: Regelwissen als Faktenthema (go, dann vom Inhaber als zu eng verworfen).
+2. Fassung: sieben GenAI-Vorschläge ohne Textzwang; Inhaber wählte den Fahrprofil-Generator.
+3. Fassung (diese): Der Inhaber will den Kern behalten, der auf LinkedIn wirkte: **ein Sprachmodell
+   schreibt lesbaren deutschen Text auf dem Mikrocontroller**, nur in der Mobility-Domäne. Der
+   Fahrprofil-Generator ist damit überholt. Die zweite Fassung steht in der Git-Historie und in
+   `research/2026-12-mobility/02-generative-ki.md`.
+
+Grundlage: [`research/2026-12-mobility/03-text-auf-dem-chip.md`](../../../research/2026-12-mobility/03-text-auf-dem-chip.md).
+Gemeinsames Muster aller Ideen: **Die Tabelle weiß, das Modell formuliert, die Prüfung wacht.**
+Zahlen und Namen kommen über Platzhalter aus Datensatz oder Faktentabelle; das Modell schreibt den
+Satz; eine automatische Prüfung vergleicht jede Zahl und jeden Namen mit dem Datensatz und fällt
+sonst auf eine Vorlage zurück. Alle Ideen laufen auf dem ESP8266 (ca. 5 Zeichen/s, ein Satz mit
+60–130 Zeichen in ca. 12–26 s).
 
 ## Options
 
-### Option 1: Funk-Kompressor für LoRa-Tracker
+### Idee 1: Störungs-Anzeiger (VDV 736 / SIRI-SX)
 
-- **Sketch**: Ein Tracker an Lastenrad, Palette oder Paket. Das Modell sagt die nächste Position
-  voraus (Gitterzelle oder Delta plus Zeitklasse), ein arithmetischer Kodierer schreibt nur die
-  Abweichung. Im Backend dekodiert dasselbe Modell bitgenau. Gezeigt wird: wie viele Fixes in ein
-  51-Byte-LoRa-Paket passen, gegen Rohdaten, Bit-Packing, LZ4, Heatshrink.
-- **Daten**: comma2k19 (MIT), eigene Fahrten auf der Demo-Route.
-- **Appetite**: medium (arithmetischer Kodierer, bitgenaue Integer-Wahrscheinlichkeiten).
-- **Trade-offs**: Am neuesten (verlustfrei neuronal auf MCU nicht gefunden), am besten messbar,
-  spricht Flotten- und IoT-Budgets an; nutzt die Roadmap (Spec 013 Mischer = Context Mixing). Opfert:
-  wenig „sichtbare“ KI, die Demo ist eine Zahl.
-- **Rabbit holes**: eine einzige abweichende Wahrscheinlichkeit zerstört die Nachricht; Kompression
-  auf fremden Routen; Token-Vokabular evtl. Formatänderung (UTNY).
-
-### Option 2: Überraschung als Alarm
-
-- **Sketch**: Das Modell kennt nur Normalfahrt und zeigt live eine Überraschungskurve (negative
-  Log-Likelihood). Varianten: E-Bike-Akku (1 Hz), CAN-Log als Replay, Scooter-Bewegung, Schienen-
-  Vibration. Kein Training auf Fehlern nötig.
-- **Daten**: comma2k19 (MIT) für Normalfahrt, HCRL Car-Hacking (akademisch) für Angriffe; Akku und
-  Schiene nur mit eigenen Messungen.
+- **Sketch**: Ein Anzeiger an der Haltestelle oder im Fahrzeug bekommt einen Störungsdatensatz
+  (Ursache, betroffene Linie, Abschnitt, Auswirkung, Empfehlung) und schreibt den Fahrgastsatz.
+  Derselbe Datensatz gibt zusätzlich eine Fassung in Leichter Sprache.
+  Beispiel: „Wegen einer Weichenstörung fährt die S2 zwischen Ostbahnhof und Messe nur alle 20
+  Minuten. Bitte nutzen Sie die U4.“
+- **Daten**: Schema nach VDV 736; Linien und Haltestellen aus DELFI-GTFS (CC BY 4.0); Satzrahmen
+  synthetisch mit lokalem Apache-2.0-LLM.
 - **Appetite**: medium.
-- **Trade-offs**: Sichtbarer Live-Effekt, F1 direkt mit CAN-BERT vergleichbar, gleiches Modell wie
-  Option 1 (viele Bits = viel Überraschung). Opfert: CAN nur als Replay; IMU/Vibration braucht
-  Merkmal-Token oder ESP32-S3.
-- **Rabbit holes**: Echtzeit-Anspruch am CAN-Bus; Datenbeschaffung für Akku/Schiene.
+- **Trade-offs**: Größter Schmerzpunkt im ÖPNV (DB-Programm 50 Mio. €), Textsorte passt fast ideal
+  zu einem kleinen Modell; Leichte Sprache zeigt zwei Stile aus einem Datensatz (Argument gegen
+  „das kann printf auch“). Opfert: echte Standardsätze waren nicht abrufbar, Korpus muss synthetisch
+  entstehen; neuer Eingabeweg (Datensatz statt Frage).
+- **Rabbit holes**: Mehrere Störungen in einem Text (zu schwer für das Modell); lange Haltestellennamen
+  gegen 104 Zeichen Kontext.
 
-### Option 3: Fahrprofil-Generator
+### Idee 2: Ladesäule erklärt den Abbruch
 
-- **Sketch**: Knopf „Stadtbus / Überland / Berufsverkehr“, das Board zeichnet ein neues
-  Geschwindigkeitsprofil Sekunde für Sekunde. Variante: Leihrad lädt nur erzeugte statt echte Fahrten
-  hoch (Datenschutz).
-- **Daten**: comma2k19 (MIT), Citi Bike.
+- **Sketch**: Die Säule liest Fehlercode, Ladestand, Leistung und schreibt einen Satz, was passiert ist
+  und was zu tun ist. Beispiel: „Laden beendet. Ihr Auto hat bei 80 % gestoppt. Das liegt meist an
+  einer Grenze im Fahrzeug, nicht an der Säule.“
+- **Daten**: OCPP-Codenamen plus eigene Erklärungen (Spezifikation CC BY-ND); keine offenen Logs,
+  Fälle synthetisch.
+- **Appetite**: medium bis large.
+- **Trade-offs**: Starker Schmerzpunkt (86 % Ladeerfolg, Bündnis 11/2026), griffige Zahl. Opfert:
+  ohne echte Logs wirkt die Demo gestellt.
+- **Rabbit holes**: Diagnose aus Code-Folgen ist mehr als Formulieren.
+
+### Idee 3: Auskunft-Stele „Wer darf was womit?“
+
+- **Sketch**: Frage → ganzer Antwortsatz aus dem Regelwissen (Kleinfahrzeuge, Führerscheinklassen,
+  Tempolimits). Beispiel: „Ein S-Pedelec ist ein Kleinkraftrad. Sie brauchen Klasse AM oder B, einen
+  Helm und ein Versicherungskennzeichen.“
+- **Daten**: Gesetze (gemeinfrei), Wikidata (CC0), eigene Fakten; Recherche aus Runde 1.
 - **Appetite**: small.
-- **Trade-offs**: Einfach, sehr „generativ“, schnell sichtbar. Opfert: Fachpublikum sieht schnell
-  Spielerei, Nutzen (Testdaten, Prüfstand, Datenschutz) muss benannt werden.
-- **Rabbit holes**: Gütemaß für erzeugte Zyklen.
+- **Trade-offs**: Lexikon, Fragen-Verstehen und Faktentabelle sind schon da; schnellster sicherer
+  Start. Opfert: kleinster Wow-Effekt als Textgenerierung (ähnlich der Chemie-Demo).
 
-### Option 4: Nächster Halt / nächste Abbiegung
+### Idee 4: Reiseführer an der Strecke
 
-- **Sketch**: Fahrradcomputer ohne Karte ahnt die nächste Abbiegung; Leihrad-Station ahnt das Ziel;
-  Bus-Knoten ahnt nächsten Halt und Haltezeit. Top-3 mit Wahrscheinlichkeit.
-- **Daten**: Citi Bike, DELFI-GTFS (CC BY 4.0), eigene Routen.
-- **Appetite**: small.
-- **Trade-offs**: Leicht verständlich, strukturell das heutige Modell mit anderem Vokabular. Opfert:
-  wenig neu; muss die Markov-Kette sichtbar schlagen.
-- **Rabbit holes**: „Kann das nicht eine Tabelle?“
+- **Sketch**: Im Regionalbus oder Zug schreibt der Chip zur Position einen Satz über Ort,
+  Sehenswürdigkeit oder Fluss. Beispiel: „Gleich überqueren wir den Neckar. Er fließt bei Mannheim
+  in den Rhein.“
+- **Daten**: Wikidata (CC0) zu Orten entlang einer Linie; GTFS für die Halte.
+- **Appetite**: medium (Positionsauslösung, auf dem PoC simuliert).
+- **Trade-offs**: Emotional, visuell stark, gute Datenlage. Opfert: geringe Fachrelevanz, viele
+  Namen (mehr Vielfalt für das Modell).
 
-### Option 5: Code wird Klartext (Ladesäule erklärt sich)
+### Idee 5: Fahrtbericht und Fahrercoach
 
-- **Sketch**: Wallbox oder Ladesäule liest OCPP-Ereignisse und schreibt einen Satz („Fahrzeug hat bei
-  80 % gestoppt – Grenze im Fahrzeug“). Zahlen kommen aus einer Tabelle, das Modell formuliert.
-  Variante ÖPNV: Störungscode → Fahrgasttext.
-- **Daten**: kein offener OCPP-Datensatz; eigene Wallbox-Logs, OCPP-Simulator oder eigene Paare.
-- **Appetite**: medium bis large (Daten fehlen).
-- **Trade-offs**: Größter Wow-Effekt (jeder siebte Ladevorgang scheitert, Bündnis 11/2026). Opfert:
-  Textqualität eines 0,6M-Modells; ohne echte Logs wirkt es gestellt.
-- **Rabbit holes**: Datenbeschaffung; mehrsprachig passt nicht ins Flash; Sprachausgabe nur ESP32-S3.
-
-### Option 6: Freitext wird Befehl (LoRa-Bericht)
-
-- **Sketch**: „Tank leer A7 km 120“ → 20-Byte-Störungsbericht mit Code, Ort, Dringlichkeit; eine
-  Grammatik-Maske lässt nur gültige Ausgaben zu. Variante: „Wie komme ich zum Hbf?“ → Befehl →
-  Fahrplan im Flash.
-- **Daten**: eigene Paare (MIT), GTFS.
+- **Sketch**: Am Ende einer Fahrt schreibt der Chip eine Zusammenfassung oder einen Tipp. Beispiel:
+  „Drei starke Bremsungen auf der B27. Mehr Abstand spart Sprit und Nerven.“
+- **Daten**: comma2k19 (MIT) für Kennwerte; Satzrahmen synthetisch.
 - **Appetite**: medium.
-- **Trade-offs**: Nutzt Spec-009-Vorarbeit (Lexikon, Tippfehler) und Ideenspeicher
-  (grammatik-beschränkte Ausgabe). Opfert: „Reicht nicht ein Formular?“
-- **Rabbit holes**: Wert zeigt sich erst bei freier, fehlerhafter Eingabe.
-
-### Option 7: Regelwissen-Auskunft (erste Fassung)
-
-- **Sketch**: Faktenthema „Wer darf was womit wie schnell?“ (Kleinfahrzeuge, Führerscheinklassen,
-  Tempolimits, EU-Fahrzeugklassen), unter 300 Fakten, ohne Codeänderung.
-- **Appetite**: small. Übergabe an Spec 014 lag bereits vor (angehalten).
-- **Trade-offs**: Sofort machbar, prüfbar. Opfert: kaum „generativ“, dem Inhaber zu eng.
-
-### Option 8: Nichts bauen
-
-- Chemie bleibt. Kein Aufwand, aber kein Mobility-Schaufenster.
+- **Trade-offs**: Formelhaft, Flotten-Relevanz, Kontrast zu Strava/Bosch (Cloud). Opfert: wenig neu.
 
 ## Recommendation
 
-Keine Festlegung ohne den Inhaber; er hat ausdrücklich eine Auswahl verlangt. Favoriten der
-Recherche:
+Wahl beim Inhaber. Favorit der Recherche ist **Idee 1**: lautester Schmerzpunkt, passende Textsorte,
+zwei Stile aus einem Datensatz. **Idee 2** als Zweiter. **Idee 3** als schneller Einstieg, auf dem
+Idee 1 später aufsetzen kann.
 
-1. **Option 1 + 2 als ein PoC** („ein Modell, zwei Funktionen“): dasselbe Modell auf denselben
-   Fahrdaten komprimiert die Telemetrie und meldet Überraschung. Am neuesten, am besten messbar,
-   passt zur heutigen Hardware und zur Roadmap (011–013).
-2. **Option 5** als Wow-Thema, wenn eigene Wallbox-Logs möglich sind.
-3. **Option 3 oder 4** als schneller Einstieg (small), der das Vokabular-Prinzip zeigt.
+## Out of Scope (für alle Ideen)
 
-## Out of Scope (für alle Optionen)
-
-- Live-Daten aus dem Netz zur Laufzeit; Echtzeit am CAN-Bus; Produktreife.
+- Freie Erfindung von Zahlen und Namen durch das Modell.
+- Zusammenfassungen mehrerer Störungen oder Fahrten; freier Dialog.
+- Sprachausgabe (braucht ESP32-S3); Live-Daten aus dem Netz zur Laufzeit.
 
 ## Assumptions to Validate
 
-- Neue Token-Vokabulare (Gitterzellen, Geschwindigkeitsklassen, Haltestellen, CAN-IDs) gehen ohne
-  Bruch der Roadmap-Regel 6 (themenunabhängig); ob UTNY dafür ein neues Feld braucht, ist am Code zu
-  prüfen.
-- Bitgenaue ganzzahlige Wahrscheinlichkeiten auf PC und Board sind mit der heutigen int8-Runtime
-  erreichbar (Parität ist bitgenau für Logits; der Kodierer braucht zusätzlich eine feste
-  Ganzzahl-Softmax).
-- 1-Hz-Daten mit 2–3 Token pro Wert bleiben unter ca. 5 Token/s.
-- Ein Training auf comma2k19 oder eigenen Fahrten ist auf der CPU bzw. dem Spark machbar.
+- Ein Datensatz als Eingabe (statt einer Frage) lässt sich ohne Formatbruch in die heutige
+  Pipeline bringen (etwa als kodierte Eingabezeile vor `<sep>`); am Code prüfen.
+- Platzhalter-Tokens aus Spec 009 (UTNY v3) tragen auch Linien, Haltestellen, Prozent, kW.
+- 1–10 MB synthetischer Satzrahmen-Text reichen für flüssige Sätze bei 0,6M Parametern (messen mit
+  1, 3, 10 MB).
+- `DATA_LICENSES.md` wird um LLM-erzeugte Satzrahmen (ohne Fakten) erweitert; heute darf ein LLM nur
+  Fragen liefern.
+- Satz in 60–130 Zeichen passt mit Eingabe in 104 Zeichen Kontext; sonst Kontext oder Kern (Spec 011/012).
