@@ -2,8 +2,7 @@
 
 - **Slug**: mobility-domain
 - **Created**: 2026-12-08, überarbeitet 2026-12-09 (dritte Fassung)
-- **Recommended option**: keine Festlegung; Favorit der Recherche Idee 1 (Störungs-Anzeiger), Zweiter
-  Idee 2 (Ladesäule). Wahl beim Inhaber.
+- **Recommended option**: Idee 1 (Störungs-Anzeiger), vom Inhaber am 2026-12-09 freigegeben
 
 ## Verlauf
 
