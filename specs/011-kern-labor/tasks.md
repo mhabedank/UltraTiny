@@ -91,7 +91,7 @@ US4 hybrid (P2), US5 ternary (P3), US6 report (P1).
 - [X] T030 [US3] Implement the benchmark runner and `runtime/lab/host/utlab_host.c` (`--image`, `--golden`, commands `kernels`, `cores`, `split`), and tests `runtime/lab/tests/test_lab.c` with fixtures `runtime/lab/tests/fixtures/` (kernel checksums; G/S/R logits vs golden, bit-exact)
 - [X] T031 [US3] Implement `kernels`, `cores`, `flash` (0x120000–0x2FFFFF only, refuses overlaps) and `all` in `firmware-nodemcu/src/lab_main.cpp`
 - [X] T032 [P] [US3] Tests `training/tests/test_lab_export.py`: UTLB header/CRC, tensor order equals the C list, golden file round trip
-- [ ] T033 [US3] 🔌 Run `all` for G, S, R at 200k and 600k (random lab images), and T1 board speed via `tools/bench.py board` with the exported T1 UTNY; commit board results; `make nodemcu-restore` afterwards
+- [X] T033 [US3] 🔌 Run `all` for G, S, R at 200k and 600k (random lab images), and T1 board speed via `tools/bench.py board` with the exported T1 UTNY; commit board results; `make nodemcu-restore` afterwards
 
 ---
 

@@ -95,9 +95,14 @@ int stepper on the same image):
 | R | 74.8 ms (13.4) | 165.6 ms (6.0) |
 | T0 (today, product firmware shape) | – | 201.3 ms at position 52 (5.0), 265.4 ms at 104 (3.8) |
 
-Flash random reads: the first run failed because the upper bound 0x500000 was a mapped address;
-the free flash is 0x120000–0x2FFFFF (1.875 MB, file system from 0x300000). Fixed, to be re-run.
-Consequence for spec 013: a 2 MB table does not fit next to the file system; 0.25 and 1 MB do.
+Flash random reads: 8 × 32 bytes per character from 0x120000–0x2FFFFF take 83 µs (median of 50,
+worst 122 µs), 0.06 % of G's 146 ms per character at 600K (gate for spec 013: < 5 %). The first
+run failed because the upper bound 0x500000 was a mapped address; the free flash is
+0x120000–0x2FFFFF (1.875 MB, file system from 0x300000). Consequence for spec 013: a 2 MB table
+does not fit next to the file system; 0.25 and 1 MB do.
+
+After the lab session the product firmware and `chemie-nodemcu` were flashed back
+(`make nodemcu-restore`); the knowledge image was never written.
 
 ## Hybrid pre-experiment, smoke
 
@@ -107,7 +112,6 @@ bytes on rebuild; 7.99 row reads per character on S1 text (8 once the history is
 
 ## Open
 
-- 🔌 `flash` again with the fixed range; then `make nodemcu-restore`.
 - 🖥️ Chemistry 600K seed 1 (running), then seeds 2–3 for the two best and T0 and the second budget.
 - Lab images from `ut lab export --random` differ between Mac and Linux (torch random numbers);
   board checksums were compared on the Mac against the Python int stepper of the same image.

@@ -1,6 +1,6 @@
 # Kern-Labor: Laborbericht (Spec 011)
 
-Erzeugt aus 10 Lauf-Ergebnissen, 54 Board-Messwerten und 0 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).
+Erzeugt aus 10 Lauf-Ergebnissen, 55 Board-Messwerten und 0 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).
 
 ## Empfehlungen
 
@@ -150,6 +150,7 @@ nicht gemessen.
 | core/S/219600@50 | 62703.0 | 62.715 | 5 | 6.848 | gleich |
 | core/S/592592@1 | 147666.0 | 147.886 | 5 | 10.928 | gleich |
 | core/S/592592@50 | 152082.0 | 152.091 | 5 | 10.928 | gleich |
+| flash/rand32x8 | 83.0 | 122 | 50 | 32 | – |
 | float/sigmoid | 3755.0 | 3.892 | 5 | 0 | gleich |
 | float/tanh | 4016.0 | 4.034 | 5 | 0 | gleich |
 | matvec/bit2/128x128 | 2860.0 | 3.467 | 5 | 640 | gleich |

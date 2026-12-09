@@ -6,7 +6,7 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 @media (prefers-color-scheme: dark){body{background:#111;color:#eee}th{background:#222}th,td{border-color:#444}}
 </style></head><body><main>
 <h1>Kern-Labor: Laborbericht (Spec 011)</h1>
-<p>Erzeugt aus 10 Lauf-Ergebnissen, 54 Board-Messwerten und 0 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).</p>
+<p>Erzeugt aus 10 Lauf-Ergebnissen, 55 Board-Messwerten und 0 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).</p>
 <h2>Empfehlungen</h2>
 <h3>Spec 012: Kern (Chemie, Größe 200k)</h3>
 <p>**Urteil: offen.** Vorläufig: Spec 012 mit G bei 200k starten (3 × 80, d_ff 240, 181.520 Parameter), Arena 3856 B statt T0 18800 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.</p>
@@ -125,6 +125,7 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 <tr><td>core/S/219600@50</td><td>62703.0</td><td>62.715</td><td>5</td><td>6.848</td><td>gleich</td></tr>
 <tr><td>core/S/592592@1</td><td>147666.0</td><td>147.886</td><td>5</td><td>10.928</td><td>gleich</td></tr>
 <tr><td>core/S/592592@50</td><td>152082.0</td><td>152.091</td><td>5</td><td>10.928</td><td>gleich</td></tr>
+<tr><td>flash/rand32x8</td><td>83.0</td><td>122</td><td>50</td><td>32</td><td>–</td></tr>
 <tr><td>float/sigmoid</td><td>3755.0</td><td>3.892</td><td>5</td><td>0</td><td>gleich</td></tr>
 <tr><td>float/tanh</td><td>4016.0</td><td>4.034</td><td>5</td><td>0</td><td>gleich</td></tr>
 <tr><td>matvec/bit2/128x128</td><td>2860.0</td><td>3.467</td><td>5</td><td>640</td><td>gleich</td></tr>
