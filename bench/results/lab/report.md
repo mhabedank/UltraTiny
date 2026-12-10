@@ -1,39 +1,39 @@
 # Kern-Labor: Laborbericht (Spec 011)
 
-Erzeugt aus 13 Lauf-Ergebnissen, 55 Board-Messwerten und 1 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).
+Erzeugt aus 18 Lauf-Ergebnissen, 55 Board-Messwerten und 1 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).
 
 ## Empfehlungen
 
-### Spec 012: Kern (Chemie, Größe 200k)
+### Spec 012: Kern (Chemie, Größe 600k)
 
-**Urteil: offen.** Vorläufig: Spec 012 mit G bei 200k starten (3 × 80, d_ff 240, 181.520 Parameter), Arena 3856 B statt T0 18800 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.
+**Urteil: offen.** Vorläufig: Spec 012 mit R bei 600k starten (4 × 112, d_ff 336, 546.448 Parameter), Arena 25968 B statt T0 35552 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.
 
 | Bedingung | Zustand | Wert | Grenze |
 |---|---|---|---|
-| G F1 nicht schlechter als T0 | erfüllt | 2.4 | 3.0 |
-| G F3 nicht schlechter als T0 | erfüllt | 4.8 | 3.0 |
-| G F4 nicht schlechter als T0 | erfüllt | -2.4 | 3.0 |
-| G Arena < ½ T0 (18800 B) oder > 5 % schneller | erfüllt | 3856 | 9400 |
-| G und T0 mit mindestens 3 Seeds (FR-006) | nicht gemessen | 1 | 3 |
-| G in den Produkt-Budgets (FR-001) | erfüllt | – | – |
-| R F1 nicht schlechter als T0 | erfüllt | 1.2 | 3.0 |
-| R F3 nicht schlechter als T0 | erfüllt | 9.6 | 3.0 |
-| R F4 nicht schlechter als T0 | erfüllt | -5.5 | 3.0 |
-| R Arena < ½ T0 (18800 B) oder > 5 % schneller | erfüllt | 15504 | 9400 |
+| R F1 nicht schlechter als T0 | erfüllt | -2.3 | 3.0 |
+| R F3 nicht schlechter als T0 | erfüllt | -1.0 | 3.0 |
+| R F4 nicht schlechter als T0 | erfüllt | 1.6 | 3.0 |
+| R Arena < ½ T0 (35552 B) oder > 5 % schneller | erfüllt | 25968 | 17776 |
 | R und T0 mit mindestens 3 Seeds (FR-006) | nicht gemessen | 1 | 3 |
 | R in den Produkt-Budgets (FR-001) | erfüllt | – | – |
-| S F1 nicht schlechter als T0 | erfüllt | -0.7 | 3.0 |
-| S F3 nicht schlechter als T0 | erfüllt | 1.0 | 3.0 |
-| S F4 nicht schlechter als T0 | erfüllt | -2.4 | 3.0 |
-| S Arena < ½ T0 (18800 B) oder > 5 % schneller | erfüllt | 6864 | 9400 |
+| G F1 nicht schlechter als T0 | nicht erfüllt | -6.6 | 3.0 |
+| G F3 nicht schlechter als T0 | erfüllt | -1.0 | 3.0 |
+| G F4 nicht schlechter als T0 | erfüllt | 2.8 | 3.0 |
+| G Arena < ½ T0 (35552 B) oder > 5 % schneller | erfüllt | 6432 | 17776 |
+| G und T0 mit mindestens 3 Seeds (FR-006) | nicht gemessen | 1 | 3 |
+| G in den Produkt-Budgets (FR-001) | erfüllt | – | – |
+| S F1 nicht schlechter als T0 | nicht erfüllt | -7.4 | 3.0 |
+| S F3 nicht schlechter als T0 | erfüllt | -1.9 | 3.0 |
+| S F4 nicht schlechter als T0 | nicht erfüllt | 3.1 | 3.0 |
+| S Arena < ½ T0 (35552 B) oder > 5 % schneller | erfüllt | 10944 | 17776 |
 | S und T0 mit mindestens 3 Seeds (FR-006) | nicht gemessen | 1 | 3 |
 | S in den Produkt-Budgets (FR-001) | erfüllt | – | – |
-| T1 F1 nicht schlechter als T0 | nicht erfüllt | -10.5 | 3.0 |
-| T1 F3 nicht schlechter als T0 | nicht erfüllt | -15.2 | 3.0 |
-| T1 F4 nicht schlechter als T0 | nicht erfüllt | 4.7 | 3.0 |
-| T1 Arena < ½ T0 (18800 B) oder > 5 % schneller | erfüllt | 9328 | 9400 |
+| T1 F1 nicht schlechter als T0 | nicht erfüllt | -8.1 | 3.0 |
+| T1 F3 nicht schlechter als T0 | nicht erfüllt | -3.8 | 3.0 |
+| T1 F4 nicht schlechter als T0 | nicht erfüllt | 3.5 | 3.0 |
+| T1 Arena < ½ T0 (35552 B) oder > 5 % schneller | erfüllt | 15376 | 17776 |
 | T1 und T0 mit mindestens 3 Seeds (FR-006) | nicht gemessen | 1 | 3 |
-| T1 in den Produkt-Budgets (FR-001) | erfüllt | – | – |
+| T1 in den Produkt-Budgets (FR-001) | nicht erfüllt | – | – |
 
 ### Spec 012: Gegenprobe Schach
 
@@ -124,10 +124,15 @@ nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, T0 600k, T1 600k, G 600k, S
 | G | 200k | 181.520 | 188.648 | 3.856 | 960 | 83.3 (1) | 76.2 (1) | 5.4 (1) | 84.0 (1) | gleich (+2.4, Schwelle 3) | Zustand | 48142.8 (skaliert) | 57 ms ≈ 17,6 Z/s | ok |
 | S | 200k | 219.920 | 232.328 | 6.864 | 2.880 | 80.2 (1) | 72.4 (1) | 5.4 (1) | 80.2 (1) | gleich (-0.7, Schwelle 3) | Zustand | 62794.4 (skaliert) | 71 ms ≈ 14,0 Z/s | ok |
 | R | 200k | 218.000 | 228.392 | 15.504 | 9.600 | 82.1 (1) | 81.0 (1) | 2.3 (1) | 82.1 (1) | gleich (+1.2, Schwelle 3) | Zustand | 74954.0 (skaliert) | 120 ms ≈ 8,4 Z/s | ok |
+| T0 | 600k | 584.576 | 598.296 | 35.552 | 0 | 88.3 (1) | 78.1 (1) | 2.3 (1) | 88.7 (1) | Referenz | 70 | 201264.0 | 208 ms ≈ 4,8 Z/s | über Budget |
+| T1 | 600k | 560.000 | 572.952 | 15.376 | 0 | 80.2 (1) | 74.3 (1) | 5.8 (1) | 80.2 (1) | schlechter (-8.1, Schwelle 3) | 70 | 239990.5 (Schätzung) | 226 ms ≈ 4,4 Z/s | über Budget |
+| G | 600k | 604.032 | 618.776 | 6.432 | 2.048 | 81.7 (1) | 77.1 (1) | 5.1 (1) | 81.7 (1) | schlechter (-6.6, Schwelle 3) | Zustand | 145834.6 (skaliert) | 164 ms ≈ 6,1 Z/s | ok |
+| S | 600k | 593.040 | 616.360 | 10.944 | 5.376 | 80.9 (1) | 76.2 (1) | 5.4 (1) | 80.2 (1) | schlechter (-7.4, Schwelle 3) | Zustand | 152197.0 (skaliert) | 171 ms ≈ 5,9 Z/s | ok |
+| R | 600k | 546.448 | 565.288 | 25.968 | 17.920 | 86.0 (1) | 77.1 (1) | 3.9 (1) | 86.0 (1) | gleich (-2.3, Schwelle 3) | Zustand | 165693.8 (skaliert) | 250 ms ≈ 4,0 Z/s | ok |
 
 „Tempo grob geschätzt“ ist keine Messung: die Board-Messung des heutigen Modells (T0 600K, 4,8 Zeichen/s ≈ 208 ms pro Zeichen) skaliert mit den Rechenoperationen pro Zeichen (int8-MACs + Tabellenzugriffe + 10 × Software-Gleitkomma; der Faktor 10 ist angenommen, bis die Zeitaufteilung auf dem Board ihn misst). Zielwert ≥ 5 Zeichen/s.
 
-nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, T0 600k, T1 600k, G 600k, S 600k, R 600k.
+nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k.
 
 ## Kernvergleich Chemie, Fließtext (S1/S2)
 
@@ -187,8 +192,8 @@ Partner-Kern G (200k), S1 Themenhälfte in Bit pro Zeichen, Mischer 243 Paramete
 
 ## Offene Messungen
 
-- Gate 012: G und T0 mit mindestens 3 Seeds (FR-006)
 - Gate 012: R und T0 mit mindestens 3 Seeds (FR-006)
+- Gate 012: G und T0 mit mindestens 3 Seeds (FR-006)
 - Gate 012: S und T0 mit mindestens 3 Seeds (FR-006)
 - Gate 012: T1 und T0 mit mindestens 3 Seeds (FR-006)
 - Gate 013: S3 nicht schlechter (Bewertungsbogen)

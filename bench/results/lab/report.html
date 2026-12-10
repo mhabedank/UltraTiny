@@ -6,35 +6,35 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 @media (prefers-color-scheme: dark){body{background:#111;color:#eee}th{background:#222}th,td{border-color:#444}}
 </style></head><body><main>
 <h1>Kern-Labor: Laborbericht (Spec 011)</h1>
-<p>Erzeugt aus 13 Lauf-Ergebnissen, 55 Board-Messwerten und 1 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).</p>
+<p>Erzeugt aus 18 Lauf-Ergebnissen, 55 Board-Messwerten und 1 Hybrid-Ergebnissen; neuestes Ergebnis 2026-12-09. Entscheidungen nutzen die Ganzzahl-Simulation (so rechnet das Board). Ein Unterschied zählt erst über max(Rauschschwelle aus Spec 007, 2 × Seed-Streuung).</p>
 <h2>Empfehlungen</h2>
-<h3>Spec 012: Kern (Chemie, Größe 200k)</h3>
-<p>**Urteil: offen.** Vorläufig: Spec 012 mit G bei 200k starten (3 × 80, d_ff 240, 181.520 Parameter), Arena 3856 B statt T0 18800 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.</p>
+<h3>Spec 012: Kern (Chemie, Größe 600k)</h3>
+<p>**Urteil: offen.** Vorläufig: Spec 012 mit R bei 600k starten (4 × 112, d_ff 336, 546.448 Parameter), Arena 25968 B statt T0 35552 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.</p>
 <table><thead><tr><th>Bedingung</th><th>Zustand</th><th>Wert</th><th>Grenze</th></tr></thead><tbody>
-<tr><td>G F1 nicht schlechter als T0</td><td>erfüllt</td><td>2.4</td><td>3.0</td></tr>
-<tr><td>G F3 nicht schlechter als T0</td><td>erfüllt</td><td>4.8</td><td>3.0</td></tr>
-<tr><td>G F4 nicht schlechter als T0</td><td>erfüllt</td><td>-2.4</td><td>3.0</td></tr>
-<tr><td>G Arena &lt; ½ T0 (18800 B) oder &gt; 5 % schneller</td><td>erfüllt</td><td>3856</td><td>9400</td></tr>
-<tr><td>G und T0 mit mindestens 3 Seeds (FR-006)</td><td>nicht gemessen</td><td>1</td><td>3</td></tr>
-<tr><td>G in den Produkt-Budgets (FR-001)</td><td>erfüllt</td><td>–</td><td>–</td></tr>
-<tr><td>R F1 nicht schlechter als T0</td><td>erfüllt</td><td>1.2</td><td>3.0</td></tr>
-<tr><td>R F3 nicht schlechter als T0</td><td>erfüllt</td><td>9.6</td><td>3.0</td></tr>
-<tr><td>R F4 nicht schlechter als T0</td><td>erfüllt</td><td>-5.5</td><td>3.0</td></tr>
-<tr><td>R Arena &lt; ½ T0 (18800 B) oder &gt; 5 % schneller</td><td>erfüllt</td><td>15504</td><td>9400</td></tr>
+<tr><td>R F1 nicht schlechter als T0</td><td>erfüllt</td><td>-2.3</td><td>3.0</td></tr>
+<tr><td>R F3 nicht schlechter als T0</td><td>erfüllt</td><td>-1.0</td><td>3.0</td></tr>
+<tr><td>R F4 nicht schlechter als T0</td><td>erfüllt</td><td>1.6</td><td>3.0</td></tr>
+<tr><td>R Arena &lt; ½ T0 (35552 B) oder &gt; 5 % schneller</td><td>erfüllt</td><td>25968</td><td>17776</td></tr>
 <tr><td>R und T0 mit mindestens 3 Seeds (FR-006)</td><td>nicht gemessen</td><td>1</td><td>3</td></tr>
 <tr><td>R in den Produkt-Budgets (FR-001)</td><td>erfüllt</td><td>–</td><td>–</td></tr>
-<tr><td>S F1 nicht schlechter als T0</td><td>erfüllt</td><td>-0.7</td><td>3.0</td></tr>
-<tr><td>S F3 nicht schlechter als T0</td><td>erfüllt</td><td>1.0</td><td>3.0</td></tr>
-<tr><td>S F4 nicht schlechter als T0</td><td>erfüllt</td><td>-2.4</td><td>3.0</td></tr>
-<tr><td>S Arena &lt; ½ T0 (18800 B) oder &gt; 5 % schneller</td><td>erfüllt</td><td>6864</td><td>9400</td></tr>
+<tr><td>G F1 nicht schlechter als T0</td><td>nicht erfüllt</td><td>-6.6</td><td>3.0</td></tr>
+<tr><td>G F3 nicht schlechter als T0</td><td>erfüllt</td><td>-1.0</td><td>3.0</td></tr>
+<tr><td>G F4 nicht schlechter als T0</td><td>erfüllt</td><td>2.8</td><td>3.0</td></tr>
+<tr><td>G Arena &lt; ½ T0 (35552 B) oder &gt; 5 % schneller</td><td>erfüllt</td><td>6432</td><td>17776</td></tr>
+<tr><td>G und T0 mit mindestens 3 Seeds (FR-006)</td><td>nicht gemessen</td><td>1</td><td>3</td></tr>
+<tr><td>G in den Produkt-Budgets (FR-001)</td><td>erfüllt</td><td>–</td><td>–</td></tr>
+<tr><td>S F1 nicht schlechter als T0</td><td>nicht erfüllt</td><td>-7.4</td><td>3.0</td></tr>
+<tr><td>S F3 nicht schlechter als T0</td><td>erfüllt</td><td>-1.9</td><td>3.0</td></tr>
+<tr><td>S F4 nicht schlechter als T0</td><td>nicht erfüllt</td><td>3.1</td><td>3.0</td></tr>
+<tr><td>S Arena &lt; ½ T0 (35552 B) oder &gt; 5 % schneller</td><td>erfüllt</td><td>10944</td><td>17776</td></tr>
 <tr><td>S und T0 mit mindestens 3 Seeds (FR-006)</td><td>nicht gemessen</td><td>1</td><td>3</td></tr>
 <tr><td>S in den Produkt-Budgets (FR-001)</td><td>erfüllt</td><td>–</td><td>–</td></tr>
-<tr><td>T1 F1 nicht schlechter als T0</td><td>nicht erfüllt</td><td>-10.5</td><td>3.0</td></tr>
-<tr><td>T1 F3 nicht schlechter als T0</td><td>nicht erfüllt</td><td>-15.2</td><td>3.0</td></tr>
-<tr><td>T1 F4 nicht schlechter als T0</td><td>nicht erfüllt</td><td>4.7</td><td>3.0</td></tr>
-<tr><td>T1 Arena &lt; ½ T0 (18800 B) oder &gt; 5 % schneller</td><td>erfüllt</td><td>9328</td><td>9400</td></tr>
+<tr><td>T1 F1 nicht schlechter als T0</td><td>nicht erfüllt</td><td>-8.1</td><td>3.0</td></tr>
+<tr><td>T1 F3 nicht schlechter als T0</td><td>nicht erfüllt</td><td>-3.8</td><td>3.0</td></tr>
+<tr><td>T1 F4 nicht schlechter als T0</td><td>nicht erfüllt</td><td>3.5</td><td>3.0</td></tr>
+<tr><td>T1 Arena &lt; ½ T0 (35552 B) oder &gt; 5 % schneller</td><td>erfüllt</td><td>15376</td><td>17776</td></tr>
 <tr><td>T1 und T0 mit mindestens 3 Seeds (FR-006)</td><td>nicht gemessen</td><td>1</td><td>3</td></tr>
-<tr><td>T1 in den Produkt-Budgets (FR-001)</td><td>erfüllt</td><td>–</td><td>–</td></tr>
+<tr><td>T1 in den Produkt-Budgets (FR-001)</td><td>nicht erfüllt</td><td>–</td><td>–</td></tr>
 </tbody></table>
 <h3>Spec 012: Gegenprobe Schach</h3>
 <p>**Urteil: offen.** Vorläufig: Spec 012 mit S bei 200k starten (3 × 80, d_ff 200, 219.600 Parameter), Arena 5840 B statt T0 18832 B (FR-022 a). Offene Bedingungen stehen als nicht gemessen in der Tabelle.</p>
@@ -107,9 +107,14 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 <tr><td>G</td><td>200k</td><td>181.520</td><td>188.648</td><td>3.856</td><td>960</td><td>83.3 (1)</td><td>76.2 (1)</td><td>5.4 (1)</td><td>84.0 (1)</td><td>gleich (+2.4, Schwelle 3)</td><td>Zustand</td><td>48142.8 (skaliert)</td><td>57 ms ≈ 17,6 Z/s</td><td>ok</td></tr>
 <tr><td>S</td><td>200k</td><td>219.920</td><td>232.328</td><td>6.864</td><td>2.880</td><td>80.2 (1)</td><td>72.4 (1)</td><td>5.4 (1)</td><td>80.2 (1)</td><td>gleich (-0.7, Schwelle 3)</td><td>Zustand</td><td>62794.4 (skaliert)</td><td>71 ms ≈ 14,0 Z/s</td><td>ok</td></tr>
 <tr><td>R</td><td>200k</td><td>218.000</td><td>228.392</td><td>15.504</td><td>9.600</td><td>82.1 (1)</td><td>81.0 (1)</td><td>2.3 (1)</td><td>82.1 (1)</td><td>gleich (+1.2, Schwelle 3)</td><td>Zustand</td><td>74954.0 (skaliert)</td><td>120 ms ≈ 8,4 Z/s</td><td>ok</td></tr>
+<tr><td>T0</td><td>600k</td><td>584.576</td><td>598.296</td><td>35.552</td><td>0</td><td>88.3 (1)</td><td>78.1 (1)</td><td>2.3 (1)</td><td>88.7 (1)</td><td>Referenz</td><td>70</td><td>201264.0</td><td>208 ms ≈ 4,8 Z/s</td><td>über Budget</td></tr>
+<tr><td>T1</td><td>600k</td><td>560.000</td><td>572.952</td><td>15.376</td><td>0</td><td>80.2 (1)</td><td>74.3 (1)</td><td>5.8 (1)</td><td>80.2 (1)</td><td>schlechter (-8.1, Schwelle 3)</td><td>70</td><td>239990.5 (Schätzung)</td><td>226 ms ≈ 4,4 Z/s</td><td>über Budget</td></tr>
+<tr><td>G</td><td>600k</td><td>604.032</td><td>618.776</td><td>6.432</td><td>2.048</td><td>81.7 (1)</td><td>77.1 (1)</td><td>5.1 (1)</td><td>81.7 (1)</td><td>schlechter (-6.6, Schwelle 3)</td><td>Zustand</td><td>145834.6 (skaliert)</td><td>164 ms ≈ 6,1 Z/s</td><td>ok</td></tr>
+<tr><td>S</td><td>600k</td><td>593.040</td><td>616.360</td><td>10.944</td><td>5.376</td><td>80.9 (1)</td><td>76.2 (1)</td><td>5.4 (1)</td><td>80.2 (1)</td><td>schlechter (-7.4, Schwelle 3)</td><td>Zustand</td><td>152197.0 (skaliert)</td><td>171 ms ≈ 5,9 Z/s</td><td>ok</td></tr>
+<tr><td>R</td><td>600k</td><td>546.448</td><td>565.288</td><td>25.968</td><td>17.920</td><td>86.0 (1)</td><td>77.1 (1)</td><td>3.9 (1)</td><td>86.0 (1)</td><td>gleich (-2.3, Schwelle 3)</td><td>Zustand</td><td>165693.8 (skaliert)</td><td>250 ms ≈ 4,0 Z/s</td><td>ok</td></tr>
 </tbody></table>
 <p>„Tempo grob geschätzt“ ist keine Messung: die Board-Messung des heutigen Modells (T0 600K, 4,8 Zeichen/s ≈ 208 ms pro Zeichen) skaliert mit den Rechenoperationen pro Zeichen (int8-MACs + Tabellenzugriffe + 10 × Software-Gleitkomma; der Faktor 10 ist angenommen, bis die Zeitaufteilung auf dem Board ihn misst). Zielwert ≥ 5 Zeichen/s.</p>
-<p>nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k, T0 600k, T1 600k, G 600k, S 600k, R 600k.</p>
+<p>nicht gemessen: T0 60k, T1 60k, G 60k, S 60k, R 60k.</p>
 <h2>Kernvergleich Chemie, Fließtext (S1/S2)</h2>
 <table><thead><tr><th>Kern</th><th>Größe</th><th>Parameter</th><th>Gewichte B</th><th>Arena B</th><th>Zustand B</th><th>S1 int</th><th>S2 int</th><th>S1 float</th><th>S1 vs T0</th><th>max. Frage</th><th>µs/Zeichen (Board)</th><th>Tempo grob geschätzt</th><th>Budget</th></tr></thead><tbody>
 <tr><td>G</td><td>200k</td><td>217.800</td><td>225.560</td><td>4.160</td><td>1.056</td><td>4.07 ± 0.05 (3)</td><td>0.0 ± 0.0 (3)</td><td>4.07 ± 0.05 (3)</td><td>nicht gemessen</td><td>Zustand</td><td>57765.0 (skaliert)</td><td>66 ms ≈ 15,1 Z/s</td><td>ok</td></tr>
@@ -156,5 +161,5 @@ table{border-collapse:collapse;margin:8px 0 16px;font-size:14px;display:block;ov
 <tr><td>Mischung, 1 MB</td><td>3.189 ± 0.034 (3)</td></tr>
 </tbody></table>
 <h2>Offene Messungen</h2>
-<ul><li>Gate 012: G und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: R und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: S und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: T1 und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 013: S3 nicht schlechter (Bewertungsbogen)</li></ul>
+<ul><li>Gate 012: R und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: G und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: S und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 012: T1 und T0 mit mindestens 3 Seeds (FR-006)</li><li>Gate 013: S3 nicht schlechter (Bewertungsbogen)</li></ul>
 </main></body></html>
