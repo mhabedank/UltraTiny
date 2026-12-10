@@ -188,15 +188,18 @@ def task_questions(suite, cfg, llm, jl, excl, a) -> list[tuple]:
 def task_unknown(suite, cfg, llm, jl, excl, a) -> list[tuple]:
     known = {f.object_name.lower() for f in suite.facts.values()}
     known |= {o.lower() for o, _ in suite.facts}
-    prompt = P_UNKNOWN.format(n=a.n_unknown * 2, what=cfg["unknown_objects"])
-    jobs = [("Fantasienamen", prompt)]
-    (cands,) = _parallel(
-        jobs,
-        lambda j: _list(llm, j[1], "bench_unknown", f"u|{suite.name}|{a.n_unknown}"),
-        a,
-        "Unbekannte",
-    )
-    names = [n for n in cands or [] if n.lower() not in known and len(n) <= 30]
+    if a.n_unknown <= 50:  # one call, as in specs/007 (cache keys unchanged)
+        jobs = [(f"u|{suite.name}|{a.n_unknown}", a.n_unknown * 2)]
+    else:  # large sets (specs/011): batches of 40 names
+        nb = -(-a.n_unknown * 2 // 40)
+        jobs = [(f"u|{suite.name}|{a.n_unknown}|b{i}", 40) for i in range(nb)]
+
+    def one_u(j):
+        prompt = P_UNKNOWN.format(n=j[1], what=cfg["unknown_objects"])
+        return _list(llm, prompt, "bench_unknown", j[0])
+
+    cands = [c for batch in _parallel(jobs, one_u, a, "Unbekannte") for c in batch or []]
+    names = list(dict.fromkeys(n for n in cands if n.lower() not in known and len(n) <= 30))
     rng = random.Random(a.seed)
     forms = [p.canonical for p in suite.properties.values() if "{name}" in p.canonical]
     rows, seen = [], set()
@@ -220,7 +223,8 @@ def task_offtopic(suite, cfg, llm, jl, excl, a) -> list[tuple]:
 
     rows, seen = [], set()
     for job, cands in zip(jobs, _parallel(jobs, one, a, "Fachfremd"), strict=True):
-        rows += [(q, job[0], f"llm:{a.model}") for q in _filter(cands or [], excl, seen, MAX_Q)[:3]]
+        kept = _filter(cands or [], excl, seen, MAX_Q)[: a.keep_offtopic]
+        rows += [(q, job[0], f"llm:{a.model}") for q in kept]
     return rows
 
 
@@ -281,6 +285,13 @@ def main(argv=None) -> int:
     ap.add_argument("--per-property", type=int, default=10, help="objects sampled per property")
     ap.add_argument("--n-unknown", type=int, default=50)
     ap.add_argument("--workers", type=int, default=4, help="parallel LLM requests")
+    ap.add_argument("--keep-offtopic", type=int, default=3, help="off-topic prompts per theme")
+    ap.add_argument("--out", help="output directory (default: <suite>/proposals)")
+    ap.add_argument(
+        "--exclude-suite-sets",
+        action="store_true",
+        help="drop questions that already are in a test set of the suite (large sets, 011)",
+    )
     ap.add_argument("task", choices=[*TASKS, "all"])
     a = ap.parse_args(argv)
     for m in (a.model, a.judge_model or a.model):
@@ -312,7 +323,10 @@ def main(argv=None) -> int:
     llm = aug.Ollama(a.host, a.model, a.seed)
     jl = None if a.no_judge else aug.Ollama(a.host, a.judge_model or a.model, a.seed)
     excl = Exclusion()
-    out_dir = Path(a.suite) / "proposals"
+    if a.exclude_suite_sets:
+        for items in suite.sets.values():
+            excl.exact.update(norm_q(it.question) for it in items)
+    out_dir = Path(a.out) if a.out else Path(a.suite) / "proposals"
     for name in TASKS if a.task == "all" else [a.task]:
         fn, cols = TASKS[name]
         rows = fn(suite, cfg, llm, jl, excl, a)

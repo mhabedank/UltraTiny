@@ -90,6 +90,16 @@ def cmd_sweep(a) -> int:
     return 1 if bad else 0
 
 
+def cmd_rescore(a) -> int:
+    from .run import load_lab_config, rescore
+
+    lc = load_lab_config(a.config)
+    for f in a.results:
+        r = rescore(lc, Path(f), tuple(a.modes.split(",")), a.out)
+        print(f"{f}: F1X {r.get('int', {}).get('F1X', {}).get('value')}")
+    return 0
+
+
 def cmd_hybrid(a) -> int:
     from .mixer import run_hybrid
     from .run import load_lab_config
@@ -160,6 +170,13 @@ def add_parser(sub) -> None:
     q = lsub.add_parser("sweep")
     run_args(q, True)
     q.set_defaults(func=cmd_sweep)
+
+    q = lsub.add_parser("rescore", help="evaluate trained qa runs on the *_xl sets")
+    q.add_argument("--config", required=True)
+    q.add_argument("--modes", default="int", help="int, float or int,float")
+    q.add_argument("--out", help="model root (default runs/lab)")
+    q.add_argument("results", nargs="+", help="result files to update")
+    q.set_defaults(func=cmd_rescore)
 
     q = lsub.add_parser("hybrid")
     q.add_argument("--config", required=True)

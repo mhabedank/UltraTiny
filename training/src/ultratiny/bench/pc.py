@@ -19,8 +19,9 @@ from .scoring import Scorer, fact_kpis, kpi, not_measured, score_view_item
 from .subject import load_subject
 from .suite import REPO_ROOT, VIEW_ROLES, Item, Suite, norm_q
 
-QUALITY_KPIS = ("F1", "F2", "F3", "F4", "F5", "F6", "F8", "F9", "S1", "S2")
-SET_ORDER = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3", "robust", "reverse", "facts")
+QUALITY_KPIS = ("F1", "F2", "F3", "F4", "F5", "F6", "F8", "F9", "S1", "S2", "F1X", "F3X", "F4X")
+SET_ORDER = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3", "robust", "reverse", "facts",
+             "unseen_xl", "unknown_xl", "offtopic_xl")
 
 
 # ---------------------------------------------------------------- questions

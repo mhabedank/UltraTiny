@@ -18,7 +18,8 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 SUITES_DIR = REPO_ROOT / "bench" / "suites"
 
 KINDS = ("fact", "multi", "explain", "refuse", "unknown")
-QUESTION_ROLES = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3", "robust", "reverse")
+QUESTION_ROLES = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3", "robust", "reverse",
+                  "unseen_xl", "unknown_xl", "offtopic_xl")  # *_xl: large LLM-checked sets (011)
 # Sets scored against the knowledge image (specs/009 research R13): `expected` = "<view>: <key>"
 # (view name of the topic), or empty for an `unknown` item; the answer is correct when it equals
 # the image answer of that view and key (unknown items: when it is a refusal).

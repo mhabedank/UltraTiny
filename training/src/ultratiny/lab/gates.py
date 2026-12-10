@@ -11,8 +11,23 @@ import json
 import statistics
 from pathlib import Path
 
-NOISE = {"F1": 3.0, "F2": 0.5, "F3": 3.0, "F4": 3.0, "F5": 3.0, "F8": 3.0, "S1": 0.02, "S3": 2.0}
+NOISE = {
+    "F1X": 3.0,
+    "F3X": 3.0,
+    "F4X": 3.0,
+    "F1": 3.0,
+    "F2": 0.5,
+    "F3": 3.0,
+    "F4": 3.0,
+    "F5": 3.0,
+    "F8": 3.0,
+    "S1": 0.02,
+    "S3": 2.0,
+}
 HIGHER_BETTER = {
+    "F1X": True,
+    "F3X": True,
+    "F4X": False,
     "F1": True,
     "F2": False,
     "F3": True,
@@ -130,7 +145,7 @@ def rank(cands: list[str], g: dict, size: str) -> list[str]:
 
     def key(c):
         runs = g.get((c, size), [])
-        st = stats(runs, "F1")
+        st = stats(runs, "F1X") if stats(runs, "F1X")["n"] else stats(runs, "F1")
         co = costs_of(runs)
         us = (co.get("us_per_char") or {}).get("value")
         return (
@@ -172,7 +187,10 @@ def gate_012(results: list[dict], topic: str = "schach") -> dict:
         conds = []
         if not runs:
             return [_cond(f"{core}:runs", f"{core} {size} gemessen", "not_measured")], None
-        for k in ("F1", "F3", "F4"):
+        for k0 in ("F1", "F3", "F4"):
+            # the large LLM-checked sets decide when both sides have them (F1X, F3X, F4X)
+            kx = k0 + "X"
+            k = kx if stats(runs, kx)["n"] and stats(t0, kx)["n"] else k0
             c = compare(stats(runs, k), stats(t0, k), k)
             st = {"better": "met", "equal": "met", "worse": "not_met"}.get(
                 c["verdict"], "not_measured"

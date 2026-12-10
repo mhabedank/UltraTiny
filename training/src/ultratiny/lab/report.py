@@ -185,6 +185,8 @@ def core_table(results: list[dict], topic: str, task: str, budget: float = 1) ->
     g = group(results, topic, task, budget)
     if task == "qa":
         kp = ("F1", "F3", "F4")
+        if any("F1X" in r.get("int", {}) for v in g.values() for r in v):
+            kp = ("F1", "F3", "F4", "F1X", "F3X", "F4X")
     else:
         kp = ("S1", "S2")
     head = ["Kern", "Größe", "Parameter", "Gewichte B", "Arena B", "Zustand B"]

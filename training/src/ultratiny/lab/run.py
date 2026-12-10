@@ -321,6 +321,78 @@ def run(
     return result
 
 
+XL_ROLES = {"unseen_xl", "unknown_xl", "offtopic_xl"}
+
+
+def rescore(
+    lc: LabConfig,
+    result_file: Path,
+    modes: tuple[str, ...] = ("int",),
+    out_root: Path | None = None,
+    log=print,
+) -> dict:
+    """Evaluate an already trained `qa` run on the large sets (F1X/F3X/F4X, specs/011) and merge
+    the KPIs into its result file. The threshold chosen at training time is kept; nothing is
+    retrained."""
+    from ..bench.pc import run_pc
+    from ..bench.suite import load_suite
+    from ..knowledge.image import Image
+    from .train import load_core
+
+    out_root = Path(out_root or TRAINING / "runs" / "lab")
+    result_file = Path(result_file)
+    r = json.loads(result_file.read_text(encoding="utf-8"))
+    run_ = r["run"]
+    if run_["task"] != "qa":
+        raise SystemExit("rescore: only question runs (task qa)")
+    suite = load_suite(lc.suite)
+    only = XL_ROLES & set(suite.sets)
+    if not only:
+        raise SystemExit(f"rescore: suite {lc.suite} has no *_xl sets")
+    name = result_name(run_["core"], run_["size"], run_["seed"], run_["budget"], run_["weights"])
+    out = out_root / lc.topic / "qa" / name.removesuffix(".json")
+    data = qa_data(lc, run_["seed"], out_root)
+    ab = alphabet_for(lc.cfg, data)
+    image = data / "knowledge.utki"
+    shape, state, model = load_core(out)
+    if run_["weights"] == "ternary":
+        from .cores import ternarize_state
+
+        state = ternarize_state(state)
+    img = Image(image.read_bytes())
+    info = {
+        "arch": shape.core,
+        "size": r["costs"]["weight_bytes"],
+        "params": shape.params,
+        "ctx_len": shape.ctx_len,
+        "vocab": shape.vocab,
+        "name": f"lab-{shape.core}-{shape.size}",
+        "seed": run_["seed"],
+    }
+    for mode in modes:
+        th = float(r.get("threshold", {}).get(mode, {}).get("threshold", 0.0))
+        meta = {
+            "name": info["name"],
+            "seed": run_["seed"],
+            "codes": f"{img.codes_crc:08x}",
+            "topic": img.topic,
+            "margin": f"{th:.6g}",
+        }
+        subj = _subject(mode, shape, state, model, out, ab, image, meta, info, "qa")
+        if subj.answerer is not None:
+            subj.answerer.threshold = np.float32(th)
+        log(f"== rescore {name} ({mode}) on {sorted(only)}")
+        bench = run_pc(
+            suite, model=out, facts=image, label=info["name"], only=only, log=log, subject=subj
+        )
+        for k in ("F1X", "F3X", "F4X"):
+            if k in bench["kpis"]:
+                r.setdefault(mode, {})[k] = bench["kpis"][k]
+    r.setdefault("rescore", {})["xl_suite"] = suite.info()
+    _write(r, result_file)
+    return r
+
+
 def _limited(suite, n: int):
     """Smoke runs: the first n items per set and the first n characters of each S1 section."""
     import copy
