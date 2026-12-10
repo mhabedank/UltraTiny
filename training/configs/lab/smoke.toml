@@ -1,0 +1,48 @@
+# Core lab smoke run (CI, make lab-smoke): tiny shapes, 50 steps, chess.
+# Base settings as configs/schach-009.toml; [model] is replaced by the lab shape of each run.
+#   cd training && uv run ut lab run --config configs/lab/schach.toml --core G --size 200k --seed 1
+#   cd training && uv run ut lab sweep --config configs/lab/schach.toml
+name = "lab-smoke"
+
+[lab]
+topic = "schach"
+task = "qa"
+suite = "../../../bench/suites/schach"
+sizes = ["tiny"]
+seeds = [1]
+cores = ["T0", "T1", "G", "S", "R"]
+
+[model]
+d_model = 128
+n_layers = 4
+n_heads = 4
+n_kv_heads = 1
+d_ff = 384
+ctx_len = 104
+
+[data]
+questions = true
+knowledge_topic = "../topics/schach"
+free_facts = ["../topics/schach/texts.tsv"]
+noisy_copies = 8
+max_answer_len = 50
+forms_per_combo = 11
+combo_holdout = 0.0
+explain_holdout = 0.0
+typo_rate = 0.15
+inflect_rate = 0.15
+val_share = 0.10
+mix_facts = 0.70
+mix_explain = 0.0
+
+[train]
+steps = 50
+batch_size = 64
+lr = 3e-3
+min_lr = 2e-4
+warmup_steps = 5
+dropout = 0.2
+qat_steps = 10
+
+[eval]
+golden_cases = 24

@@ -222,6 +222,14 @@ def fact_kpis(items: list[dict]) -> dict:
         )
     else:
         out["F3"] = not_measured("no unknown/offtopic sets")
+    # large LLM-checked sets (specs/011): same definitions as F1/F4 and F3, only if present
+    ux = [r for r in by_set.get("unseen_xl", []) if r["kind"] in ("fact", "multi")]
+    if ux:
+        out["F1X"] = kpi(_rate(sum(r["class"] == CORRECT for r in ux), len(ux)), len(ux))
+        out["F4X"] = kpi(_rate(sum(r["class"] == REFUSED for r in ux), len(ux)), len(ux))
+    f3x = by_set.get("unknown_xl", []) + by_set.get("offtopic_xl", [])
+    if f3x:
+        out["F3X"] = kpi(_rate(sum(r["class"] == REFUSED for r in f3x), len(f3x)), len(f3x))
     ka = by_set.get("kurzarbeit", [])
     if ka:
         per_kind: dict[str, list[bool]] = defaultdict(list)

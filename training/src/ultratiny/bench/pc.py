@@ -19,8 +19,20 @@ from .scoring import Scorer, fact_kpis, kpi, not_measured, score_view_item
 from .subject import load_subject
 from .suite import REPO_ROOT, VIEW_ROLES, Item, Suite, norm_q
 
-QUALITY_KPIS = ("F1", "F2", "F3", "F4", "F5", "F6", "F8", "F9", "S1", "S2")
-SET_ORDER = ("unseen", "unknown", "offtopic", "kurzarbeit", "s3", "robust", "reverse", "facts")
+QUALITY_KPIS = ("F1", "F2", "F3", "F4", "F5", "F6", "F8", "F9", "S1", "S2", "F1X", "F3X", "F4X")
+SET_ORDER = (
+    "unseen",
+    "unknown",
+    "offtopic",
+    "kurzarbeit",
+    "s3",
+    "robust",
+    "reverse",
+    "facts",
+    "unseen_xl",
+    "unknown_xl",
+    "offtopic_xl",
+)
 
 
 # ---------------------------------------------------------------- questions
@@ -144,8 +156,13 @@ def run_pc(
     host: str | None = None,
     log=print,
     qc: Path | None = None,
+    subject=None,
 ) -> dict:
-    subject = load_subject(model, facts, qc)
+    """`subject`: a prebuilt model adapter (specs/011 lab cores); answers then run in-process."""
+    if subject is None:
+        subject = load_subject(model, facts, qc)
+    else:
+        jobs = 1
     scorer = Scorer(suite)
     items = all_items(suite, only)
     log(f"bench: {len(items)} questions, {len(suite.s1)} S1 sections, {len(suite.s2)} S2 probes")

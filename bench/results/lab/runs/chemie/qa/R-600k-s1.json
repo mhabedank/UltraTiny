@@ -1,0 +1,186 @@
+{
+ "costs": {
+  "arena_bytes": 25968,
+  "eligible": {
+   "arena": "ok",
+   "flash": "ok",
+   "time": "pending"
+  },
+  "flash_bytes_per_char": 565400,
+  "float_ops": {
+   "cell": 46592,
+   "quantize": 9440,
+   "rescale": 9420,
+   "rmsnorm": 3024
+  },
+  "macs": 541856,
+  "max_question": "state",
+  "state_bytes": 17920,
+  "table_lookups": 960,
+  "us_per_char": {
+   "reason": "no board result",
+   "status": "not_measured"
+  },
+  "weight_bytes": 565288
+ },
+ "env": {
+  "commit": "a8908c54dcff02ebf2e0fab4b7b18659cf1474f5",
+  "date": "2026-12-09",
+  "host": "spark"
+ },
+ "float": {
+  "F1": {
+   "n": 257,
+   "status": "measured",
+   "value": 86.0
+  },
+  "F2": {
+   "n": 359,
+   "status": "measured",
+   "value": 2.2
+  },
+  "F3": {
+   "n": 105,
+   "status": "measured",
+   "value": 77.1
+  },
+  "F4": {
+   "n": 257,
+   "status": "measured",
+   "value": 3.9
+  },
+  "F5": {
+   "n": 130,
+   "status": "measured",
+   "value": 73.1
+  },
+  "F8": {
+   "n": 149,
+   "status": "measured",
+   "value": 83.9
+  },
+  "F9": {
+   "n": 66,
+   "status": "measured",
+   "value": 83.3
+  },
+  "S1": {
+   "reason": "skipped (--only)",
+   "status": "not_measured",
+   "value": null
+  },
+  "S2": {
+   "reason": "skipped (--only)",
+   "status": "not_measured",
+   "value": null
+  },
+  "S3": {
+   "reason": "not rated",
+   "status": "not_measured",
+   "value": null
+  },
+  "too_long": 0
+ },
+ "format": "lab-run/1",
+ "int": {
+  "F1": {
+   "n": 257,
+   "status": "measured",
+   "value": 86.0
+  },
+  "F2": {
+   "n": 359,
+   "status": "measured",
+   "value": 2.2
+  },
+  "F3": {
+   "n": 105,
+   "status": "measured",
+   "value": 77.1
+  },
+  "F4": {
+   "n": 257,
+   "status": "measured",
+   "value": 3.9
+  },
+  "F5": {
+   "n": 130,
+   "status": "measured",
+   "value": 73.1
+  },
+  "F8": {
+   "n": 149,
+   "status": "measured",
+   "value": 83.2
+  },
+  "F9": {
+   "n": 66,
+   "status": "measured",
+   "value": 83.3
+  },
+  "S1": {
+   "reason": "skipped (--only)",
+   "status": "not_measured",
+   "value": null
+  },
+  "S2": {
+   "reason": "skipped (--only)",
+   "status": "not_measured",
+   "value": null
+  },
+  "S3": {
+   "reason": "not rated",
+   "status": "not_measured",
+   "value": null
+  },
+  "bench_note": "compact copy: per-type details and the answers stay in the Spark result",
+  "saturations": 0,
+  "too_long": 0
+ },
+ "run": {
+  "budget": 1.0,
+  "config": "chemie.toml",
+  "core": "R",
+  "force_gate": false,
+  "seed": 1,
+  "size": "600k",
+  "status": "ok",
+  "task": "qa",
+  "topic": "chemie",
+  "weights": "int8"
+ },
+ "shape": {
+  "core": "R",
+  "ctx_len": 104,
+  "d_ff": 336,
+  "d_model": 112,
+  "eps": 1e-05,
+  "head": 8,
+  "n_heads": 0,
+  "n_layers": 4,
+  "params": 546448,
+  "rank": 16,
+  "size": "600k",
+  "vocab": 102
+ },
+ "threshold": {
+  "float": {
+   "threshold": 0.0
+  },
+  "int": {
+   "threshold": 0.0
+  }
+ },
+ "train": {
+  "data_sha256": "3048725ad226ff7ca41765b9ac9c31077b3ee5f492f548bd529e765da5e5a800",
+  "device": "cuda",
+  "final_loss": 9.527404376790117e-06,
+  "git_commit": "a8908c5 (Spark worktree, docker without git)",
+  "qat_steps": 3000,
+  "steps": 33000,
+  "threads": 20,
+  "torch": "2.9.0a0+145a3a7bda.nv25.10",
+  "train_examples": 67287,
+  "wall_time_s": 30388.9
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "board": {
+  "area": "utlb",
+  "arena": 36864,
+  "heap": 10080,
+  "lab": 1,
+  "mhz": 160,
+  "ready": true,
+  "sdk": "2.2.2-dev(38a443e)"
+ },
+ "command": "cores",
+ "entries": [
+  {
+   "arena": 10928,
+   "bench": "core/S/592592@1",
+   "checksum": "f6a0fcef",
+   "core": "S",
+   "host_checksum_ok": true,
+   "params": 592592,
+   "pos": 1,
+   "reps": 5,
+   "size": "600k",
+   "us_median": 147666.0,
+   "us_worst": 147886
+  },
+  {
+   "arena": 10928,
+   "bench": "core/S/592592@50",
+   "checksum": "48a28c31",
+   "core": "S",
+   "host_checksum_ok": true,
+   "params": 592592,
+   "pos": 50,
+   "reps": 5,
+   "size": "600k",
+   "us_median": 152082.0,
+   "us_worst": 152091
+  }
+ ],
+ "env": {
+  "checksum_note": "kernel/table checksums vs utlab-host (container); core checksums vs the Python int stepper on the Mac, same images (torch random weights differ between Mac and Linux)",
+  "commit": "88b9a3c7c52872fde01963e8bb2bb4432dd5cb50",
+  "date": "2026-12-09",
+  "host_only": false
+ },
+ "errors": [],
+ "format": "lab-board/1",
+ "image": {
+  "core": "S",
+  "d": 112,
+  "d_ff": 312,
+  "file": "S-600k.utlb",
+  "kind": "utlb",
+  "layers": 4,
+  "params": 592592,
+  "sha256": "b62a7bde6a1da9df61d986bfa707db9d4b87587b771938a00d0b8a415bf1f35b",
+  "size": 621544,
+  "size_label": "600k",
+  "vocab": 98
+ },
+ "lost": []
+}

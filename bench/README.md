@@ -29,6 +29,14 @@ The board command never flashes; it measures whatever runs on the board and stop
 model or fact table differs from the given files. With `--exec "../build/utiny-host --model … --console"`
 it runs against the host console instead (CI does this).
 
+## Core lab (spec 011)
+
+`results/lab/` holds the core lab of [spec 011](../specs/011-kern-labor/quickstart.md): one JSON per
+PC run (`runs/<topic>/<task>/<core>-<size>-s<seed>.json`, the spec 007 result of the integer
+simulation embedded), board measurements of the measuring firmware (`board/`), the hybrid
+pre-experiment (`hybrid/`) and the report `report.md`/`.html`, rebuilt with
+`uv run ut lab report` (CI checks it with `--check`).
+
 ## Change a test set (re-pin)
 
 1. Edit the file. Every command now stops with a pin error naming it.

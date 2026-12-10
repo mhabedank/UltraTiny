@@ -1,0 +1,32 @@
+{
+ "board": {
+  "area": "utlb",
+  "arena": 36864,
+  "heap": 10080,
+  "lab": 1,
+  "mhz": 160,
+  "ready": true,
+  "sdk": "2.2.2-dev(38a443e)"
+ },
+ "command": "flash",
+ "entries": [
+  {
+   "arena": 32,
+   "bench": "flash/rand32x8",
+   "bytes": 32,
+   "reads": 8,
+   "reps": 50,
+   "us_median": 83.0,
+   "us_worst": 122
+  }
+ ],
+ "env": {
+  "commit": "c53d207022ed9b60510012d885fa8ea7086c6d68",
+  "date": "2026-12-09",
+  "host_only": false
+ },
+ "errors": [],
+ "format": "lab-board/1",
+ "image": null,
+ "lost": []
+}

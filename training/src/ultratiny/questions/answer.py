@@ -25,8 +25,10 @@ def margin(logits: np.ndarray) -> np.float32:
 
 
 class Answerer:
-    def __init__(self, model: ModelFile | str | Path, image: bytes | None, qc: bytes | None = None):
-        self.ref = Reference(model if isinstance(model, ModelFile) else read_model(model))
+    def __init__(self, model: ModelFile | str | Path | None, image: bytes | None,
+                 qc: bytes | None = None, ref=None):  # fmt: skip
+        # `ref`: a prebuilt Reference-like object (specs/011 lab cores, lab/stepref.py)
+        self.ref = ref or Reference(model if isinstance(model, ModelFile) else read_model(model))
         self.ab = self.ref.m.alphabet
         self.img = Image(image)
         self.lx = Lexicon(self.img)

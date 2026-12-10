@@ -193,3 +193,33 @@ add_test(NAME parity_nodemcu
 add_test(NAME image_access_lint
          COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tests/image_access_lint.sh
                  ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# Core lab (specs/011-kern-labor): lab-only kernels and candidate steps, not part of libutiny.
+# lab_cores_*: C step of G/S/R vs. Python golden logits (bit-exact); lab_kernels: matvec/table
+# checksums vs. the Python mirror of the same kernels (contracts/lab-image.md).
+add_library(utlab STATIC lab/utlab_cores.c lab/utlab_kernels.c lab/utlab_bench.c)
+target_include_directories(utlab PUBLIC lab PRIVATE src)
+target_link_libraries(utlab PUBLIC utiny)
+add_executable(utlab-host lab/host/utlab_host.c)
+target_link_libraries(utlab-host PRIVATE utlab)
+set(LAB_FIXTURES ${CMAKE_CURRENT_SOURCE_DIR}/lab/tests/fixtures)
+foreach(core G S R)
+    add_test(NAME lab_cores_${core}
+             COMMAND utlab-host --image ${LAB_FIXTURES}/lab_${core}.utlb
+                     --golden ${LAB_FIXTURES}/lab_${core}_golden.txt golden)
+endforeach()
+add_test(NAME lab_kernels
+         COMMAND utlab-host --image ${LAB_FIXTURES}/lab_G.utlb
+                 --expect ${LAB_FIXTURES}/lab_kernels_expected.txt kernels cores)
+if(UT_IMAGE_ACCESS_CHECK)
+    add_library(utlab_checked STATIC lab/utlab_cores.c lab/utlab_kernels.c lab/utlab_bench.c)
+    target_include_directories(utlab_checked PUBLIC lab PRIVATE src)
+    target_link_libraries(utlab_checked PUBLIC utiny_checked)
+    add_executable(utlab-host-checked lab/host/utlab_host.c)
+    target_link_libraries(utlab-host-checked PRIVATE utlab_checked)
+    foreach(core G S R)
+        add_test(NAME lab_cores_${core}_checked
+                 COMMAND utlab-host-checked --image ${LAB_FIXTURES}/lab_${core}.utlb
+                         --golden ${LAB_FIXTURES}/lab_${core}_golden.txt golden cores)
+    endforeach()
+endif()
