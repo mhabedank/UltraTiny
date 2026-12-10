@@ -72,11 +72,28 @@ def result_path(root: Path, lc: LabConfig, task: str, core, size, seed, budget, 
 
 
 def qa_data(lc: LabConfig, seed: int, root: Path) -> Path:
+    import os
+    import shutil
+    import time
+
     from ..questions.datagen import generate
 
     data = root / lc.topic / f"data-s{seed}"
-    if not (data / "datagen.json").exists():
-        generate(lc.cfg, data, seed)
+    if (data / "datagen.json").exists():
+        return data
+    # Parallel runs of one seed (Spark) must never read a half-written data set: generate into a
+    # private directory and rename it in one step; a run that loses the race uses the winner's.
+    tmp = root / lc.topic / f".data-s{seed}.{os.getpid()}"
+    shutil.rmtree(tmp, ignore_errors=True)
+    generate(lc.cfg, tmp, seed)
+    try:
+        tmp.rename(data)
+    except OSError:
+        shutil.rmtree(tmp, ignore_errors=True)
+        for _ in range(60):  # the winner's rename is atomic; wait only if it is not visible yet
+            if (data / "datagen.json").exists():
+                break
+            time.sleep(1)
     return data
 
 
